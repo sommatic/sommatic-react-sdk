@@ -1,8 +1,8 @@
 import React from 'react';
 import { Box, Chip, Typography } from '@mui/material';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import { CheckCircleOutline as CheckCircleOutlineIcon } from '@mui/icons-material';
+import { CancelOutlined as CancelOutlinedIcon } from '@mui/icons-material';
+import { EditOutlined as EditOutlinedIcon } from '@mui/icons-material';
 import { THEME_COLORS } from '../theme.js';
 
 const DECISION_CONFIG = {

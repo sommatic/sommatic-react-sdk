@@ -3,15 +3,15 @@ import { TextField, Chip, Autocomplete } from '@mui/material';
 import styled from 'styled-components';
 import ProjectPicker from '../../../shared/project-picker/ProjectPicker.component.jsx';
 
-import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
-import FormatListBulletedOutlinedIcon from '@mui/icons-material/FormatListBulletedOutlined';
-import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
-import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
-import PolicyOutlinedIcon from '@mui/icons-material/PolicyOutlined';
-import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
-import StorageOutlinedIcon from '@mui/icons-material/StorageOutlined';
-import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
-import LabelOutlinedIcon from '@mui/icons-material/LabelOutlined';
+import { DescriptionOutlined as DescriptionOutlinedIcon } from '@mui/icons-material';
+import { FormatListBulletedOutlined as FormatListBulletedOutlinedIcon } from '@mui/icons-material';
+import { AccountTreeOutlined as AccountTreeOutlinedIcon } from '@mui/icons-material';
+import { InsertDriveFileOutlined as InsertDriveFileOutlinedIcon } from '@mui/icons-material';
+import { PolicyOutlined as PolicyOutlinedIcon } from '@mui/icons-material';
+import { MenuBookOutlined as MenuBookOutlinedIcon } from '@mui/icons-material';
+import { StorageOutlined as StorageOutlinedIcon } from '@mui/icons-material';
+import { LinkOutlined as LinkOutlinedIcon } from '@mui/icons-material';
+import { LabelOutlined as LabelOutlinedIcon } from '@mui/icons-material';
 
 const TYPE_ICON_MAP = {
   text: DescriptionOutlinedIcon,

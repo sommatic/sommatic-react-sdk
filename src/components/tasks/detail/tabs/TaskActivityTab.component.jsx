@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Box, Typography, Chip } from '@mui/material';
-import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
+import { FiberManualRecord as FiberManualRecordIcon } from '@mui/icons-material';
 
 function buildActivityTimeline(task) {
   if (!task) {

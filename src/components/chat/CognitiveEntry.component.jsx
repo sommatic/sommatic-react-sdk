@@ -17,14 +17,14 @@ import {
 } from '@mui/material';
 import { TextEditor, serializeToMarkdown } from '@link-loom/react-sdk';
 import SlashCommandMenu from './slash-commands/SlashCommandMenu';
-import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward';
-import AddIcon from '@mui/icons-material/Add';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import StopIcon from '@mui/icons-material/Stop';
-import AttachFileRoundedIcon from '@mui/icons-material/AttachFileRounded';
-import CloseIcon from '@mui/icons-material/Close';
-import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import { ArrowUpward as ArrowUpwardIcon } from '@mui/icons-material';
+import { Add as AddIcon } from '@mui/icons-material';
+import { KeyboardArrowDown as KeyboardArrowDownIcon } from '@mui/icons-material';
+import { Stop as StopIcon } from '@mui/icons-material';
+import { AttachFileRounded as AttachFileRoundedIcon } from '@mui/icons-material';
+import { Close as CloseIcon } from '@mui/icons-material';
+import { InsertDriveFile as InsertDriveFileIcon } from '@mui/icons-material';
+import { ContentCopy as ContentCopyIcon } from '@mui/icons-material';
 
 import {
   CognitiveInfrastructureLLMProviderService,

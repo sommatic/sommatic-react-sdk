@@ -107,9 +107,12 @@ export { getReadCommands, getExecCommands } from './features/command-center/comm
 export { TaskNotificationToast, TaskQuickViewOverlay } from './components/task-notification/index.js';
 export {
   useNotificationPreferences,
+  readNotificationPreferences,
   writeNotificationPreferences,
   isQuietNow,
+  shouldNotify,
   NOTIFICATION_PREFS_KEY,
+  NOTIFICATION_PREFS_EVENT,
 } from './hooks/useNotificationPreferences.js';
 
 /* Task Components */

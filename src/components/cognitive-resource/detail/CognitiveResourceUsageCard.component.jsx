@@ -1,8 +1,8 @@
 import React from 'react';
 import { Card, CardContent, Chip } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
+import { CheckCircleOutline as CheckCircleOutlineIcon } from '@mui/icons-material';
+import { CancelOutlined as CancelOutlinedIcon } from '@mui/icons-material';
 
 const StyledCard = styled(Card)(() => ({
   borderRadius: '12px',

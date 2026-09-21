@@ -1,16 +1,16 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { CodeEditor, TextEditor, serializeToMarkdown } from '@link-loom/react-sdk';
 import { TextField, IconButton, Chip, Collapse, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Button, Divider } from '@mui/material';
-import WarningAmberIcon from '@mui/icons-material/WarningAmber';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import NotesOutlinedIcon from '@mui/icons-material/NotesOutlined';
-import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
-import UnfoldLessIcon from '@mui/icons-material/UnfoldLess';
-import OpenInFullIcon from '@mui/icons-material/OpenInFull';
-import CloseIcon from '@mui/icons-material/Close';
+import { WarningAmber as WarningAmberIcon } from '@mui/icons-material';
+import { Add as AddIcon } from '@mui/icons-material';
+import { DeleteOutline as DeleteOutlineIcon } from '@mui/icons-material';
+import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
+import { ExpandLess as ExpandLessIcon } from '@mui/icons-material';
+import { NotesOutlined as NotesOutlinedIcon } from '@mui/icons-material';
+import { UnfoldMore as UnfoldMoreIcon } from '@mui/icons-material';
+import { UnfoldLess as UnfoldLessIcon } from '@mui/icons-material';
+import { OpenInFull as OpenInFullIcon } from '@mui/icons-material';
+import { Close as CloseIcon } from '@mui/icons-material';
 import styled from 'styled-components';
 
 const EditorContainer = styled.section`

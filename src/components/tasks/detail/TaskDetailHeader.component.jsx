@@ -10,21 +10,21 @@ import {
   ListItemIcon,
   ListItemText,
 } from '@mui/material';
-import PersonIcon from '@mui/icons-material/Person';
-import GroupIcon from '@mui/icons-material/Group';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import LabelIcon from '@mui/icons-material/Label';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined';
-import EventOutlinedIcon from '@mui/icons-material/EventOutlined';
-import WarningAmberIcon from '@mui/icons-material/WarningAmber';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
-import PersonAddAlt1Icon from '@mui/icons-material/PersonAddAlt1';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
-import PlayCircleIcon from '@mui/icons-material/PlayCircle';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CancelIcon from '@mui/icons-material/Cancel';
+import { Person as PersonIcon } from '@mui/icons-material';
+import { Group as GroupIcon } from '@mui/icons-material';
+import { CalendarToday as CalendarTodayIcon } from '@mui/icons-material';
+import { Label as LabelIcon } from '@mui/icons-material';
+import { InfoOutlined as InfoOutlinedIcon } from '@mui/icons-material';
+import { AccessTime as AccessTimeIcon } from '@mui/icons-material';
+import { FolderOutlined as FolderOutlinedIcon } from '@mui/icons-material';
+import { EventOutlined as EventOutlinedIcon } from '@mui/icons-material';
+import { WarningAmber as WarningAmberIcon } from '@mui/icons-material';
+import { MoreVert as MoreVertIcon } from '@mui/icons-material';
+import { PersonAddAlt1 as PersonAddAlt1Icon } from '@mui/icons-material';
+import { PlayArrow as PlayArrowIcon } from '@mui/icons-material';
+import { PlayCircle as PlayCircleIcon } from '@mui/icons-material';
+import { CheckCircle as CheckCircleIcon } from '@mui/icons-material';
+import { Cancel as CancelIcon } from '@mui/icons-material';
 
 // ─── Theme tokens ─────────────────────────────────────────────────────────────
 

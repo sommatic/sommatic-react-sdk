@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import LensBlurIcon from '@mui/icons-material/LensBlur';
+import { LensBlur as LensBlurIcon } from '@mui/icons-material';
 import styled, { keyframes } from 'styled-components';
 
 // Command Center brand mark: spins while pulsing bigger/smaller so it reads as

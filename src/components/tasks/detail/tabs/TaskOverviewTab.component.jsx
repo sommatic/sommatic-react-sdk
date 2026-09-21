@@ -1,8 +1,8 @@
 import React from 'react';
 import { Box, Chip } from '@mui/material';
-import DescriptionIcon from '@mui/icons-material/Description';
-import SummarizeIcon from '@mui/icons-material/Summarize';
-import LinkIcon from '@mui/icons-material/Link';
+import { Description as DescriptionIcon } from '@mui/icons-material';
+import { Summarize as SummarizeIcon } from '@mui/icons-material';
+import { Link as LinkIcon } from '@mui/icons-material';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 

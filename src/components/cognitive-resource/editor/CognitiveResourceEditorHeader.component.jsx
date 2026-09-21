@@ -1,8 +1,8 @@
 import React from 'react';
 import { Button, Chip, CircularProgress } from '@mui/material';
-import SaveOutlinedIcon from '@mui/icons-material/SaveOutlined';
-import PublishOutlinedIcon from '@mui/icons-material/PublishOutlined';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import { SaveOutlined as SaveOutlinedIcon } from '@mui/icons-material';
+import { PublishOutlined as PublishOutlinedIcon } from '@mui/icons-material';
+import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
 import styled from 'styled-components';
 
 import KnowledgeResourceTypeBadge from '../KnowledgeResourceTypeBadge.component.jsx';

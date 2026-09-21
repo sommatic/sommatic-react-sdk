@@ -54,7 +54,7 @@ import {
   Stack,
   Divider,
 } from '@mui/material';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
+import { AutoAwesome as AutoAwesomeIcon } from '@mui/icons-material';
 
 import FlowsToolbarComponent from './toolbar/FlowsToolbar.component';
 import FlowsNodesSidebarComponent from './sidebar/FlowsNodesSidebar.component';

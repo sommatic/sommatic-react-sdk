@@ -15,15 +15,15 @@ import {
   TableRow,
   TableCell,
 } from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import ExpandLessIcon from '@mui/icons-material/ExpandLess';
-import SummarizeIcon from '@mui/icons-material/Summarize';
-import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-import StorageIcon from '@mui/icons-material/Storage';
-import TimelineIcon from '@mui/icons-material/Timeline';
-import ChecklistIcon from '@mui/icons-material/Checklist';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import VisibilityIcon from '@mui/icons-material/Visibility';
+import { ExpandMore as ExpandMoreIcon } from '@mui/icons-material';
+import { ExpandLess as ExpandLessIcon } from '@mui/icons-material';
+import { Summarize as SummarizeIcon } from '@mui/icons-material';
+import { AttachMoney as AttachMoneyIcon } from '@mui/icons-material';
+import { Storage as StorageIcon } from '@mui/icons-material';
+import { Timeline as TimelineIcon } from '@mui/icons-material';
+import { Checklist as ChecklistIcon } from '@mui/icons-material';
+import { InfoOutlined as InfoOutlinedIcon } from '@mui/icons-material';
+import { Visibility as VisibilityIcon } from '@mui/icons-material';
 
 const KIND_CONFIG = {
   summary: { icon: SummarizeIcon, label: 'Summary', color: '#1976d2' },

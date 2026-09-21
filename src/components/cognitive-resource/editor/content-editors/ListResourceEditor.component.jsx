@@ -1,9 +1,9 @@
 import React, { useState, useCallback } from 'react';
 import { CodeEditor } from '@link-loom/react-sdk';
 import { TextField, IconButton, Chip } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import { Add as AddIcon } from '@mui/icons-material';
+import { DeleteOutline as DeleteOutlineIcon } from '@mui/icons-material';
+import { ContentCopy as ContentCopyIcon } from '@mui/icons-material';
 import styled from 'styled-components';
 
 const EditorContainer = styled.section`

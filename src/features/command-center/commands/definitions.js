@@ -1,5 +1,5 @@
 import React from 'react';
-import BoltIcon from '@mui/icons-material/Bolt';
+import { Bolt as BoltIcon } from '@mui/icons-material';
 import * as Read from './read';
 import * as Exec from './exec';
 
@@ -480,10 +480,10 @@ export const getExecCommands = ({ navigate, icons, registry }) => [
     schema: {
       type: 'object',
       properties: {
-        app_slug: { type: 'string', description: 'Slug of the App Engine app (e.g. sommatic-tabular-workbench). Pick from `context.client.navigation.available_apps[].slug`.' },
+        app_slug: { type: 'string', description: 'Slug of the App Engine app (e.g. stoneos-sheets). Pick from `context.client.navigation.available_apps[].slug`.' },
         app_name: { type: 'string', description: 'Optional fallback: human-readable app name. Used only if you cannot determine the slug.' },
         surface_id: { type: 'string', description: 'ID of a registered HITL App surface (legacy).' },
-        input_data: { type: 'object', description: 'Data payload to pre-fill in the app on open. For sommatic-tabular-workbench, use { data: [[{value: "cell1"}, {value: "cell2"}], ...] } where each sub-array is a row of cells.' },
+        input_data: { type: 'object', description: 'Data payload to pre-fill in the app on open. For stoneos-sheets, use { data: [[{value: "cell1"}, {value: "cell2"}], ...] } where each sub-array is a row of cells.' },
         route_path: { type: 'string', description: 'Internal route path to open within the app (e.g. /workbench). Defaults to `default_route` from the matched available_apps entry when present.' },
       },
     },

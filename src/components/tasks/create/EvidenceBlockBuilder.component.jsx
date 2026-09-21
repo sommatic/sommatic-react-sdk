@@ -7,8 +7,8 @@ import {
   Typography,
   Paper,
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import CloseIcon from '@mui/icons-material/Close';
+import { Add as AddIcon } from '@mui/icons-material';
+import { Close as CloseIcon } from '@mui/icons-material';
 
 // Preset kinds shown as autocomplete suggestions. The field is free-solo, so a
 // custom kind (e.g. "error", "email_context") is accepted and shown as typed —

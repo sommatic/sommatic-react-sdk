@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { IconButton, Tooltip, Menu, MenuItem, ListItemIcon, ListItemText, Divider, Dialog, Button, Box } from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import AddIcon from '@mui/icons-material/Add';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
-import LensBlurIcon from '@mui/icons-material/LensBlur';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import PowerSettingsNewIcon from '@mui/icons-material/PowerSettingsNew';
+import { Close as CloseIcon } from '@mui/icons-material';
+import { Add as AddIcon } from '@mui/icons-material';
+import { MoreVert as MoreVertIcon } from '@mui/icons-material';
+import { LensBlur as LensBlurIcon } from '@mui/icons-material';
+import { DeleteOutline as DeleteOutlineIcon } from '@mui/icons-material';
+import { PowerSettingsNew as PowerSettingsNewIcon } from '@mui/icons-material';
 import CognitiveEntryManagerComponent from '@components/chat/CognitiveEntryManager.component';
 import styled, { keyframes } from 'styled-components';
 

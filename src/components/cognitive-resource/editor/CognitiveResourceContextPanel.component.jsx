@@ -1,10 +1,10 @@
 import React from 'react';
 import { Chip } from '@mui/material';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
-import EditNoteOutlinedIcon from '@mui/icons-material/EditNoteOutlined';
-import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined';
-import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
-import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
+import { InfoOutlined as InfoOutlinedIcon } from '@mui/icons-material';
+import { EditNoteOutlined as EditNoteOutlinedIcon } from '@mui/icons-material';
+import { GavelOutlined as GavelOutlinedIcon } from '@mui/icons-material';
+import { SettingsOutlined as SettingsOutlinedIcon } from '@mui/icons-material';
+import { LinkOutlined as LinkOutlinedIcon } from '@mui/icons-material';
 import styled from 'styled-components';
 
 import KnowledgeResourceTypeBadge from '../KnowledgeResourceTypeBadge.component.jsx';

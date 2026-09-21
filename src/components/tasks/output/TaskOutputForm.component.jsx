@@ -12,8 +12,8 @@ import {
   Alert,
   Chip,
 } from '@mui/material';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
+import { CheckCircleOutline as CheckCircleOutlineIcon } from '@mui/icons-material';
+import { CancelOutlined as CancelOutlinedIcon } from '@mui/icons-material';
 
 function renderFieldInput(name, prop, value, onChange) {
   if (prop.enum) {

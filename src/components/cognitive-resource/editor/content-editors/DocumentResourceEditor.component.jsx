@@ -1,8 +1,8 @@
 import React, { useCallback, useRef } from 'react';
 import { TextField } from '@mui/material';
-import InsertDriveFileOutlinedIcon from '@mui/icons-material/InsertDriveFileOutlined';
-import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import { InsertDriveFileOutlined as InsertDriveFileOutlinedIcon } from '@mui/icons-material';
+import { CloudUploadOutlined as CloudUploadOutlinedIcon } from '@mui/icons-material';
+import { DeleteOutline as DeleteOutlineIcon } from '@mui/icons-material';
 import styled from 'styled-components';
 
 const EditorContainer = styled.section`

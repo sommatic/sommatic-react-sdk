@@ -1,6 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { Box, Button, Typography, Alert } from '@mui/material';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import { OpenInNew as OpenInNewIcon } from '@mui/icons-material';
 import TaskOutputForm from '../../output/TaskOutputForm.component.jsx';
 import { HITL_APP_SLUG } from '../../../../constants/hitl-approval-types.js';
 

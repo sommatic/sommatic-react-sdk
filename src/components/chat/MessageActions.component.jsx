@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { IconButton, Tooltip } from '@mui/material';
-import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded';
-import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import { ContentCopyRounded as ContentCopyRoundedIcon } from '@mui/icons-material';
+import { CheckRounded as CheckRoundedIcon } from '@mui/icons-material';
 import styled from 'styled-components';
 
 const Row = styled.div`

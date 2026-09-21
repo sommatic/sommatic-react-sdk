@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react';
 import styled from 'styled-components';
-import LensBlurIcon from '@mui/icons-material/LensBlur';
-import SearchIcon from '@mui/icons-material/Search';
-import AdsClickIcon from '@mui/icons-material/AdsClick';
-import AccountTreeIcon from '@mui/icons-material/AccountTree';
-import TerminalIcon from '@mui/icons-material/Terminal';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import { LensBlur as LensBlurIcon } from '@mui/icons-material';
+import { Search as SearchIcon } from '@mui/icons-material';
+import { AdsClick as AdsClickIcon } from '@mui/icons-material';
+import { AccountTree as AccountTreeIcon } from '@mui/icons-material';
+import { Terminal as TerminalIcon } from '@mui/icons-material';
+import { ArrowForward as ArrowForwardIcon } from '@mui/icons-material';
 import { selectBubbleHelpers } from './bubbleHelperSuggestions';
 
 // What the Command Center can do — grounded in the read/exec command catalog.

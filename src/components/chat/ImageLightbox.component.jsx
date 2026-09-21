@@ -1,6 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
-import CloseIcon from '@mui/icons-material/Close';
+import { Close as CloseIcon } from '@mui/icons-material';
 import styled from 'styled-components';
 
 // Fullscreen image viewer. Portaled to document.body so it escapes the Command

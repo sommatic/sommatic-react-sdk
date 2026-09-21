@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Fab } from '@mui/material';
-import LensBlurIcon from '@mui/icons-material/LensBlur';
+import { LensBlur as LensBlurIcon } from '@mui/icons-material';
 import styled from 'styled-components';
 
 const StyledFab = styled(Fab)`

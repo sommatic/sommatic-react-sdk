@@ -1,10 +1,10 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { Box, Tabs, Tab, Divider, IconButton, Tooltip } from '@mui/material';
-import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
-import OutputOutlinedIcon from '@mui/icons-material/OutputOutlined';
-import HistoryIcon from '@mui/icons-material/History';
-import LinkIcon from '@mui/icons-material/Link';
-import EditIcon from '@mui/icons-material/Edit';
+import { DescriptionOutlined as DescriptionOutlinedIcon } from '@mui/icons-material';
+import { OutputOutlined as OutputOutlinedIcon } from '@mui/icons-material';
+import { History as HistoryIcon } from '@mui/icons-material';
+import { Link as LinkIcon } from '@mui/icons-material';
+import { Edit as EditIcon } from '@mui/icons-material';
 import { openSnackbar } from '@link-loom/react-sdk';
 import TaskDetailHeader from './TaskDetailHeader.component.jsx';
 import TaskOverviewTab from './tabs/TaskOverviewTab.component.jsx';

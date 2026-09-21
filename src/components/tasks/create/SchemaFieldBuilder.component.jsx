@@ -12,10 +12,10 @@ import {
   Paper,
   Collapse,
 } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import CloseIcon from '@mui/icons-material/Close';
-import CodeIcon from '@mui/icons-material/Code';
-import ViewListIcon from '@mui/icons-material/ViewList';
+import { Add as AddIcon } from '@mui/icons-material';
+import { Close as CloseIcon } from '@mui/icons-material';
+import { Code as CodeIcon } from '@mui/icons-material';
+import { ViewList as ViewListIcon } from '@mui/icons-material';
 
 const FIELD_TYPES = [
   { value: 'string', label: 'Text' },

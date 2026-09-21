@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Box, Chip, Typography } from '@mui/material';
-import VerifiedIcon from '@mui/icons-material/Verified';
+import { Verified as VerifiedIcon } from '@mui/icons-material';
 
 import useHitlSubmit from './hooks/useHitlSubmit.js';
 import OutputSchemaSection, { isOutputsValid } from './OutputSchemaSection.component.jsx';

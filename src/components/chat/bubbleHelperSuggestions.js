@@ -1,17 +1,17 @@
-import SearchIcon from '@mui/icons-material/Search';
-import TaskAltIcon from '@mui/icons-material/TaskAlt';
-import ExploreIcon from '@mui/icons-material/Explore';
-import NearMeIcon from '@mui/icons-material/NearMe';
-import BoltIcon from '@mui/icons-material/Bolt';
-import EditNoteIcon from '@mui/icons-material/EditNote';
-import ViewListIcon from '@mui/icons-material/ViewList';
-import WidgetsIcon from '@mui/icons-material/Widgets';
-import SmartToyIcon from '@mui/icons-material/SmartToy';
-import DescriptionIcon from '@mui/icons-material/Description';
-import AddTaskIcon from '@mui/icons-material/AddTask';
-import AppsIcon from '@mui/icons-material/Apps';
-import PersonIcon from '@mui/icons-material/Person';
-import AccountTreeIcon from '@mui/icons-material/AccountTree';
+import { Search as SearchIcon } from '@mui/icons-material';
+import { TaskAlt as TaskAltIcon } from '@mui/icons-material';
+import { Explore as ExploreIcon } from '@mui/icons-material';
+import { NearMe as NearMeIcon } from '@mui/icons-material';
+import { Bolt as BoltIcon } from '@mui/icons-material';
+import { EditNote as EditNoteIcon } from '@mui/icons-material';
+import { ViewList as ViewListIcon } from '@mui/icons-material';
+import { Widgets as WidgetsIcon } from '@mui/icons-material';
+import { SmartToy as SmartToyIcon } from '@mui/icons-material';
+import { Description as DescriptionIcon } from '@mui/icons-material';
+import { AddTask as AddTaskIcon } from '@mui/icons-material';
+import { Apps as AppsIcon } from '@mui/icons-material';
+import { Person as PersonIcon } from '@mui/icons-material';
+import { AccountTree as AccountTreeIcon } from '@mui/icons-material';
 
 const BUBBLE_HELPER_GROUPS = [
   {

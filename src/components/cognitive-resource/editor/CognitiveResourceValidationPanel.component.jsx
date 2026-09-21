@@ -1,7 +1,7 @@
 import React from 'react';
-import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
+import { WarningAmberOutlined as WarningAmberOutlinedIcon } from '@mui/icons-material';
+import { CheckCircleOutline as CheckCircleOutlineIcon } from '@mui/icons-material';
+import { ErrorOutline as ErrorOutlineIcon } from '@mui/icons-material';
 import styled from 'styled-components';
 
 const PanelContainer = styled.section`

@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import { TextField, Button, IconButton, Chip, MenuItem } from '@mui/material';
-import AddIcon from '@mui/icons-material/Add';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import { Add as AddIcon } from '@mui/icons-material';
+import { DeleteOutline as DeleteOutlineIcon } from '@mui/icons-material';
 import styled from 'styled-components';
 
 const TabContainer = styled.section`

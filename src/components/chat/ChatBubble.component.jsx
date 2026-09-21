@@ -4,7 +4,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkMath from 'remark-math';
 import remarkGfm from 'remark-gfm';
 import rehypeKatex from 'rehype-katex';
-import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
+import { InsertDriveFile as InsertDriveFileIcon } from '@mui/icons-material';
 import 'katex/dist/katex.min.css';
 
 import MessageActions from './MessageActions.component';
