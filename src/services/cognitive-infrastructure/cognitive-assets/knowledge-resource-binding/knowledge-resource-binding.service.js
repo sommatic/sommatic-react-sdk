@@ -1,11 +1,12 @@
 import BaseApi from '@services/base/api.service';
+import { resolveSommaticBaseUrl } from '../../../../config/sommatic-config';
 
 export default class CognitiveInfrastructureKnowledgeResourceBindingService extends BaseApi {
   constructor(args) {
     super(args);
 
     this.serviceEndpoints = {
-      baseUrl: import.meta.env.VITE_APP_BACKEND_URL,
+      baseUrl: resolveSommaticBaseUrl(),
       get: '/cognitive-infrastructure/cognitive-assets/knowledge-resource-binding/',
       create: '/cognitive-infrastructure/cognitive-assets/knowledge-resource-binding/',
       update: '/cognitive-infrastructure/cognitive-assets/knowledge-resource-binding/',

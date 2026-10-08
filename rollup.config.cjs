@@ -20,6 +20,8 @@ module.exports = {
       file: 'dist/react-sdk.cjs.js',
       format: 'cjs',
       sourcemap: true,
+      // CommonJS consumers (Jest, Node) get each package's default export, whether it ships CJS or ESM-in-CJS.
+      interop: 'auto',
     },
     {
       file: 'dist/react-sdk.esm.js',

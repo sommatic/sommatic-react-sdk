@@ -1,11 +1,12 @@
 import BaseApi from '@services/base/api.service';
+import { resolveSommaticBaseUrl } from '../../../../config/sommatic-config';
 
 export default class WorkflowOrchestrationIngressBindingService extends BaseApi {
   constructor(args) {
     super(args);
 
     this.serviceEndpoints = {
-      baseUrl: import.meta.env.VITE_APP_BACKEND_URL,
+      baseUrl: resolveSommaticBaseUrl(),
       get: '/workflow-orchestration/triggers/ingress-binding/',
       create: '/workflow-orchestration/triggers/ingress-binding/',
       update: '/workflow-orchestration/triggers/ingress-binding/',

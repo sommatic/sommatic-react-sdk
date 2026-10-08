@@ -1,11 +1,12 @@
 import BaseApi from '@services/base/api.service';
+import { resolveSommaticBaseUrl } from '../../../../config/sommatic-config';
 
 export default class CognitiveInfrastructureCognitiveToolService extends BaseApi {
   constructor(args) {
     super(args);
 
     this.serviceEndpoints = {
-      baseUrl: import.meta.env.VITE_APP_BACKEND_URL,
+      baseUrl: resolveSommaticBaseUrl(),
       get: '/cognitive-infrastructure/cognitive-assets/cognitive-tool/',
       create: '/cognitive-infrastructure/cognitive-assets/cognitive-tool/',
       update: '/cognitive-infrastructure/cognitive-assets/cognitive-tool/',

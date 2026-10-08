@@ -1,11 +1,12 @@
 import BaseApi from '../../base/api.service';
+import { resolveSommaticBaseUrl } from '../../../config/sommatic-config';
 
 export default class IdentityUserManagementService extends BaseApi {
   constructor(args) {
     super(args);
 
     this.serviceEndpoints = {
-      baseUrl: import.meta.env.VITE_APP_BACKEND_URL,
+      baseUrl: resolveSommaticBaseUrl(),
       get: '/identity/user/',
       create: '/identity/user/',
       update: '/identity/user/',

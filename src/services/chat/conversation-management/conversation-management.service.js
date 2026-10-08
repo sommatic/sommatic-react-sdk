@@ -1,11 +1,12 @@
 import BaseApi from '../../base/api.service';
+import { resolveSommaticBaseUrl } from '../../../config/sommatic-config';
 
 export default class ConversationManagementService extends BaseApi {
   constructor(args) {
     super(args);
 
     this.serviceEndpoints = {
-      baseUrl: import.meta.env.VITE_APP_BACKEND_URL,
+      baseUrl: resolveSommaticBaseUrl(),
       get: '/chat/conversation/management/',
       create: '/chat/conversation/management/',
       update: '/chat/conversation/management/',

@@ -1,11 +1,12 @@
 import BaseApi from '../../base/api.service';
+import { resolveSommaticBaseUrl } from '../../../config/sommatic-config';
 
 export default class MessagingEnvelopeService extends BaseApi {
   constructor(args) {
     super(args);
 
     this.serviceEndpoints = {
-      baseUrl: import.meta.env.VITE_APP_BACKEND_URL,
+      baseUrl: resolveSommaticBaseUrl(),
       get: '/messaging/envelope/',
       create: '/messaging/envelope/',
       update: '/messaging/envelope/',

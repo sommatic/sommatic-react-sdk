@@ -8,7 +8,7 @@ import WorkManagementTaskStreamService from '../streams/work-management/task/tas
  * @param {Object} options
  * @param {string} options.userIdentity - Current user identity ID (Veripass)
  * @param {boolean} options.enabled - Whether to enable the connection (default: true)
- * @param {string} options.baseUrl - Backend URL (defaults to VITE_APP_BACKEND_URL)
+ * @param {string} options.baseUrl - Backend URL (defaults to configureSommatic's baseUrl, then VITE_APP_BACKEND_URL)
  */
 export function useEventStream({ userIdentity, enabled = true, baseUrl } = {}) {
   const serviceRef = useRef(null);

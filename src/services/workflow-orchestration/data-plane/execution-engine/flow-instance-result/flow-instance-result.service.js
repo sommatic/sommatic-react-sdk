@@ -1,11 +1,12 @@
 import BaseApi from '@services/base/api.service';
+import { resolveSommaticBaseUrl } from '../../../../../config/sommatic-config';
 
 export default class WorkflowOrchestrationFlowInstanceResultService extends BaseApi {
   constructor(args) {
     super(args);
 
     this.serviceEndpoints = {
-      baseUrl: import.meta.env.VITE_APP_BACKEND_URL,
+      baseUrl: resolveSommaticBaseUrl(),
       get: '/workflow-orchestration/data-plane/execution-engine/flow-instance-result/',
       create: '/workflow-orchestration/data-plane/execution-engine/flow-instance-result/',
       update: '/workflow-orchestration/data-plane/execution-engine/flow-instance-result/',

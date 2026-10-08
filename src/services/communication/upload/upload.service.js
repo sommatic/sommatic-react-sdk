@@ -1,11 +1,12 @@
 import BaseApi from '../../base/api.service';
+import { resolveSommaticBaseUrl } from '../../../config/sommatic-config';
 
 export default class CommunicationUploadService extends BaseApi {
   constructor(args) {
     super(args);
 
     this.serviceEndpoints = {
-      baseUrl: import.meta.env.VITE_APP_BACKEND_URL,
+      baseUrl: resolveSommaticBaseUrl(),
       uploadSingle: '/file/upload/single',
       uploadBulk: '/file/upload/bulk',
     };

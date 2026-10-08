@@ -1,4 +1,5 @@
 import BaseApi from '../../base/api.service';
+import { resolveSommaticBaseUrl } from '../../../config/sommatic-config';
 
 const SSE_EVENT_SEPARATOR = '\n\n';
 
@@ -43,7 +44,7 @@ export default class ConversationExecutionService extends BaseApi {
     super(args);
 
     this.serviceEndpoints = {
-      baseUrl: import.meta.env.VITE_APP_BACKEND_URL,
+      baseUrl: resolveSommaticBaseUrl(),
       execute: '/chat/conversation/execute',
       executeStream: '/chat/conversation/execute/stream',
       executeEphemeralStream: '/chat/conversation/execute/stream-ephemeral',

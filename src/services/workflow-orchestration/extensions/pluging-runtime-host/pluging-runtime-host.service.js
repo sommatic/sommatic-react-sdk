@@ -1,11 +1,12 @@
 import BaseApi from '@services/base/api.service';
+import { resolveSommaticBaseUrl } from '../../../../config/sommatic-config';
 
 export default class WorkflowOrchestrationPlugingRuntimeHostService extends BaseApi {
   constructor(args) {
     super(args);
 
     this.serviceEndpoints = {
-      baseUrl: import.meta.env.VITE_APP_BACKEND_URL,
+      baseUrl: resolveSommaticBaseUrl(),
       get: '/workflow-orchestration/extensions/pluging-runtime-host/',
       create: '/workflow-orchestration/extensions/pluging-runtime-host/',
       update: '/workflow-orchestration/extensions/pluging-runtime-host/',

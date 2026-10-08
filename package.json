@@ -15,14 +15,14 @@
   ],
   "scripts": {
     "build": "rollup -c",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test \"tests/**/*.test.js\"",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "version-patch": "npm version patch",
     "version-deploy": "npm publish"
   },
   "author": "Camilo Alexander Rodriguez Cuaran <camiepisode@outlook.com>",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "bugs": {
     "url": "https://github.com/sommatic/sommatic-react-sdk/issues"
   },
@@ -39,11 +39,13 @@
     "react"
   ],
   "peerDependencies": {
+    "@link-loom/react-sdk": ">=1.1.76",
+    "@mui/x-date-pickers": "^8",
+    "@veripass/react-sdk": ">=1.1.49",
+    "luxon": "^3",
     "react": "^17 || ^18 || ^19",
     "react-dom": "^17 || ^18 || ^19",
-    "react-router-dom": "^5 || ^6 || ^7",
-    "@mui/x-date-pickers": "^8",
-    "luxon": "^3"
+    "react-router-dom": "^5 || ^6 || ^7"
   },
   "peerDependenciesMeta": {
     "react": {
@@ -66,7 +68,6 @@
     "@cyntler/react-doc-viewer": "^1.14.1",
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
-    "@link-loom/react-sdk": "1.1.76",
     "@mediapipe/camera_utils": "^0.3.1675466862",
     "@mediapipe/face_mesh": "^0.4.1633559619",
     "@monaco-editor/react": "^4.7.0",
@@ -76,7 +77,6 @@
     "@prose-ui/react": "^2.0.7",
     "@prose-ui/style": "^2.0.7",
     "@tensorflow/tfjs": "^4.20.0",
-    "@veripass/react-sdk": "1.1.49",
     "@xyflow/react": "^12.10.0",
     "@yaireo/tagify": "^4.22.2",
     "ast-types": "^0.16.1",
@@ -103,6 +103,7 @@
     "@babel/preset-env": "^7.24.3",
     "@babel/preset-react": "^7.24.7",
     "@chromatic-com/storybook": "^1.9.0",
+    "@link-loom/react-sdk": "1.1.76",
     "@rollup/plugin-alias": "^5.1.0",
     "@rollup/plugin-babel": "^6.0.4",
     "@rollup/plugin-commonjs": "^25.0.7",
@@ -121,6 +122,7 @@
     "@storybook/react": "^8.3.4",
     "@storybook/react-webpack5": "^8.3.4",
     "@storybook/test": "^8.3.4",
+    "@veripass/react-sdk": "1.1.49",
     "postcss": "^8.4.38",
     "prop-types": "^15.8.1",
     "rollup": "^4.13.2",

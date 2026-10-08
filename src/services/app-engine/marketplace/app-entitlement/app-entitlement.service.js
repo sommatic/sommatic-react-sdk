@@ -1,11 +1,12 @@
 import BaseApi from '@services/base/api.service';
+import { resolveSommaticBaseUrl } from '../../../../config/sommatic-config';
 
 export default class AppEngineMarketplaceAppEntitlementService extends BaseApi {
   constructor(args) {
     super(args);
 
     this.serviceEndpoints = {
-      baseUrl: import.meta.env.VITE_APP_BACKEND_URL,
+      baseUrl: resolveSommaticBaseUrl(),
       get: '/app-engine/marketplace/app-entitlement/',
       grantEntitlement: '/app-engine/marketplace/app-entitlement/grant',
       revokeEntitlement: '/app-engine/marketplace/app-entitlement/revoke',

@@ -1,11 +1,12 @@
 import BaseApi from '@services/base/api.service';
+import { resolveSommaticBaseUrl } from '../../../../../config/sommatic-config';
 
 export default class WorkflowOrchestrationFlowDefinitionService extends BaseApi {
   constructor(args) {
     super(args);
 
     this.serviceEndpoints = {
-      baseUrl: import.meta.env.VITE_APP_BACKEND_URL,
+      baseUrl: resolveSommaticBaseUrl(),
       get: '/workflow-orchestration/control-plane/flow-design/flow-definition/',
       create: '/workflow-orchestration/control-plane/flow-design/flow-definition/',
       update: '/workflow-orchestration/control-plane/flow-design/flow-definition/',

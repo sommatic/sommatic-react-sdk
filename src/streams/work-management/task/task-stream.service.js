@@ -1,11 +1,12 @@
 import BaseStream from '../../base/base-stream.service';
+import { resolveSommaticBaseUrl } from '../../../config/sommatic-config';
 
 export default class WorkManagementTaskStreamService extends BaseStream {
   constructor(args) {
     super(args);
 
     this.streamEndpoints = {
-      baseUrl: args?.baseUrl || import.meta.env.VITE_APP_BACKEND_URL || '',
+      baseUrl: args?.baseUrl || resolveSommaticBaseUrl() || '',
       stream: '/work-management/task/stream',
     };
   }

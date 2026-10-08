@@ -1,11 +1,12 @@
 import BaseApi from '@services/base/api.service';
+import { resolveSommaticBaseUrl } from '../../../../config/sommatic-config';
 
 export default class WorkflowOrchestrationNodeDefinitionService extends BaseApi {
   constructor(args) {
     super(args);
 
     this.serviceEndpoints = {
-      baseUrl: import.meta.env.VITE_APP_BACKEND_URL,
+      baseUrl: resolveSommaticBaseUrl(),
       get: '/workflow-orchestration/sub-entities/node-definition/',
       create: '/workflow-orchestration/sub-entities/node-definition/',
       update: '/workflow-orchestration/sub-entities/node-definition/',

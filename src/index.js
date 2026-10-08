@@ -1,5 +1,6 @@
 // src/index.js
 
+export { configureSommatic, resolveSommaticBaseUrl } from './config/sommatic-config';
 export { services } from './services/index';
 export {
   BaseApi,
