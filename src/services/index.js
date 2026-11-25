@@ -58,6 +58,8 @@ import WorkflowOrchestrationConnectorService from './workflow-orchestration/cont
 import WorkflowOrchestrationEndpointTemplateService from './workflow-orchestration/control-plane/integration-registry/connector/sub-entities/endpoint-template/endpoint-template.service';
 /* Platform Infrastructure */
 import PlatformInfrastructureCredentialService from './platform-infrastructure/credential/credential.service';
+import PlatformInfrastructureGitRepositoryService from './platform-infrastructure/git-repository/git-repository.service';
+import PlatformInfrastructureGitSyncService from './platform-infrastructure/git-sync/git-sync.service';
 import WorkflowOrchestrationDataSourceService from './workflow-orchestration/control-plane/integration-registry/data-source/data-source.service';
 import WorkflowOrchestrationMemoryStoreService from './workflow-orchestration/control-plane/integration-registry/memory-store/memory-store.service';
 import WorkflowOrchestrationOperatorService from './workflow-orchestration/control-plane/operator-registry/operator/operator.service';
@@ -147,6 +149,8 @@ export const services = {
   WorkflowOrchestrationConnectorService,
   WorkflowOrchestrationEndpointTemplateService,
   PlatformInfrastructureCredentialService,
+  PlatformInfrastructureGitRepositoryService,
+  PlatformInfrastructureGitSyncService,
   WorkflowOrchestrationDataSourceService,
   WorkflowOrchestrationMemoryStoreService,
   WorkflowOrchestrationOperatorService,
@@ -221,6 +225,8 @@ export {
   WorkflowOrchestrationConnectorService,
   WorkflowOrchestrationEndpointTemplateService,
   PlatformInfrastructureCredentialService,
+  PlatformInfrastructureGitRepositoryService,
+  PlatformInfrastructureGitSyncService,
   WorkflowOrchestrationDataSourceService,
   WorkflowOrchestrationMemoryStoreService,
   WorkflowOrchestrationOperatorService,

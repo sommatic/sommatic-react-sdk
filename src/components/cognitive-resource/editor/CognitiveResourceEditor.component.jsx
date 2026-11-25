@@ -45,6 +45,7 @@ function CognitiveResourceEditor({
   environment = 'production',
   onEvent,
   entitySelected = null,
+  loadedResource = null,
   isPopupContext = false,
   setIsOpen,
 }) {
@@ -62,6 +63,17 @@ function CognitiveResourceEditor({
       setIsSaving(false);
     }
   }, [entitySelected]);
+
+  useEffect(() => {
+    if (!loadedResource) {
+      return;
+    }
+
+    const nextResource = { ...resource, ...loadedResource, id: resource?.id };
+    setResource(nextResource);
+    setIsDirty(true);
+    emitEvent('cognitive-resource-editor::changed', { resource: nextResource, source: 'external-load' });
+  }, [loadedResource]);
 
   useEffect(() => {
     const handleBeforeUnload = (e) => {

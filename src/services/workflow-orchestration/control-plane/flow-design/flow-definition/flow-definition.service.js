@@ -29,4 +29,8 @@ export default class WorkflowOrchestrationFlowDefinitionService extends BaseApi 
   async delete(data) {
     return super.delete(data);
   }
+
+  async publish({ id, ...payload }) {
+    return this.post(payload, { endpoint: `/workflow-orchestration/control-plane/flow-design/flow-definition/${id}/publish` });
+  }
 }

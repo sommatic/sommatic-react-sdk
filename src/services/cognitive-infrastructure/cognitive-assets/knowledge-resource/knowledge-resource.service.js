@@ -29,4 +29,8 @@ export default class CognitiveInfrastructureKnowledgeResourceService extends Bas
   async delete(data) {
     return super.delete(data);
   }
+
+  async publish({ id, ...payload }) {
+    return this.post(payload, { endpoint: `/cognitive-infrastructure/cognitive-assets/knowledge-resource/${id}/publish` });
+  }
 }

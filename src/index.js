@@ -37,6 +37,8 @@ export {
   WorkflowOrchestrationConnectorService,
   WorkflowOrchestrationEndpointTemplateService,
   PlatformInfrastructureCredentialService,
+  PlatformInfrastructureGitRepositoryService,
+  PlatformInfrastructureGitSyncService,
   WorkflowOrchestrationDataSourceService,
   WorkflowOrchestrationMemoryStoreService,
   WorkflowOrchestrationOperatorService,
