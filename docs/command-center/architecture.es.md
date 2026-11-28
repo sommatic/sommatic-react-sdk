@@ -43,7 +43,7 @@ Coexisten dos modos:
 ┌─────────────────────────────────────────────────────────────────────────┐
 │  bsh.sommatic.backend.svc                                               │
 │                                                                         │
-│  POST /command-center/classify                                          │
+│  POST /chat/conversation/execute[/stream]                               │
 │    ├── MessagingCommandCenterRequestPayloadModel                        │
 │    └── MessagingCommandCenterResponsePayloadModel                       │
 │        → { execution_plan, thought, output }                            │

@@ -49,7 +49,7 @@ function App() {
 | Prop | Shape | Purpose |
 |---|---|---|
 | `commands` | `Array<CommandDef>` | All read + exec command definitions. Use the factories in `src/features/command-center/commands/definitions.js`. |
-| `executionService` | `{ execute(envelope), executeStream?(envelope, { onOpen, onChunk, onDone, onError }) }` | LLM transport. Posts to `/command-center/classify` on `bsh.sommatic.backend.svc`. |
+| `executionService` | `{ execute(envelope), executeStream?(envelope, { onOpen, onChunk, onDone, onError }) }` | LLM transport. `execute` posts to `/chat/conversation/execute` and `executeStream` to `/chat/conversation/execute/stream` on `bsh.sommatic.backend.svc` (see `ConversationExecutionService`). |
 | `conversationManagementService` | service class | Persists conversation history. |
 | `llmProviderService` | service class | Resolves the active LLM provider for the user/org. |
 | `appCatalog` | `Array<{ slug, name, description, tags, default_route }>` | Feeds `context.client.navigation.available_apps` for `openApp` NL resolution. |

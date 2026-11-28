@@ -167,7 +167,7 @@ Each entry includes `user_prompt`, `plan` (or `command_id`/`args` per step), `pr
 
 ## Backend contract
 
-Endpoint: `POST /command-center/classify` on `bsh.sommatic.backend.svc`.
+Endpoint: `POST /chat/conversation/execute` (or `/chat/conversation/execute/stream` for SSE) on `bsh.sommatic.backend.svc`.
 
 | Model | File |
 |---|---|

@@ -35,7 +35,7 @@ For architecture, provider integration, `*.sommatic.jsx` authoring, target resol
 | `command_center.read.tasks.detail` | `/task-detail` | [read.tasks.detail.md](read/read.tasks.detail.md) |
 | `command_center.read.capabilities` | `/capabilities` | [read.capabilities.md](read/read.capabilities.md) |
 
-## Exec actions (18) — `commands/exec/`
+## Exec actions (19) — `commands/exec/`
 
 | Command ID | Slash | Doc |
 |---|---|---|
@@ -55,7 +55,8 @@ For architecture, provider integration, `*.sommatic.jsx` authoring, target resol
 | `command_center.exec.tasks.complete` | `/complete-task` | [exec.tasks.complete.md](exec/exec.tasks.complete.md) |
 | `command_center.exec.tasks.comment` | `/comment-task` | [exec.tasks.comment.md](exec/exec.tasks.comment.md) |
 | `command_center.exec.tasks.create` | `/create-task` | [exec.tasks.create.md](exec/exec.tasks.create.md) |
-| `command_center.exec.tasks.transition` | `/task-transition` | (TBD) |
+| `command_center.exec.tasks.transition` | `/task-transition` | [exec.tasks.transition.md](exec/exec.tasks.transition.md) |
+| `command_center.exec.workflow.run` | `/run-workflow` | [exec.workflow.run.md](exec/exec.workflow.run.md) |
 | `command_center.exec.undo` | `/undo` | [exec.undo.md](exec/exec.undo.md) |
 
 ## Verifying the inventory
@@ -63,11 +64,11 @@ For architecture, provider integration, `*.sommatic.jsx` authoring, target resol
 To confirm every action has a doc:
 
 ```bash
-ls src/features/command-center/commands/{read,exec}/*.action.js   # 36 files
-ls src/features/command-center/docs/commands/{read,exec}/*.md     # should be 36 docs (excluding READMEs)
+ls src/features/command-center/commands/{read,exec}/*.action.js   # 37 files
+ls src/features/command-center/docs/commands/{read,exec}/*.md     # should be 37 docs (excluding READMEs)
 ```
 
-Any mismatch is a documentation gap. After filling `exec.tasks.create.md`, the only remaining gap is `exec.tasks.transition` (action `taskTransition.action.js` has no per-command doc yet — it's listed as TBD above).
+Any mismatch is a documentation gap. Every action currently has its doc.
 
 ## See Also
 

@@ -35,7 +35,7 @@ Para arquitectura, integración del provider, autoría de `*.sommatic.jsx`, targ
 | `command_center.read.tasks.detail` | `/task-detail` | [read.tasks.detail.md](read/read.tasks.detail.md) |
 | `command_center.read.capabilities` | `/capabilities` | [read.capabilities.md](read/read.capabilities.md) |
 
-## Exec actions (18) — `commands/exec/`
+## Exec actions (19) — `commands/exec/`
 
 | Command ID | Slash | Doc |
 |---|---|---|
@@ -55,7 +55,8 @@ Para arquitectura, integración del provider, autoría de `*.sommatic.jsx`, targ
 | `command_center.exec.tasks.complete` | `/complete-task` | [exec.tasks.complete.md](exec/exec.tasks.complete.md) |
 | `command_center.exec.tasks.comment` | `/comment-task` | [exec.tasks.comment.md](exec/exec.tasks.comment.md) |
 | `command_center.exec.tasks.create` | `/create-task` | [exec.tasks.create.md](exec/exec.tasks.create.md) |
-| `command_center.exec.tasks.transition` | `/task-transition` | (Pendiente) |
+| `command_center.exec.tasks.transition` | `/task-transition` | [exec.tasks.transition.md](exec/exec.tasks.transition.md) |
+| `command_center.exec.workflow.run` | `/run-workflow` | [exec.workflow.run.md](exec/exec.workflow.run.md) |
 | `command_center.exec.undo` | `/undo` | [exec.undo.md](exec/exec.undo.md) |
 
 ## Verificación del inventario
@@ -63,11 +64,11 @@ Para arquitectura, integración del provider, autoría de `*.sommatic.jsx`, targ
 Para confirmar que cada acción tiene su doc:
 
 ```bash
-ls src/features/command-center/commands/{read,exec}/*.action.js   # 36 archivos
-ls src/features/command-center/docs/commands/{read,exec}/*.md     # debería ser 36 docs (excluyendo READMEs)
+ls src/features/command-center/commands/{read,exec}/*.action.js   # 37 archivos
+ls src/features/command-center/docs/commands/{read,exec}/*.md     # debería ser 37 docs (excluyendo READMEs)
 ```
 
-Cualquier discrepancia es un gap de documentación. Tras cubrir `exec.tasks.create.md`, el único gap restante es `exec.tasks.transition` (la acción `taskTransition.action.js` aún no tiene per-command doc — listada como TBD arriba).
+Cualquier diferencia indica una acción sin documentar. Hoy todas las acciones tienen su doc.
 
 ## Ver también
 
