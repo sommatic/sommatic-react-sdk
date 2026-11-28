@@ -39,6 +39,8 @@ export {
   PlatformInfrastructureCredentialService,
   PlatformInfrastructureGitRepositoryService,
   PlatformInfrastructureGitSyncService,
+  CatalogTemplateService,
+  CatalogLearningResourceService,
   WorkflowOrchestrationDataSourceService,
   WorkflowOrchestrationMemoryStoreService,
   WorkflowOrchestrationOperatorService,

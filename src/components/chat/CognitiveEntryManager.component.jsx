@@ -464,6 +464,7 @@ const CognitiveEntryManagerComponent = ({
   renderAppEmbed,
   prefillEntry = null,
   onPrefillConsumed,
+  header,
 }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -1754,12 +1755,14 @@ const CognitiveEntryManagerComponent = ({
 
   return (
     <>
-      {mode === 'default' && (
+      {/* A host page may bring its own heading (`header` node) or none (`header={null}`). */}
+      {mode === 'default' && header === undefined && (
         <header className="text-center mt-5 pt-5">
           <h2>Welcome {user?.payload?.profile?.display_name}.</h2>
           <p className="mb-5">Your cognitive layer is ready to elevate every process.</p>
         </header>
       )}
+      {mode === 'default' && header}
 
       {isConversationView && (() => {
         const validRecords = records.filter(isValidRecord);

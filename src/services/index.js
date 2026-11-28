@@ -60,6 +60,9 @@ import WorkflowOrchestrationEndpointTemplateService from './workflow-orchestrati
 import PlatformInfrastructureCredentialService from './platform-infrastructure/credential/credential.service';
 import PlatformInfrastructureGitRepositoryService from './platform-infrastructure/git-repository/git-repository.service';
 import PlatformInfrastructureGitSyncService from './platform-infrastructure/git-sync/git-sync.service';
+/* Catalog */
+import CatalogTemplateService from './catalog/template/template.service';
+import CatalogLearningResourceService from './catalog/learning-resource/learning-resource.service';
 import WorkflowOrchestrationDataSourceService from './workflow-orchestration/control-plane/integration-registry/data-source/data-source.service';
 import WorkflowOrchestrationMemoryStoreService from './workflow-orchestration/control-plane/integration-registry/memory-store/memory-store.service';
 import WorkflowOrchestrationOperatorService from './workflow-orchestration/control-plane/operator-registry/operator/operator.service';
@@ -151,6 +154,8 @@ export const services = {
   PlatformInfrastructureCredentialService,
   PlatformInfrastructureGitRepositoryService,
   PlatformInfrastructureGitSyncService,
+  CatalogTemplateService,
+  CatalogLearningResourceService,
   WorkflowOrchestrationDataSourceService,
   WorkflowOrchestrationMemoryStoreService,
   WorkflowOrchestrationOperatorService,
@@ -227,6 +232,8 @@ export {
   PlatformInfrastructureCredentialService,
   PlatformInfrastructureGitRepositoryService,
   PlatformInfrastructureGitSyncService,
+  CatalogTemplateService,
+  CatalogLearningResourceService,
   WorkflowOrchestrationDataSourceService,
   WorkflowOrchestrationMemoryStoreService,
   WorkflowOrchestrationOperatorService,
