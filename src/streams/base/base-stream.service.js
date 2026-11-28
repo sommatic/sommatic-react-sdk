@@ -11,7 +11,11 @@ export default class BaseStream {
     // node-illumination handler AND a raw console tee for `node-step-started`.
     this._listeners = new Map();
     this._closed = false;
+    // Reconnects back off exponentially (3s, 6s, 12s … up to 60s) and reset once a
+    // connection opens, so a stream the server keeps refusing does not hammer it.
     this._reconnectMs = args?.reconnectMs || 3000;
+    this._maxReconnectMs = args?.maxReconnectMs || 60000;
+    this._reconnectAttempts = 0;
     this._reconnectTimer = null;
     this._params = {};
   }
@@ -64,16 +68,22 @@ export default class BaseStream {
       }
     }
 
+    this._source.onopen = () => {
+      this._reconnectAttempts = 0;
+    };
+
     // Auto-reconnect on error
     this._source.onerror = () => {
       if (this._closed) return;
 
       this._source?.close();
+      const delay = Math.min(this._reconnectMs * 2 ** this._reconnectAttempts, this._maxReconnectMs);
+      this._reconnectAttempts += 1;
       this._reconnectTimer = setTimeout(() => {
         if (!this._closed) {
           this.connect();
         }
-      }, this._reconnectMs);
+      }, delay);
     };
   }
 

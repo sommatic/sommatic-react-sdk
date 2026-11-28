@@ -7,10 +7,11 @@ import WorkManagementTaskStreamService from '../streams/work-management/task/tas
  *
  * @param {Object} options
  * @param {string} options.userIdentity - Current user identity ID (Veripass)
+ * @param {string} options.accessToken - Veripass session JWT; the backend takes the identity from it
  * @param {boolean} options.enabled - Whether to enable the connection (default: true)
  * @param {string} options.baseUrl - Backend URL (defaults to configureSommatic's baseUrl, then VITE_APP_BACKEND_URL)
  */
-export function useEventStream({ userIdentity, enabled = true, baseUrl } = {}) {
+export function useEventStream({ userIdentity, accessToken, enabled = true, baseUrl } = {}) {
   const serviceRef = useRef(null);
 
   const handleTaskAssigned = useCallback((data) => {
@@ -36,7 +37,8 @@ export function useEventStream({ userIdentity, enabled = true, baseUrl } = {}) {
 
     const service = new WorkManagementTaskStreamService({ baseUrl });
 
-    service.setParams({ user_identity: userIdentity });
+    // `user_identity` is only read by backends that predate token verification.
+    service.setParams({ access_token: accessToken, user_identity: userIdentity });
     service.on('task-assigned', handleTaskAssigned);
     service.connect();
 
@@ -46,5 +48,5 @@ export function useEventStream({ userIdentity, enabled = true, baseUrl } = {}) {
       service.disconnect();
       serviceRef.current = null;
     };
-  }, [enabled, userIdentity, baseUrl, handleTaskAssigned]);
+  }, [enabled, userIdentity, accessToken, baseUrl, handleTaskAssigned]);
 }
