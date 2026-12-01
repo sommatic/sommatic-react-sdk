@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { CHAIN_RULES } from '../chainRules.js';
+import { flowsLabels } from '../../../i18n/dictionaries/flows.labels.js';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 // Evaluates a "when" clause against a node's config object.
 // Clause example: { has_hag: true } → returns true iff node.config.has_hag === true.
@@ -16,9 +18,13 @@ function getNodeConfig(node) {
   return node?.data?.config || node?.config || {};
 }
 
+function resolveMessage(messages, messageKey) {
+  return messages?.[messageKey] || flowsLabels.en.chainRules[messageKey] || messageKey;
+}
+
 // Pure function that computes warnings per node based on CHAIN_RULES.
-// Returns: Map<nodeId, string[]> where each string is a warning message.
-export function computeChainWarnings(nodes, edges) {
+// Returns: Map<nodeId, string[]> where each string is a warning message in the language of `messages`.
+export function computeChainWarnings(nodes, edges, messages = flowsLabels.en.chainRules) {
   const warningsByNode = new Map();
 
   if (!Array.isArray(nodes) || nodes.length === 0) {
@@ -47,7 +53,7 @@ export function computeChainWarnings(nodes, edges) {
       const incoming = incomingTo(node.id);
       const hasRequiredPrev = incoming.some((n) => getNodeSlug(n) === rule.prev.required_slug);
       if (!hasRequiredPrev) {
-        warnings.push(rule.prev.message);
+        warnings.push(resolveMessage(messages, rule.prev.messageKey));
       }
     }
 
@@ -61,7 +67,7 @@ export function computeChainWarnings(nodes, edges) {
           (n) => getNodeSlug(n) === nextRule.required_slug,
         );
         if (!hasRequiredNext) {
-          warnings.push(nextRule.message);
+          warnings.push(resolveMessage(messages, nextRule.messageKey));
         }
       }
     }
@@ -76,5 +82,8 @@ export function computeChainWarnings(nodes, edges) {
 
 // React hook wrapper with memoization.
 export default function useChainValidation(nodes, edges) {
-  return useMemo(() => computeChainWarnings(nodes, edges), [nodes, edges]);
+  const { labels } = useSommaticLabels('flows');
+  const messages = labels.chainRules;
+
+  return useMemo(() => computeChainWarnings(nodes, edges, messages), [nodes, edges, messages]);
 }

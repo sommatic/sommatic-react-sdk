@@ -34,6 +34,7 @@ const RESOURCE_TYPE_ORDER = [
 import styled from 'styled-components';
 import { Container } from '@link-loom/react-sdk';
 import ProjectPicker from '../../shared/project-picker/ProjectPicker.component.jsx';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 const HeaderArticle = styled.article`
   border-left: 5px solid #3a2e4f;
@@ -45,10 +46,10 @@ const TagInput = styled.section`
   gap: 6px;
   align-items: center;
   padding: 8px;
-  border: 1px solid rgba(0, 0, 0, 0.23);
+  border: 1px solid var(--sommatic-border-strong, rgba(0, 0, 0, 0.23));
   border-radius: 4px;
   min-height: 40px;
-  background: #ffffff;
+  background: var(--sommatic-bg-surface, #ffffff);
 `;
 
 const FORMAT_DEFAULTS = {
@@ -86,6 +87,13 @@ function CognitiveResourceQuickCreate({
   resourceTypes = [],
   creationPaths = [],
 }) {
+  const { labels } = useSommaticLabels('cognitiveResource');
+  const common = labels.common || {};
+  const copy = labels.quickCreate || {};
+
+  const getTypeTitle = (option) => labels.types?.[option?.name] || option?.title || '';
+  const getCreationPathTitle = (option) => labels.creationPaths?.[option?.name] || option?.title || '';
+
   const resourceTypeOptions = useMemo(() => {
     const types = Object.values(resourceTypes);
     return types.sort((a, b) => {
@@ -298,11 +306,11 @@ function CognitiveResourceQuickCreate({
           <HeaderArticle className="col-12 ps-3 pe-4 pt-2">
             <h4 className="text-uppercase fw-bold mb-0">
               {entitySelected
-                ? ui?.editTitle || 'Edit Knowledge Resource'
-                : ui?.createTitle || 'Create Knowledge Resource'}
+                ? ui?.editTitle || copy.editTitle
+                : ui?.createTitle || copy.createTitle}
             </h4>
             <p className="text-muted mb-3">
-              {ui?.createSubtitle || 'Define a new knowledge resource for your cognitive infrastructure'}
+              {ui?.createSubtitle || copy.subtitle}
             </p>
 
             <section className="mb-3">
@@ -310,7 +318,7 @@ function CognitiveResourceQuickCreate({
                 fullWidth
                 autoFocus
                 size="small"
-                label="Name"
+                label={common.name}
                 value={formData.name}
                 onChange={(e) => handleNameChange(e.target.value)}
                 required
@@ -320,7 +328,7 @@ function CognitiveResourceQuickCreate({
         </header>
 
         {/* Gray section: Row 1 (Organization ID + Slug), Row 2 (Resource Type + Creation Path) */}
-        <section className="d-flex justify-content-between bg-light pt-3 px-4 flex-wrap gap-3">
+        <section className="d-flex justify-content-between sommatic-bg-muted pt-3 px-4 flex-wrap gap-3">
           <section className="col-12 g-3">
             {/* Row 1: Organization ID + Slug */}
             <div className="row">
@@ -328,7 +336,7 @@ function CognitiveResourceQuickCreate({
                 <TextField
                   fullWidth
                   size="small"
-                  label="Organization ID"
+                  label={copy.organizationId}
                   value={formData.organization_id}
                   onChange={(e) => handleChange('organization_id', e.target.value)}
                   InputProps={{
@@ -344,7 +352,7 @@ function CognitiveResourceQuickCreate({
                 <TextField
                   fullWidth
                   size="small"
-                  label="Slug"
+                  label={common.slug}
                   value={formData.slug}
                   onChange={(e) => handleChange('slug', e.target.value)}
                   InputProps={{
@@ -364,7 +372,7 @@ function CognitiveResourceQuickCreate({
                 <Autocomplete
                   size="small"
                   options={resourceTypeOptions}
-                  getOptionLabel={(option) => option?.title || ''}
+                  getOptionLabel={getTypeTitle}
                   isOptionEqualToValue={(option, value) => option?.name === value?.name}
                   value={formData.resource_type}
                   onChange={(_, newValue) => handleChange('resource_type', newValue)}
@@ -372,8 +380,8 @@ function CognitiveResourceQuickCreate({
                     const Icon = TYPE_ICON_MAP[option.name] || LabelOutlinedIcon;
                     return (
                       <li {...props} key={option.name} style={{ ...props.style, display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <Icon sx={{ fontSize: 16, color: '#6B7280' }} />
-                        {option.title}
+                        <Icon sx={{ fontSize: 16, color: 'var(--sommatic-text-secondary, #6B7280)' }} />
+                        {getTypeTitle(option)}
                       </li>
                     );
                   }}
@@ -382,12 +390,12 @@ function CognitiveResourceQuickCreate({
                     return (
                       <TextField
                         {...params}
-                        label="Resource Type"
+                        label={common.resourceType}
                         required
                         slotProps={{
                           input: {
                             ...params.InputProps,
-                            startAdornment: Icon ? <Icon sx={{ fontSize: 16, color: '#6B7280', mr: 0.5 }} /> : null,
+                            startAdornment: Icon ? <Icon sx={{ fontSize: 16, color: 'var(--sommatic-text-secondary, #6B7280)', mr: 0.5 }} /> : null,
                           },
                         }}
                       />
@@ -415,12 +423,12 @@ function CognitiveResourceQuickCreate({
                 <Autocomplete
                   size="small"
                   options={creationPathOptions}
-                  getOptionLabel={(option) => option?.title || ''}
+                  getOptionLabel={getCreationPathTitle}
                   isOptionEqualToValue={(option, value) => option?.name === value?.name}
                   value={formData.creation_path}
                   onChange={(_, newValue) => handleChange('creation_path', newValue)}
                   renderInput={(params) => (
-                    <TextField {...params} label="Creation Path" />
+                    <TextField {...params} label={copy.creationPath} />
                   )}
                 />
               </article>
@@ -430,8 +438,8 @@ function CognitiveResourceQuickCreate({
                   multiline
                   rows={3}
                   size="small"
-                  label="Description"
-                  placeholder="Describe the purpose and scope of this resource"
+                  label={common.description}
+                  placeholder={copy.descriptionPlaceholder}
                   value={formData.description}
                   onChange={(e) => handleChange('description', e.target.value)}
                 />
@@ -440,12 +448,12 @@ function CognitiveResourceQuickCreate({
                 <label
                   style={{
                     fontSize: '0.75rem',
-                    color: '#6B7280',
+                    color: 'var(--sommatic-text-secondary, #6B7280)',
                     marginBottom: 4,
                     display: 'block',
                   }}
                 >
-                  Tags
+                  {common.tags}
                 </label>
                 <TagInput>
                   {formData.tags.map((tag) => (
@@ -459,7 +467,7 @@ function CognitiveResourceQuickCreate({
                   ))}
                   <input
                     type="text"
-                    placeholder="Type a tag and press Enter"
+                    placeholder={common.addTagPlaceholder}
                     onKeyDown={handleTagKeyDown}
                     style={{
                       border: 'none',
@@ -483,13 +491,13 @@ function CognitiveResourceQuickCreate({
               onClick={handleCancel}
               disabled={isSaving}
               sx={{
-                color: '#6B7280',
+                color: 'var(--sommatic-text-secondary, #6B7280)',
                 textTransform: 'none',
                 fontWeight: 500,
                 borderRadius: '8px',
               }}
             >
-              Cancel
+              {common.cancel}
             </Button>
 
             <div className="d-flex gap-2">
@@ -505,16 +513,16 @@ function CognitiveResourceQuickCreate({
                   )
                 }
                 sx={{
-                  backgroundColor: '#E5E7EB',
-                  color: '#374151',
+                  backgroundColor: 'var(--sommatic-border, #E5E7EB)',
+                  color: 'var(--sommatic-text-primary, #374151)',
                   textTransform: 'none',
                   fontWeight: 500,
                   borderRadius: '8px',
                   boxShadow: 'none',
-                  '&:hover': { backgroundColor: '#D1D5DB', boxShadow: 'none' },
+                  '&:hover': { backgroundColor: 'var(--sommatic-border-strong, #D1D5DB)', boxShadow: 'none' },
                 }}
               >
-                {isSaving ? 'Saving...' : 'Save'}
+                {isSaving ? common.saving : common.save}
               </Button>
 
               <Button
@@ -532,7 +540,7 @@ function CognitiveResourceQuickCreate({
                   '&:hover': { backgroundColor: '#1F7A78', boxShadow: 'none' },
                 }}
               >
-                Save & Open Editor
+                {copy.saveAndOpen}
               </Button>
             </div>
           </section>

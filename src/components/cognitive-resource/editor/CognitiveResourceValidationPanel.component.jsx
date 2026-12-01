@@ -3,10 +3,11 @@ import { WarningAmberOutlined as WarningAmberOutlinedIcon } from '@mui/icons-mat
 import { CheckCircleOutline as CheckCircleOutlineIcon } from '@mui/icons-material';
 import { ErrorOutline as ErrorOutlineIcon } from '@mui/icons-material';
 import styled from 'styled-components';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 const PanelContainer = styled.section`
-  background: #f9fafb;
-  border-left: 1px solid #e5e7eb;
+  background: var(--sommatic-bg-muted, #f9fafb);
+  border-left: 1px solid var(--sommatic-border, #e5e7eb);
   padding: 16px;
   margin-top: 12px;
 `;
@@ -14,7 +15,7 @@ const PanelContainer = styled.section`
 const PanelTitle = styled.h6`
   font-weight: 600;
   font-size: 0.8rem;
-  color: #374151;
+  color: var(--sommatic-text-primary, #374151);
   margin: 0 0 12px 0;
 `;
 
@@ -57,68 +58,71 @@ const SEVERITY_ICONS = {
   info: CheckCircleOutlineIcon,
 };
 
-function computeValidations(resource, bindings) {
+function computeValidations(resource, bindings, copy) {
   const warnings = [];
 
   if (!resource.name) {
-    warnings.push({ severity: 'error', message: 'Resource name is required' });
+    warnings.push({ severity: 'error', message: copy.nameRequired });
   }
 
   if (!resource.resource_type) {
-    warnings.push({ severity: 'error', message: 'Resource type must be selected' });
+    warnings.push({ severity: 'error', message: copy.typeRequired });
   }
 
   if (!resource.description) {
-    warnings.push({ severity: 'warning', message: 'Description is recommended for discoverability' });
+    warnings.push({ severity: 'warning', message: copy.descriptionRecommended });
   }
 
   const content = resource.content || {};
   const resourceType = resource.resource_type || '';
 
   if (['text', 'manual', 'policy'].includes(resourceType) && !content.text) {
-    warnings.push({ severity: 'warning', message: 'Content body is empty' });
+    warnings.push({ severity: 'warning', message: copy.contentEmpty });
   }
 
   if (['list'].includes(resourceType)) {
     const items = content.structured_data?.items || [];
     if (items.length === 0) {
-      warnings.push({ severity: 'warning', message: 'No list items defined' });
+      warnings.push({ severity: 'warning', message: copy.noListItems });
     }
   }
 
   if (['taxonomy'].includes(resourceType)) {
     const categories = content.structured_data?.categories || [];
     if (categories.length === 0) {
-      warnings.push({ severity: 'warning', message: 'No taxonomy categories defined' });
+      warnings.push({ severity: 'warning', message: copy.noTaxonomyCategories });
     }
   }
 
   if (['document'].includes(resourceType) && !content.file_ref?.file_name) {
-    warnings.push({ severity: 'warning', message: 'No file attached' });
+    warnings.push({ severity: 'warning', message: copy.noFile });
   }
 
   if (!resource.governance?.owner_user_id && !resource.governance?.owner_team_id) {
-    warnings.push({ severity: 'warning', message: 'No owner assigned' });
+    warnings.push({ severity: 'warning', message: copy.noOwner });
   }
 
   if (Array.isArray(bindings) && bindings.length === 0) {
-    warnings.push({ severity: 'info', message: 'No bindings configured — resource is standalone' });
+    warnings.push({ severity: 'info', message: copy.noBindings });
   }
 
   return warnings;
 }
 
 function CognitiveResourceValidationPanel({ resource = {}, bindings = [], ui = {} }) {
-  const validations = computeValidations(resource, bindings);
+  const { labels } = useSommaticLabels('cognitiveResource');
+  const copy = labels.validationPanel || {};
+
+  const validations = computeValidations(resource, bindings, { ...copy, noFile: labels.common?.noFile });
 
   return (
     <PanelContainer>
-      <PanelTitle>{ui?.validationTitle || 'Validation'}</PanelTitle>
+      <PanelTitle>{ui?.validationTitle || copy.title}</PanelTitle>
 
       {validations.length === 0 ? (
         <AllClearCard>
           <CheckCircleOutlineIcon sx={{ fontSize: 18 }} />
-          {ui?.allClearLabel || 'All checks passed'}
+          {ui?.allClearLabel || copy.allClear}
         </AllClearCard>
       ) : (
         validations.map((item, index) => {

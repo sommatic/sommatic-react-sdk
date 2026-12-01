@@ -1,17 +1,36 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Popper, Paper } from '@mui/material';
 import styled from 'styled-components';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
+
+const BUILT_IN_COMMAND_PREFIX = 'command_center.';
+
+// 'command_center.exec.ui.act_batch' -> 'execUiActBatch', the key of its localized description.
+const toDescriptionKey = (commandId) =>
+  commandId
+    .slice(BUILT_IN_COMMAND_PREFIX.length)
+    .split(/[._]/)
+    .map((part, index) => (index === 0 ? part : part.charAt(0).toUpperCase() + part.slice(1)))
+    .join('');
+
+const resolveDescription = (command, descriptions) => {
+  if (typeof command.id !== 'string' || !command.id.startsWith(BUILT_IN_COMMAND_PREFIX)) {
+    return command.description;
+  }
+
+  return descriptions?.[toDescriptionKey(command.id)] || command.description;
+};
 
 const SlashMenuPaper = styled(Paper)`
-  background-color: #fff;
-  color: #1a1a1a;
+  background-color: var(--sommatic-bg-surface, #fff);
+  color: var(--sommatic-text-primary, #1a1a1a);
   border-radius: 10px;
   margin-bottom: 6px;
   min-width: 200px;
   max-width: 360px;
   max-height: 240px;
   overflow-y: auto;
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--sommatic-border, rgba(0, 0, 0, 0.08));
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
 
   scrollbar-width: thin;
@@ -42,8 +61,8 @@ const SlashMenuHeading = styled.div`
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: #5b4d7a;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  color: var(--sommatic-text-secondary, #5b4d7a);
+  border-bottom: 1px solid var(--sommatic-border, rgba(0, 0, 0, 0.06));
 `;
 
 const SlashMenuItem = styled.div`
@@ -56,12 +75,12 @@ const SlashMenuItem = styled.div`
   border-radius: 6px;
   margin: 1px 4px;
   background-color: transparent;
-  color: #1a1a1a;
+  color: var(--sommatic-text-primary, #1a1a1a);
 
   &:hover,
   &.slash-menu-item-selected {
     background-color: rgba(139, 92, 246, 0.12);
-    color: #1a1a1a;
+    color: var(--sommatic-text-primary, #1a1a1a);
   }
 
   .slash-menu-item-icon {
@@ -71,17 +90,17 @@ const SlashMenuItem = styled.div`
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #5b4d7a;
+    color: var(--sommatic-text-secondary, #5b4d7a);
   }
 
   .slash-menu-item-label {
     font-weight: 500;
-    color: #1a1a1a;
+    color: var(--sommatic-text-primary, #1a1a1a);
   }
 
   .slash-menu-item-desc {
     font-size: 10px;
-    color: #444;
+    color: var(--sommatic-text-secondary, #444);
     margin-left: 4px;
     white-space: nowrap;
     overflow: hidden;
@@ -98,18 +117,23 @@ function SlashCommandMenu({
   onClose,
   onSelectCommand,
 }) {
+  const { labels } = useSommaticLabels('commandCenter');
+  const copy = labels.slashMenu;
+
   const [selectedIndex, setSelectedIndex] = useState(0);
   const listRef = useRef(null);
 
-  const filteredCommands = searchTerm
-    ? commands.filter(
-        (cmd) =>
-          cmd.label?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          cmd.description?.toLowerCase().includes(searchTerm.toLowerCase()),
-      )
-    : commands;
+  const localizedCommands = commands.map((cmd) => ({ command: cmd, description: resolveDescription(cmd, copy.descriptions) }));
+  const normalizedSearch = (searchTerm || '').toLowerCase();
 
-  const displayItems = filteredCommands;
+  const displayItems = normalizedSearch
+    ? localizedCommands.filter(
+        ({ command, description }) =>
+          command.label?.toLowerCase().includes(normalizedSearch) ||
+          description?.toLowerCase().includes(normalizedSearch) ||
+          command.description?.toLowerCase().includes(normalizedSearch),
+      )
+    : localizedCommands;
   const maxIndex = Math.max(0, displayItems.length - 1);
 
   const handleKeyDown = useCallback(
@@ -134,7 +158,7 @@ function SlashCommandMenu({
         e.preventDefault();
         const item = displayItems[selectedIndex];
         if (!item) return;
-        onSelectCommand(item);
+        onSelectCommand(item.command);
         onClose();
       }
     },
@@ -167,22 +191,22 @@ function SlashCommandMenu({
   return (
     <Popper open={open} anchorEl={anchorEl} placement="top-start" disablePortal={false} style={{ zIndex: 1500 }}>
       <SlashMenuPaper elevation={8}>
-        <SlashMenuHeading>Slash</SlashMenuHeading>
+        <SlashMenuHeading>{copy.heading}</SlashMenuHeading>
         <div
           ref={listRef}
           role="listbox"
-          aria-label="Command list"
+          aria-label={copy.listAria}
           style={{ paddingTop: 8, paddingBottom: 8 }}
           aria-activedescendant={
-            displayItems[selectedIndex] ? `slash-cmd-${displayItems[selectedIndex].id}` : undefined
+            displayItems[selectedIndex] ? `slash-cmd-${displayItems[selectedIndex].command.id}` : undefined
           }
         >
           {displayItems.length === 0 ? (
-            <SlashMenuItem style={{ cursor: 'default', color: '#888' }}>
-              <span className="slash-menu-item-label">No commands found</span>
+            <SlashMenuItem style={{ cursor: 'default', color: 'var(--sommatic-text-tertiary, #888)' }}>
+              <span className="slash-menu-item-label">{copy.empty}</span>
             </SlashMenuItem>
           ) : (
-            displayItems.map((item, index) => (
+            displayItems.map(({ command: item, description }, index) => (
               <SlashMenuItem
                 key={item.id}
                 id={`slash-cmd-${item.id}`}
@@ -198,7 +222,7 @@ function SlashCommandMenu({
               >
                 <span className="slash-menu-item-icon">{item.icon || null}</span>
                 <span className="slash-menu-item-label">{item.label}</span>
-                {item.description && <span className="slash-menu-item-desc">{item.description}</span>}
+                {description && <span className="slash-menu-item-desc">{description}</span>}
               </SlashMenuItem>
             ))
           )}

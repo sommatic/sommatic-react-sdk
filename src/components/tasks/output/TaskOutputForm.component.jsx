@@ -14,8 +14,9 @@ import {
 } from '@mui/material';
 import { CheckCircleOutline as CheckCircleOutlineIcon } from '@mui/icons-material';
 import { CancelOutlined as CancelOutlinedIcon } from '@mui/icons-material';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
-function renderFieldInput(name, prop, value, onChange) {
+function renderFieldInput(name, prop, value, onChange, selectPlaceholder) {
   if (prop.enum) {
     return (
       <Select
@@ -26,7 +27,7 @@ function renderFieldInput(name, prop, value, onChange) {
         displayEmpty
       >
         <MenuItem value="" disabled>
-          <em>Select {name}</em>
+          <em>{selectPlaceholder}</em>
         </MenuItem>
         {prop.enum.map((opt) => (
           <MenuItem key={opt} value={opt}>
@@ -81,9 +82,12 @@ function renderFieldInput(name, prop, value, onChange) {
 }
 
 function ApprovalLayout({ schema, uiHint, outputs, onOutputsChange, onComplete, isReadOnly }) {
+  const { labels, format } = useSommaticLabels('tasks');
+  const copy = labels.form.outputForm;
+
   const decisionLabels = uiHint?.decision_labels || {
-    approved: 'Approve',
-    rejected: 'Reject',
+    approved: copy.approve,
+    rejected: copy.reject,
   };
   const decisionOptions = schema.properties?.decision?.enum || ['approved', 'rejected'];
 
@@ -119,8 +123,8 @@ function ApprovalLayout({ schema, uiHint, outputs, onOutputsChange, onComplete, 
           fullWidth
           multiline
           rows={3}
-          label="Reason"
-          placeholder="Provide a reason for your decision..."
+          label={copy.reason}
+          placeholder={copy.reasonPlaceholder}
           value={outputs.reason || ''}
           onChange={(e) => onOutputsChange({ ...outputs, reason: e.target.value })}
           disabled={isReadOnly}
@@ -135,7 +139,7 @@ function ApprovalLayout({ schema, uiHint, outputs, onOutputsChange, onComplete, 
           fullWidth
           multiline
           rows={2}
-          label="Notes (optional)"
+          label={copy.notesOptional}
           value={outputs.notes || ''}
           onChange={(e) => onOutputsChange({ ...outputs, notes: e.target.value })}
           disabled={isReadOnly}
@@ -150,8 +154,12 @@ function ApprovalLayout({ schema, uiHint, outputs, onOutputsChange, onComplete, 
             <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5, display: 'block' }}>
               {name} {(schema.required || []).includes(name) && '*'}
             </Typography>
-            {renderFieldInput(name, prop, outputs[name], (n, v) =>
-              onOutputsChange({ ...outputs, [n]: v })
+            {renderFieldInput(
+              name,
+              prop,
+              outputs[name],
+              (n, v) => onOutputsChange({ ...outputs, [n]: v }),
+              format(copy.selectField, { name }),
             )}
           </Box>
         ))}
@@ -160,6 +168,9 @@ function ApprovalLayout({ schema, uiHint, outputs, onOutputsChange, onComplete, 
 }
 
 function FormLayout({ schema, outputs, onOutputsChange, isReadOnly }) {
+  const { labels, format } = useSommaticLabels('tasks');
+  const copy = labels.form.outputForm;
+
   const properties = schema.properties || {};
   const requiredFields = schema.required || [];
 
@@ -177,8 +188,12 @@ function FormLayout({ schema, outputs, onOutputsChange, isReadOnly }) {
                 : String(outputs[name] ?? '-')}
             </Typography>
           ) : (
-            renderFieldInput(name, prop, outputs[name], (n, v) =>
-              onOutputsChange({ ...outputs, [n]: v })
+            renderFieldInput(
+              name,
+              prop,
+              outputs[name],
+              (n, v) => onOutputsChange({ ...outputs, [n]: v }),
+              format(copy.selectField, { name }),
             )
           )}
         </Box>
@@ -195,6 +210,9 @@ export default function TaskOutputForm({
   isReadOnly,
   CodeEditor,
 }) {
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.form.outputForm;
+
   const [outputs, setOutputs] = useState(initialOutputs || {});
 
   const schema = requiredOutput?.schema || {};
@@ -224,7 +242,7 @@ export default function TaskOutputForm({
     return (
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         <Alert severity="success" icon={<CheckCircleOutlineIcon />} sx={{ fontSize: '0.8rem' }}>
-          Task completed with outputs
+          {copy.completedWithOutputs}
         </Alert>
         <Paper variant="outlined" sx={{ p: 1.5 }}>
           <FormLayout
@@ -246,7 +264,7 @@ export default function TaskOutputForm({
           fullWidth
           multiline
           rows={4}
-          label="Outputs (JSON)"
+          label={copy.outputsJson}
           value={JSON.stringify(outputs, null, 2)}
           onChange={(e) => {
             try {
@@ -300,7 +318,7 @@ export default function TaskOutputForm({
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
           {!isValid && (
             <Typography variant="caption" color="text.secondary" sx={{ alignSelf: 'center' }}>
-              Fill required fields to complete
+              {copy.fillRequired}
             </Typography>
           )}
           <Button
@@ -310,7 +328,7 @@ export default function TaskOutputForm({
             disabled={!isValid}
             sx={{ textTransform: 'none' }}
           >
-            Complete Task
+            {copy.completeTask}
           </Button>
         </Box>
       )}

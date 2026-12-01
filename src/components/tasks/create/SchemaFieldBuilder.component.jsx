@@ -16,6 +16,7 @@ import { Add as AddIcon } from '@mui/icons-material';
 import { Close as CloseIcon } from '@mui/icons-material';
 import { Code as CodeIcon } from '@mui/icons-material';
 import { ViewList as ViewListIcon } from '@mui/icons-material';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 const FIELD_TYPES = [
   { value: 'string', label: 'Text' },
@@ -95,6 +96,9 @@ export default function SchemaFieldBuilder({
   onUiHintChange,
   CodeEditor,
 }) {
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.form.schemaBuilder;
+
   const [isAdvancedMode, setIsAdvancedMode] = useState(false);
   const [fields, setFields] = useState(() => parseSchemaToFields(schema));
 
@@ -145,12 +149,12 @@ export default function SchemaFieldBuilder({
       {/* Mode toggle */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Typography variant="caption" color="text.secondary">
-          Output Schema
+          {copy.title}
         </Typography>
         <Chip
           size="small"
           icon={isAdvancedMode ? <CodeIcon /> : <ViewListIcon />}
-          label={isAdvancedMode ? 'JSON' : 'Visual'}
+          label={isAdvancedMode ? 'JSON' : copy.visualMode}
           onClick={() => setIsAdvancedMode(!isAdvancedMode)}
           variant="outlined"
           sx={{ fontSize: '0.7rem', height: 24 }}
@@ -187,7 +191,7 @@ export default function SchemaFieldBuilder({
             >
               <TextField
                 size="small"
-                placeholder="Field name"
+                placeholder={copy.fieldName}
                 value={field.name}
                 onChange={(e) => handleFieldChange(idx, 'name', e.target.value)}
                 sx={{ flex: 1, minWidth: 100 }}
@@ -201,7 +205,7 @@ export default function SchemaFieldBuilder({
               >
                 {FIELD_TYPES.map((t) => (
                   <MenuItem key={t.value} value={t.value} sx={{ fontSize: '0.8rem' }}>
-                    {t.label}
+                    {copy.fieldTypes[t.value] || t.label}
                   </MenuItem>
                 ))}
               </Select>
@@ -213,7 +217,7 @@ export default function SchemaFieldBuilder({
                     onChange={(e) => handleFieldChange(idx, 'required', e.target.checked)}
                   />
                 }
-                label={<Typography variant="caption">Req</Typography>}
+                label={<Typography variant="caption">{copy.required}</Typography>}
                 sx={{ mx: 0 }}
               />
               <IconButton size="small" onClick={() => removeField(idx)} color="error">
@@ -222,7 +226,7 @@ export default function SchemaFieldBuilder({
               {field.type === 'enum' && (
                 <TextField
                   size="small"
-                  placeholder="Options (comma-separated)"
+                  placeholder={copy.enumOptions}
                   value={field.enumOptions}
                   onChange={(e) => handleFieldChange(idx, 'enumOptions', e.target.value)}
                   sx={{ width: '100%', mt: 0.5 }}
@@ -244,7 +248,7 @@ export default function SchemaFieldBuilder({
             }}
           >
             <AddIcon sx={{ fontSize: 16 }} />
-            <Typography variant="caption">Add field</Typography>
+            <Typography variant="caption">{copy.addField}</Typography>
           </Box>
 
           {/* Generated schema preview */}
@@ -254,7 +258,7 @@ export default function SchemaFieldBuilder({
                 variant="outlined"
                 sx={{
                   p: 1,
-                  backgroundColor: '#f5f7f9',
+                  backgroundColor: 'var(--sommatic-bg-muted, #f5f7f9)',
                   maxHeight: 100,
                   overflow: 'auto',
                 }}
@@ -284,7 +288,7 @@ export default function SchemaFieldBuilder({
         >
           {UI_HINT_LAYOUTS.map((l) => (
             <MenuItem key={l.value} value={l.value} sx={{ fontSize: '0.8rem' }}>
-              {l.label}
+              {copy.layouts[l.value] || l.label}
             </MenuItem>
           ))}
         </Select>
@@ -298,7 +302,7 @@ export default function SchemaFieldBuilder({
               }
             />
           }
-          label={<Typography variant="caption">Require reason</Typography>}
+          label={<Typography variant="caption">{copy.requireReason}</Typography>}
           sx={{ mx: 0 }}
         />
         <FormControlLabel
@@ -311,7 +315,7 @@ export default function SchemaFieldBuilder({
               }
             />
           }
-          label={<Typography variant="caption">Show evidence</Typography>}
+          label={<Typography variant="caption">{copy.showEvidence}</Typography>}
           sx={{ mx: 0 }}
         />
       </Box>

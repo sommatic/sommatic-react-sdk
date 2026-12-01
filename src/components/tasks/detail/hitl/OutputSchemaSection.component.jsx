@@ -9,8 +9,9 @@ import {
   Typography,
 } from '@mui/material';
 import { THEME_COLORS as T } from './theme.js';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
-function renderField(name, prop, value, onChange, disabled) {
+function renderField(name, prop, value, onChange, disabled, selectPlaceholder) {
   if (prop.enum) {
     return (
       <Select
@@ -22,7 +23,7 @@ function renderField(name, prop, value, onChange, disabled) {
         disabled={disabled}
       >
         <MenuItem value="" disabled>
-          <em>Select {name}</em>
+          <em>{selectPlaceholder}</em>
         </MenuItem>
         {prop.enum.map((opt) => (
           <MenuItem key={opt} value={opt}>
@@ -97,6 +98,9 @@ const FIELDS_HANDLED_BY_APPROVAL_GATE = new Set([
 ]);
 
 export default function OutputSchemaSection({ schema, outputs, onOutputsChange, disabled }) {
+  const { labels, format } = useSommaticLabels('tasks');
+  const copy = labels.detail.hitl;
+
   if (!schema?.properties || Object.keys(schema.properties).length === 0) {
     return null;
   }
@@ -136,7 +140,7 @@ export default function OutputSchemaSection({ schema, outputs, onOutputsChange, 
           letterSpacing: '0.04em',
         }}
       >
-        Required outputs
+        {copy.requiredOutputs}
       </Typography>
       {entries.map(([name, prop]) => {
         const isRequired = requiredFields.includes(name);
@@ -153,7 +157,7 @@ export default function OutputSchemaSection({ schema, outputs, onOutputsChange, 
               {prop.title || name}
               {isRequired && <span style={{ color: T.errorDark, marginLeft: 2 }}>*</span>}
             </Typography>
-            {renderField(name, prop, outputs[name], handleFieldChange, disabled)}
+            {renderField(name, prop, outputs[name], handleFieldChange, disabled, format(copy.selectField, { name }))}
           </Box>
         );
       })}

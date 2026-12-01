@@ -37,7 +37,7 @@ import {
   FilterAlt as FilterIcon,
   WarningAmberRounded as WarningIcon,
 } from '@mui/icons-material';
-import { Tooltip } from '@mui/material';
+import { Tooltip, useTheme } from '@mui/material';
 import {
   Box,
   Tabs,
@@ -62,6 +62,7 @@ import FlowsNodeConfigModalComponent from './flow-node-config/FlowsNodeConfigMod
 import FlowVersionsHistoryModalComponent from './history-modal/FlowVersionsHistoryModal.component';
 import useChainValidation from './hooks/useChainValidation';
 import { openSnackbar } from '@link-loom/react-sdk';
+import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
 
 // Additional Styled Components for Main Layout
 const FlowMainContainer = styled('div').attrs({ className: 'position-relative overflow-hidden' })({
@@ -74,33 +75,33 @@ const EmptyStateIconWrapper = styled('div').attrs({
 })(({ theme, $isSaving }) => ({
   width: 120,
   height: 120,
-  border: '2px dashed #555',
+  border: '2px dashed var(--sommatic-border-strong, #555)',
   backgroundColor: 'rgba(255, 255, 255, 0.05)',
   transition: 'all 0.2s',
   cursor: $isSaving ? 'default' : 'pointer',
   borderRadius: '8px',
   marginBottom: '16px',
   '&:hover': {
-    borderColor: $isSaving ? '#555' : '#FF6F5C',
+    borderColor: $isSaving ? 'var(--sommatic-border-strong, #555)' : '#FF6F5C',
     backgroundColor: $isSaving ? 'rgba(255, 255, 255, 0.05)' : 'rgba(255, 111, 92, 0.1)',
   },
 }));
 
 const EmptyStateTitle = styled('h6').attrs({ className: 'm-0' })({
-  color: '#000000',
+  color: 'var(--sommatic-text-primary, #000000)',
   fontWeight: 600,
 });
 
 const EmptyStateAction = styled('button').attrs({
   className: 'bg-transparent border-0 p-0',
 })(({ $isSaving }) => ({
-  color: $isSaving ? '#666' : '#FF6F5C',
+  color: $isSaving ? 'var(--sommatic-text-secondary, #666)' : '#FF6F5C',
   cursor: $isSaving ? 'default' : 'pointer',
   textDecoration: 'underline',
   marginTop: '4px',
   fontSize: '0.875rem',
   '&:hover': {
-    color: $isSaving ? '#666' : '#E65A4B',
+    color: $isSaving ? 'var(--sommatic-text-secondary, #666)' : '#E65A4B',
   },
 }));
 
@@ -201,7 +202,7 @@ const NodeTitle = styled('strong').attrs({
   top: $top,
   left: '50%',
   transform: 'translateX(-50%)',
-  color: '#374151',
+  color: 'var(--sommatic-text-primary, #374151)',
   fontSize: '13px',
   fontWeight: 600,
   maxWidth: 150,
@@ -215,7 +216,7 @@ const NodeSubtitle = styled('small').attrs({
   top: $top,
   left: '50%',
   transform: 'translateX(-50%)',
-  color: '#9CA3AF',
+  color: 'var(--sommatic-text-tertiary, #9CA3AF)',
   fontSize: '11px',
   maxWidth: 150,
   pointerEvents: 'none',
@@ -231,7 +232,7 @@ const StyledAddNodeIcon = styled(AddIcon)({
 
 const StyledEmptyStateIcon = styled(AddIcon)({
   fontSize: 40,
-  color: '#9E9E9E',
+  color: 'var(--sommatic-text-tertiary, #9E9E9E)',
 });
 
 const NodeActionsMenu = styled('menu').attrs({ className: 'd-flex list-unstyled' })({
@@ -293,6 +294,8 @@ function CustomEdge({
   selected,
   data,
 }) {
+  const { labels } = useSommaticLabels('flows');
+  const copy = labels.canvas.edge;
   const { onEdgeSplit, onEdgeDelete } = data || {};
   const [isHovered, setIsHovered] = React.useState(false);
   const hoverTimeoutRef = React.useRef(null);
@@ -351,8 +354,8 @@ function CustomEdge({
                   onEdgeSplit(id);
                 }
               }}
-              title="Add Node"
-              aria-label="Add Node"
+              title={copy.addNode}
+              aria-label={copy.addNode}
             >
               <AddIcon sx={{ fontSize: 16 }} />
             </StyledEdgeButton>
@@ -364,8 +367,8 @@ function CustomEdge({
                   onEdgeDelete(id);
                 }
               }}
-              title="Delete Connection"
-              aria-label="Delete Connection"
+              title={copy.deleteConnection}
+              aria-label={copy.deleteConnection}
             >
               <DeleteIcon sx={{ fontSize: 16 }} />
             </StyledEdgeButton>
@@ -382,6 +385,8 @@ const customEdgeTypes = {
 
 // ------------------ Compact Tile Node (square-ish) ------------------
 function TileNode({ data, id, selected }) {
+  const { labels } = useSommaticLabels('flows');
+  const copy = labels.canvas.node;
   const {
     title,
     subtitle,
@@ -446,17 +451,17 @@ function TileNode({ data, id, selected }) {
             <HoverArea className="position-absolute w-100" />
             <NodeActionsMenu>
               {[
-                { Icon: PlayArrowIcon, title: 'Execute', onClick: () => {} },
-                { Icon: PowerIcon, title: 'Enable/Disable', onClick: () => {} },
+                { Icon: PlayArrowIcon, title: copy.execute, onClick: () => {} },
+                { Icon: PowerIcon, title: copy.toggle, onClick: () => {} },
                 {
                   Icon: DeleteIcon,
-                  title: 'Delete',
+                  title: copy.delete,
                   onClick: (e) => {
                     e.stopPropagation();
                     onDelete && onDelete(id);
                   },
                 },
-                { Icon: MoreHorizIcon, title: 'More', onClick: () => {} },
+                { Icon: MoreHorizIcon, title: copy.more, onClick: () => {} },
               ].map(({ Icon, title, onClick }, index) => (
                 <li key={index}>
                   <button
@@ -488,7 +493,7 @@ function TileNode({ data, id, selected }) {
                   onAddClick(id);
                 }
               }}
-              aria-label="Add Node Connection"
+              aria-label={copy.addConnection}
             >
               <StyledAddNodeIcon />
             </AddNodeButton>
@@ -536,7 +541,7 @@ function TileNode({ data, id, selected }) {
 
         <div style={{ filter: iconFilter }}>
           {imageSrc ? (
-            <NodeImage src={imageSrc} alt={title || 'node'} />
+            <NodeImage src={imageSrc} alt={title || copy.imageAlt} />
           ) : Icon ? (
             <NodeIconWrapper $color={disabled ? '#6B7280' : iconColor}>
               <Icon />
@@ -680,23 +685,26 @@ const StyledTabs = styled(Tabs)({
 
 // ------------------ Overlay (n8n-like controls) ------------------
 function FlowOverlay({ onExecute, onAdd, disabled }) {
+  const { labels } = useSommaticLabels('flows');
+  const copy = labels.canvas.overlay;
+
   return (
     <OverlayContainer aria-hidden>
       <StyledTabsContainer className="shadow-sm border">
         <StyledTabs value={0} variant="standard">
-          <Tab disableRipple label="Editor" />
-          <Tab disableRipple label="Executions" />
-          <Tab disableRipple label="Evaluations" />
+          <Tab disableRipple label={copy.editor} />
+          <Tab disableRipple label={copy.executions} />
+          <Tab disableRipple label={copy.evaluations} />
         </StyledTabs>
       </StyledTabsContainer>
 
-      <StyledFloatingButton type="button" onClick={onAdd} aria-label="Add" $top={12} $right={12}>
+      <StyledFloatingButton type="button" onClick={onAdd} aria-label={copy.add} $top={12} $right={12}>
         <AddIcon fontSize="small" />
       </StyledFloatingButton>
 
       <StyledFloatingButton
         type="button"
-        aria-label="AI Assistant"
+        aria-label={copy.aiAssistant}
         $bgcolor="#7C3AED"
         $hovercolor="#6D28D9"
         $shadow="rgba(124,58,237,0.45)"
@@ -706,9 +714,9 @@ function FlowOverlay({ onExecute, onAdd, disabled }) {
         <AutoAwesomeIcon fontSize="small" />
       </StyledFloatingButton>
 
-      <ExecuteButton type="button" disabled={disabled} onClick={onExecute} aria-label="Execute flow">
+      <ExecuteButton type="button" disabled={disabled} onClick={onExecute} aria-label={copy.executeFlow}>
         <ScienceIcon />
-        {disabled ? 'Executing…' : 'Execute flow'}
+        {disabled ? copy.executing : copy.executeFlow}
       </ExecuteButton>
     </OverlayContainer>
   );
@@ -739,10 +747,12 @@ const StyledLinearProgressBig = styled(LinearProgress)({
 const StyledLinearProgressSmall = styled(LinearProgress)({
   height: 6,
   borderRadius: 4,
-  backgroundColor: '#e5e7eb',
+  backgroundColor: 'var(--sommatic-border, #e5e7eb)',
 });
 
 function ClassificationResultDialog({ open, onClose, result }) {
+  const { labels, format } = useSommaticLabels('flows');
+  const copy = labels.classification;
   const probs = result?.probabilities ?? {};
   const entries = Object.entries(probs);
   const sorted = entries.sort((a, b) => b[1] - a[1]);
@@ -753,26 +763,26 @@ function ClassificationResultDialog({ open, onClose, result }) {
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle>Classification result by AI</DialogTitle>
+      <DialogTitle>{copy.title}</DialogTitle>
       <DialogContent dividers>
         <section className="row g-3">
           <div className="col-12 col-md-7">
             <StyledResultCard>
-              <StyledSubtitle>Selected category</StyledSubtitle>
+              <StyledSubtitle>{copy.selectedCategory}</StyledSubtitle>
               <StyledTitle>{result?.category || '—'}</StyledTitle>
 
-              {subcat && <StyledChip size="small" label={`Subcategoría: ${subcat}`} />}
+              {subcat && <StyledChip size="small" label={format(copy.subcategory, { subcategory: subcat })} />}
 
               <div className="mt-3">
                 <StyledLinearProgressBig variant="determinate" value={pct(topScore)} />
                 <small className="d-block mt-1">
-                  Confidence: <b>{pct(topScore)}%</b>
+                  {copy.confidence} <b>{pct(topScore)}%</b>
                 </small>
               </div>
 
               {result?.notes && (
                 <div className="mt-3">
-                  <StyledSubtitle>Notes</StyledSubtitle>
+                  <StyledSubtitle>{copy.notes}</StyledSubtitle>
                   <p className="mb-0 small">{result.notes}</p>
                 </div>
               )}
@@ -780,8 +790,8 @@ function ClassificationResultDialog({ open, onClose, result }) {
           </div>
 
           <div className="col-12 col-md-5">
-            <article className="p-3 rounded-2 bg-white text-dark">
-              <StyledSubtitle className="text-dark">Other categories</StyledSubtitle>
+            <article className="p-3 rounded-2 sommatic-bg-surface text-body">
+              <StyledSubtitle className="text-body">{copy.otherCategories}</StyledSubtitle>
               <div className="d-flex flex-column gap-2 mt-2">
                 {others.length ? (
                   others.map(([name, score]) => (
@@ -794,15 +804,15 @@ function ClassificationResultDialog({ open, onClose, result }) {
                     </div>
                   ))
                 ) : (
-                  <p className="text-muted small mb-0">No relevant alternatives were found.</p>
+                  <p className="text-muted small mb-0">{copy.noAlternatives}</p>
                 )}
               </div>
 
               <hr className="my-3" />
 
-              <StyledSubtitle className="text-dark">Routing suggestions</StyledSubtitle>
+              <StyledSubtitle className="text-body">{copy.routingSuggestions}</StyledSubtitle>
               <div className="d-flex flex-wrap gap-1 mt-2">
-                {(result?.routing_hints?.length ? result.routing_hints : ['SGDEA – Standard Radication']).map((hint) => (
+                {(result?.routing_hints?.length ? result.routing_hints : [copy.defaultRoutingHint]).map((hint) => (
                   <Chip key={hint} label={hint} size="small" />
                 ))}
               </div>
@@ -811,13 +821,16 @@ function ClassificationResultDialog({ open, onClose, result }) {
         </section>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>Close</Button>
+        <Button onClick={onClose}>{copy.close}</Button>
       </DialogActions>
     </Dialog>
   );
 }
 
 function FlowsContent({ flowId }) {
+  const theme = useTheme();
+  const { labels, format } = useSommaticLabels('flows');
+  const notifications = labels.notifications;
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const nodeTypes = useMemo(() => ({ tile: TileNode }), []);
@@ -888,7 +901,7 @@ function FlowsContent({ flowId }) {
 
   const handleOpenDialog = () => {
     if (isDirty) {
-      openSnackbar('Please save changes before executing the flow.', 'warning');
+      openSnackbar(notifications.saveBeforeExecute, 'warning');
       return;
     }
     setDialogOpen(true);
@@ -1044,7 +1057,7 @@ function FlowsContent({ flowId }) {
       }
     } catch (error) {
       console.error('Error fetching flow:', error);
-      openSnackbar('Error loading flow definition', 'error');
+      openSnackbar(notifications.loadError, 'error');
     } finally {
       setIsLoading(false);
     }
@@ -1128,7 +1141,7 @@ function FlowsContent({ flowId }) {
   const handleRestoreVersion = useCallback(
     (version) => {
       if (!version || !version.graph) {
-        openSnackbar('Invalid version data', 'error');
+        openSnackbar(notifications.invalidVersion, 'error');
         return;
       }
 
@@ -1174,7 +1187,7 @@ function FlowsContent({ flowId }) {
       setEdges(restoredEdges);
       setIsDirty(true);
 
-      openSnackbar(`Restored version v${version.version}`, 'success');
+      openSnackbar(format(notifications.versionRestored, { version: version.version }), 'success');
     },
     [takeSnapshot, setNodes, setEdges, onEdgeSplit, onEdgeDelete],
   );
@@ -1369,17 +1382,17 @@ function FlowsContent({ flowId }) {
       }
 
       if (response && response.success) {
-        openSnackbar('Flow saved successfully', 'success');
+        openSnackbar(notifications.saved, 'success');
         setIsDirty(false);
         if (response.result) {
           setCurrentFlow(response.result);
         }
       } else {
-        openSnackbar('Error saving flow', 'error');
+        openSnackbar(notifications.saveError, 'error');
       }
     } catch (error) {
       console.error('Error saving flow:', error);
-      openSnackbar('Exception saving flow', 'error');
+      openSnackbar(notifications.saveException, 'error');
     } finally {
       setIsSaving(false);
     }
@@ -1605,14 +1618,14 @@ function FlowsContent({ flowId }) {
     }
 
     if (!currentFlow || !currentFlow.id) {
-      openSnackbar('Cannot publish unsaved flow', 'error');
+      openSnackbar(notifications.publishUnsaved, 'error');
       return;
     }
 
     setIsLoading(true);
     try {
       if (nodes.length === 0) {
-        openSnackbar('Cannot publish empty flow (no nodes detected)', 'warning');
+        openSnackbar(notifications.publishEmpty, 'warning');
         return;
       }
 
@@ -1665,14 +1678,14 @@ function FlowsContent({ flowId }) {
       });
 
       if (response && response.success) {
-        openSnackbar(`Flow v${nextVersion} published successfully`, 'success');
+        openSnackbar(format(notifications.published, { version: nextVersion }), 'success');
         fetchFlowVersions(currentFlow.id);
       } else {
-        openSnackbar('Error publishing flow', 'error');
+        openSnackbar(notifications.publishError, 'error');
       }
     } catch (error) {
       console.error('Publish error:', error);
-      openSnackbar('Exception publishing flow', 'error');
+      openSnackbar(notifications.publishException, 'error');
     } finally {
       setIsLoading(false);
     }
@@ -1704,7 +1717,7 @@ function FlowsContent({ flowId }) {
                 return;
               }
               try {
-                const newName = `${currentFlow.name} (Copy)`;
+                const newName = format(notifications.copyName, { name: currentFlow.name });
                 const newSlug = `${currentFlow.slug || 'flow'}-copy-${Date.now()}`;
                 const payload = {
                   ...currentFlow,
@@ -1721,15 +1734,15 @@ function FlowsContent({ flowId }) {
                 });
 
                 if (response && response.success && response.result) {
-                  openSnackbar('Flow duplicated successfully', 'success');
+                  openSnackbar(notifications.duplicated, 'success');
                   const newId = response.result.id;
                   window.open(`/client/flow-design/flow-definition/management/${newId}`, '_blank');
                 } else {
-                  openSnackbar('Error duplicating flow', 'error');
+                  openSnackbar(notifications.duplicateError, 'error');
                 }
               } catch (error) {
                 console.error('Duplicate error:', error);
-                openSnackbar('Exception duplicating flow', 'error');
+                openSnackbar(notifications.duplicateException, 'error');
               }
             }}
             onDownload={() => {
@@ -1746,7 +1759,7 @@ function FlowsContent({ flowId }) {
                 downloadAnchorNode.remove();
               } catch (e) {
                 console.error('Download error', e);
-                openSnackbar('Error downloading flow', 'error');
+                openSnackbar(notifications.downloadError, 'error');
               }
             }}
             onRename={async (data) => {
@@ -1773,7 +1786,7 @@ function FlowsContent({ flowId }) {
                 });
 
                 if (response && response.success) {
-                  openSnackbar('Flow updated successfully', 'success');
+                  openSnackbar(notifications.updated, 'success');
 
                   if (response.result) {
                     const merged = {
@@ -1785,17 +1798,17 @@ function FlowsContent({ flowId }) {
                     setCurrentFlow(merged);
                   }
                 } else {
-                  openSnackbar('Error renaming flow', 'error');
+                  openSnackbar(notifications.renameError, 'error');
                 }
               } catch (e) {
                 console.error('Rename error', e);
-                openSnackbar('Error renaming flow', 'error');
+                openSnackbar(notifications.renameError, 'error');
               }
             }}
             onImportFile={async (fileData) => {
               try {
                 if (!fileData || !fileData.draft_nodes) {
-                  openSnackbar('Invalid flow file', 'warning');
+                  openSnackbar(notifications.invalidFile, 'warning');
                   return;
                 }
 
@@ -1892,10 +1905,10 @@ function FlowsContent({ flowId }) {
                 setNodes((prevNodes) => [...prevNodes, ...newNodes]);
                 setEdges((prevEdges) => [...prevEdges, ...newEdges]);
                 setIsDirty(true);
-                openSnackbar(`Imported ${newNodes.length} nodes from file`, 'success');
+                openSnackbar(format(notifications.imported, { count: newNodes.length }), 'success');
               } catch (error) {
                 console.error('Import error', error);
-                openSnackbar('Error importing file', 'error');
+                openSnackbar(notifications.importError, 'error');
               }
             }}
           />
@@ -1924,6 +1937,7 @@ function FlowsContent({ flowId }) {
               snapToGrid
               snapGrid={[16, 16]}
               proOptions={{ hideAttribution: true }}
+              colorMode={theme.palette.mode === 'dark' ? 'dark' : 'light'}
               onDrop={onDrop}
               onDragOver={onDragOver}
               onNodeDragStart={onNodeDragStart}
@@ -1942,14 +1956,14 @@ function FlowsContent({ flowId }) {
                 <EmptyStateIconWrapper role="button" $isSaving={isSaving} onClick={() => !isSaving && setNodesSidebarOpen(true)}>
                   <StyledEmptyStateIcon />
                 </EmptyStateIconWrapper>
-                <EmptyStateTitle>Add first step...</EmptyStateTitle>
+                <EmptyStateTitle>{labels.canvas.emptyState.title}</EmptyStateTitle>
                 <EmptyStateAction
                   type="button"
                   $isSaving={isSaving}
                   disabled={isSaving}
                   onClick={() => !isSaving && setNodesSidebarOpen(true)}
                 >
-                  or start from a template
+                  {labels.canvas.emptyState.action}
                 </EmptyStateAction>
               </EmptyStateContainer>
             )}
@@ -1966,11 +1980,11 @@ function FlowsContent({ flowId }) {
         fullWidth
         TransitionProps={{ onExited: () => setInputText('') }}
       >
-        <DialogTitle>Execute flow</DialogTitle>
+        <DialogTitle>{labels.executeDialog.title}</DialogTitle>
         <DialogContent dividers>
           <TextField
-            label="Input"
-            placeholder="Paste or write a test text here…"
+            label={labels.executeDialog.inputLabel}
+            placeholder={labels.executeDialog.inputPlaceholder}
             multiline
             rows={10}
             fullWidth
@@ -1980,10 +1994,10 @@ function FlowsContent({ flowId }) {
         </DialogContent>
         <DialogActions>
           <Button onClick={handleCloseDialog} color="inherit">
-            Cancel
+            {labels.executeDialog.cancel}
           </Button>
           <Button onClick={handleProcess} variant="contained">
-            Process
+            {labels.executeDialog.process}
           </Button>
         </DialogActions>
       </Dialog>
@@ -2047,7 +2061,7 @@ function FlowsContent({ flowId }) {
             }),
           );
           setIsDirty(true);
-          openSnackbar('Node configuration updated', 'info');
+          openSnackbar(notifications.nodeConfigUpdated, 'info');
           setSelectedNodeConfig(null);
         }}
       />
@@ -2060,7 +2074,7 @@ function FlowsContent({ flowId }) {
       />
 
       <Dialog open={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} maxWidth="md" fullWidth>
-        <DialogTitle>Flow Settings</DialogTitle>
+        <DialogTitle>{labels.settingsDialog.title}</DialogTitle>
         <DialogContent dividers>
           {currentFlow && (
             <FlowDefinitionManager
@@ -2072,7 +2086,7 @@ function FlowsContent({ flowId }) {
               onUpdatedEntity={(action, response) => {
                 if (response && response.success && response.result) {
                   setCurrentFlow((prev) => ({ ...prev, ...response.result }));
-                  openSnackbar('Flow updated successfully', 'success');
+                  openSnackbar(notifications.updated, 'success');
                 }
               }}
             />

@@ -3,8 +3,8 @@ import { TextEditor, serializeToMarkdown } from '@link-loom/react-sdk';
 import styled from 'styled-components';
 
 const EditorContainer = styled.section`
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--sommatic-bg-surface, #ffffff);
+  border: 1px solid var(--sommatic-border, #e5e7eb);
   border-radius: 8px;
   overflow: hidden;
 `;

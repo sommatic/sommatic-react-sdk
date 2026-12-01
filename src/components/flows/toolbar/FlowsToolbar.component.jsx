@@ -3,6 +3,7 @@ import { Button, Typography, IconButton, Box, Chip, Popover, TextField } from "@
 import FlowsToolbarMenuComponent from "./menu/FlowsToolbarMenu.component";
 import FlowsSaveModalContentComponent from "../save-modal/FlowsSaveModalContent.component";
 import { PopUp, openSnackbar } from "@link-loom/react-sdk";
+import { useSommaticLabels } from "../../../i18n/SommaticLocale.context.jsx";
 import {
   PersonOutline as PersonIcon,
   Publish as PublishIcon,
@@ -20,6 +21,8 @@ import { Divider, Menu, MenuItem, ListItemText } from "@mui/material";
 
 function FlowsToolbarComponent({ flow, onSave, onFlowChange, onBack, isSaving, isDirty, onDuplicate, onDownload, onRename, onImportFile, onPublish, history, onUndo, onRedo, versions, onRestore, onOpenHistory, onSettings }) {
   // Hooks
+  const { labels, intlLocale } = useSommaticLabels("flows");
+  const copy = labels.toolbar;
   const fileInputRef = useRef(null);
 
   // Models
@@ -79,7 +82,7 @@ function FlowsToolbarComponent({ flow, onSave, onFlowChange, onBack, isSaving, i
     //setActiveModal("save");
     console.log("Saving flow:", data);
     if (onSave) onSave(data);
-    openSnackbar("Flow saved successfully", 'success');
+    openSnackbar(labels.notifications.saved, 'success');
   };
 
   const handleSettingsClick = () => {
@@ -123,7 +126,7 @@ function FlowsToolbarComponent({ flow, onSave, onFlowChange, onBack, isSaving, i
           if (onImportFile) onImportFile(json);
         } catch (error) {
           console.error("Error parsing JSON", error);
-          openSnackbar("Error parsing JSON file", "error");
+          openSnackbar(copy.parseError, "error");
         }
       };
       reader.readAsText(file);
@@ -134,11 +137,11 @@ function FlowsToolbarComponent({ flow, onSave, onFlowChange, onBack, isSaving, i
 
   const getAlertConfig = () => {
     return {
-      title: 'Confirm exit',
-      description: "Are you sure you want to exit?",
+      title: copy.confirmExit.title,
+      description: copy.confirmExit.description,
       typeIcon: "error",
-      confirmButtonText: "Accept",
-      cancelButtonText: "Cancel",
+      confirmButtonText: copy.confirmExit.confirm,
+      cancelButtonText: copy.confirmExit.cancel,
       showCancelButton: true,
     };
   };
@@ -184,20 +187,20 @@ function FlowsToolbarComponent({ flow, onSave, onFlowChange, onBack, isSaving, i
           <Box className="d-flex align-items-center text-muted" sx={{ fontSize: "0.9rem" }}>
             <PersonIcon sx={{ fontSize: 18, mr: 0.5, color: "#9E9E9E" }} />
             <Box component="span" sx={{ color: "#E0E0E0", textTransform: "capitalize" }}>
-              {flow?.category || "Uncategorized"}
+              {flow?.category || copy.uncategorized}
             </Box>
             <span className="mx-2 text-secondary">/</span>
           </Box>
 
           {/* Title */}
           <Typography variant="body1" sx={{ fontWeight: 600, color: "#FFFFFF", fontSize: "0.95rem" }}>
-            {flow?.name || "Untitled Flow"}
+            {flow?.name || copy.untitled}
           </Typography>
 
           {/* Unsaved Indicator */}
           {isDirty && (
             <Chip
-              label="Unsaved"
+              label={copy.unsaved}
               size="small"
               sx={{
                 ml: 1,
@@ -240,7 +243,7 @@ function FlowsToolbarComponent({ flow, onSave, onFlowChange, onBack, isSaving, i
               color: "#ADADAD",
               "&:hover": { color: "#FFF", backgroundColor: "rgba(255,255,255,0.1)" },
             }}
-            title="Add tag"
+            title={copy.addTag}
           >
             <TagIcon style={{ fontSize: 16 }} />
             <AddIcon style={{ fontSize: 14 }} />
@@ -258,7 +261,7 @@ function FlowsToolbarComponent({ flow, onSave, onFlowChange, onBack, isSaving, i
                 size="small"
                 value={newTag}
                 onChange={(e) => setNewTag(e.target.value)}
-                placeholder="New tag..."
+                placeholder={copy.newTagPlaceholder}
                 autoFocus
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleAddTag();
@@ -277,7 +280,7 @@ function FlowsToolbarComponent({ flow, onSave, onFlowChange, onBack, isSaving, i
                 onClick={handleAddTag}
                 sx={{ bgcolor: '#FF6F5C', '&:hover': { bgcolor: '#ff5540' } }}
               >
-                Add
+                {copy.add}
               </Button>
             </Box>
           </Popover>
@@ -291,7 +294,7 @@ function FlowsToolbarComponent({ flow, onSave, onFlowChange, onBack, isSaving, i
               onClick={onUndo}
               disabled={!history?.past?.length}
               sx={{ color: "#E0E0E0", "&.Mui-disabled": { color: "#555" } }}
-              title="Undo (Ctrl+Z)"
+              title={copy.undo}
             >
               <UndoIcon fontSize="small" />
             </IconButton>
@@ -300,7 +303,7 @@ function FlowsToolbarComponent({ flow, onSave, onFlowChange, onBack, isSaving, i
               onClick={onRedo}
               disabled={!history?.future?.length}
               sx={{ color: "#E0E0E0", "&.Mui-disabled": { color: "#555" } }}
-              title="Redo (Ctrl+Y)"
+              title={copy.redo}
             >
               <RedoIcon fontSize="small" />
             </IconButton>
@@ -324,7 +327,7 @@ function FlowsToolbarComponent({ flow, onSave, onFlowChange, onBack, isSaving, i
           >
             <Badge color="warning" variant="dot" invisible={!isDirty} sx={{ "& .MuiBadge-badge": { right: -3, top: 3 } }}>
               <SaveIcon fontSize="small" sx={{ color: isSaving ? "#bbb" : "#FFFFFF", mr: 1 }} />
-              {isSaving ? "Saving..." : "Save"}
+              {isSaving ? copy.saving : copy.save}
             </Badge>
           </Button>
 
@@ -348,7 +351,7 @@ function FlowsToolbarComponent({ flow, onSave, onFlowChange, onBack, isSaving, i
             }}
           >
             <PublishIcon fontSize="small" sx={{ color: "#FFFFFF", mr: 1 }} />
-            Publish
+            {copy.publish}
           </Button>
 
           <IconButton
@@ -375,7 +378,7 @@ function FlowsToolbarComponent({ flow, onSave, onFlowChange, onBack, isSaving, i
             }}
           >
             <div className="px-3 py-2 text-muted small border-bottom border-dark">
-              Recent Versions
+              {copy.recentVersions}
             </div>
             {(versions || []).slice(0, 5).map((v) => (
               <MenuItem
@@ -390,18 +393,18 @@ function FlowsToolbarComponent({ flow, onSave, onFlowChange, onBack, isSaving, i
                     if (!raw) return '-';
                     let d = new Date(raw);
                     if (isNaN(d.getTime())) d = new Date(+raw);
-                    return isNaN(d.getTime()) ? 'Invalid Date' : d.toLocaleString();
+                    return isNaN(d.getTime()) ? copy.invalidDate : d.toLocaleString(intlLocale);
                   })()}
                   secondaryTypographyProps={{ style: { fontSize: '0.7rem', color: '#888' } }}
                 />
               </MenuItem>
             ))}
             {(!versions || versions.length === 0) && (
-              <div className="p-3 text-center text-muted small">No versions yet</div>
+              <div className="p-3 text-center text-muted small">{copy.noVersions}</div>
             )}
             <Divider sx={{ borderColor: "#444" }} />
             <MenuItem onClick={() => { onOpenHistory(); setHistoryAnchorEl(null); }}>
-              <ListItemText primary="View all history..." sx={{ color: "#A78BFA", fontSize: '0.85rem' }} />
+              <ListItemText primary={copy.viewAllHistory} sx={{ color: "#A78BFA", fontSize: '0.85rem' }} />
             </MenuItem>
           </Menu>
 
@@ -449,7 +452,7 @@ function FlowsToolbarComponent({ flow, onSave, onFlowChange, onBack, isSaving, i
             onConfirm={activeModal === "rename" ? handleConfirmRename : handleConfirmSave}
             initialName={flow?.name || ""}
             initialDescription={flow?.description || ""}
-            title={activeModal === "settings" ? "Settings" : activeModal === "rename" ? "Rename flow" : "Save flow"}
+            title={activeModal === "settings" ? copy.settingsTitle : activeModal === "rename" ? copy.renameTitle : copy.saveTitle}
           />
         )}
       </PopUp>

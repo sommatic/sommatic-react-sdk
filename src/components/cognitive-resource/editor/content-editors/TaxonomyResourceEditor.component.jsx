@@ -1,6 +1,19 @@
 import React, { useState, useCallback, useMemo } from 'react';
 import { CodeEditor, TextEditor, serializeToMarkdown } from '@link-loom/react-sdk';
-import { TextField, IconButton, Chip, Collapse, Tooltip, Dialog, DialogTitle, DialogContent, DialogActions, Button, Divider } from '@mui/material';
+import {
+  TextField,
+  IconButton,
+  Chip,
+  Collapse,
+  Tooltip,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  Divider,
+  useTheme,
+} from '@mui/material';
 import { WarningAmber as WarningAmberIcon } from '@mui/icons-material';
 import { Add as AddIcon } from '@mui/icons-material';
 import { DeleteOutline as DeleteOutlineIcon } from '@mui/icons-material';
@@ -12,17 +25,18 @@ import { UnfoldLess as UnfoldLessIcon } from '@mui/icons-material';
 import { OpenInFull as OpenInFullIcon } from '@mui/icons-material';
 import { Close as CloseIcon } from '@mui/icons-material';
 import styled from 'styled-components';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
 const EditorContainer = styled.section`
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--sommatic-bg-surface, #ffffff);
+  border: 1px solid var(--sommatic-border, #e5e7eb);
   border-radius: 8px;
   padding: 16px;
 `;
 
 const CategoryCard = styled.article`
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--sommatic-bg-muted, #f9fafb);
+  border: 1px solid var(--sommatic-border, #e5e7eb);
   border-radius: 6px;
   margin-bottom: 8px;
   overflow: hidden;
@@ -35,13 +49,13 @@ const CategoryHeader = styled.header`
   padding: 10px 14px;
   cursor: pointer;
   &:hover {
-    background: #f3f4f6;
+    background: var(--sommatic-bg-hover, #f3f4f6);
   }
 `;
 
 const CategoryBody = styled.section`
   padding: 0 14px 14px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--sommatic-border, #e5e7eb);
 `;
 
 const SubRow = styled.article`
@@ -50,19 +64,19 @@ const SubRow = styled.article`
   gap: 6px;
   padding: 5px 8px;
   border-radius: 4px;
-  background: ${(props) => (props.$even ? '#ffffff' : '#fafbfc')};
-  border: 1px solid ${(props) => (props.$showDesc ? '#d1d5db' : 'transparent')};
+  background: ${(props) => (props.$even ? 'var(--sommatic-bg-surface, #ffffff)' : 'var(--sommatic-bg-muted, #fafbfc)')};
+  border: 1px solid ${(props) => (props.$showDesc ? 'var(--sommatic-border-strong, #d1d5db)' : 'transparent')};
   margin-top: 2px;
 
   &:hover {
-    background: #f3f4f6;
-    border-color: #e5e7eb;
+    background: var(--sommatic-bg-hover, #f3f4f6);
+    border-color: var(--sommatic-border, #e5e7eb);
   }
 `;
 
 const SubIndex = styled.span`
   font-size: 0.65rem;
-  color: #9ca3af;
+  color: var(--sommatic-text-tertiary, #9ca3af);
   font-weight: 600;
   min-width: 20px;
   text-align: center;
@@ -74,23 +88,23 @@ const SummaryBar = styled.section`
   gap: 16px;
   margin-bottom: 16px;
   padding: 12px 16px;
-  background: #f9fafb;
+  background: var(--sommatic-bg-muted, #f9fafb);
   border-radius: 6px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--sommatic-border, #e5e7eb);
 `;
 
 const SummaryItem = styled.article`
   text-align: center;
   & .label {
     font-size: 0.7rem;
-    color: #6b7280;
+    color: var(--sommatic-text-secondary, #6b7280);
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
   & .value {
     font-size: 1.25rem;
     font-weight: 600;
-    color: #1f2937;
+    color: var(--sommatic-text-primary, #1f2937);
   }
 `;
 
@@ -99,18 +113,18 @@ const CompactInput = styled.input`
   background: transparent;
   outline: none;
   font-size: 0.8rem;
-  color: #1f2937;
+  color: var(--sommatic-text-primary, #1f2937);
   width: 100%;
   padding: 2px 4px;
   border-radius: 3px;
 
   &:focus {
-    background: #ffffff;
+    background: var(--sommatic-bg-surface, #ffffff);
     box-shadow: 0 0 0 1px #3a2e4f;
   }
 
   &::placeholder {
-    color: #c4c9d1;
+    color: var(--sommatic-text-disabled, #c4c9d1);
     font-style: italic;
   }
 `;
@@ -147,6 +161,11 @@ function markdownToHtml(md) {
 }
 
 function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
+  const theme = useTheme();
+  const { labels, format } = useSommaticLabels('cognitiveResource');
+  const common = labels.common || {};
+  const copy = labels.taxonomyEditor || {};
+
   const [viewMode, setViewMode] = useState('builder');
   const [expandedCategories, setExpandedCategories] = useState({});
   const [expandedSubDescriptions, setExpandedSubDescriptions] = useState({});
@@ -155,6 +174,7 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   const categories = content?.structured_data?.categories || [];
+  const editorTheme = theme?.palette?.mode === 'dark' ? 'vs-dark' : 'vs-light';
   const totalSubcategories = categories.reduce((acc, cat) => acc + (cat?.subcategories?.length || 0), 0);
 
   const updateCategories = useCallback(
@@ -297,8 +317,8 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
     const isSubcategory = subIndex !== null;
     const target = isSubcategory ? (category.subcategories || [])[subIndex] : category;
     const name = isSubcategory
-      ? target?.name || `Subcategory ${subIndex + 1}`
-      : category.name || `Category ${catIndex + 1}`;
+      ? target?.name || format(common.subcategoryFallback, { index: subIndex + 1 })
+      : category.name || format(common.categoryFallback, { index: catIndex + 1 });
 
     const initialValue = target?.description || '';
     setModalEditor({
@@ -308,7 +328,7 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
       value: initialValue,
       initialValue,
     });
-  }, [categories]);
+  }, [categories, common, format]);
 
   const handleModalSave = useCallback(() => {
     if (!modalEditor) return;
@@ -363,34 +383,35 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
     : null;
 
   const anyExpanded = Object.values(expandedCategories).some(Boolean);
+  const [deleteConfirmBefore = '', deleteConfirmAfter = ''] = (copy.deleteConfirm || '').split('{name}');
 
   return (
     <EditorContainer>
       <header className="d-flex justify-content-between align-items-center mb-3">
-        <h6 className="mb-0" style={{ color: '#374151', fontWeight: 600 }}>
-          {ui?.title || 'Taxonomy Builder'}
+        <h6 className="mb-0" style={{ color: 'var(--sommatic-text-primary, #374151)', fontWeight: 600 }}>
+          {ui?.title || copy.title}
         </h6>
         <section className="d-flex gap-2 align-items-center">
           {viewMode === 'builder' && categories.length > 1 && (
-            <Tooltip title={anyExpanded ? 'Collapse all' : 'Expand all'} arrow>
+            <Tooltip title={anyExpanded ? copy.collapseAll : copy.expandAll} arrow>
               <IconButton
                 size="small"
                 onClick={anyExpanded ? collapseAllCategories : expandAllCategories}
-                sx={{ padding: '3px', color: '#6B7280' }}
+                sx={{ padding: '3px', color: 'var(--sommatic-text-secondary, #6B7280)' }}
               >
                 {anyExpanded ? <UnfoldLessIcon sx={{ fontSize: 18 }} /> : <UnfoldMoreIcon sx={{ fontSize: 18 }} />}
               </IconButton>
             </Tooltip>
           )}
           <Chip
-            label="Builder"
+            label={copy.builder}
             size="small"
             variant={viewMode === 'builder' ? 'filled' : 'outlined'}
             onClick={() => setViewMode('builder')}
             sx={{ cursor: 'pointer' }}
           />
           <Chip
-            label="Structured JSON"
+            label={common.structuredJson}
             size="small"
             variant={viewMode === 'json' ? 'filled' : 'outlined'}
             onClick={() => setViewMode('json')}
@@ -402,11 +423,11 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
       <SummaryBar>
         <SummaryItem>
           <div className="value">{categories.length}</div>
-          <div className="label">Categories</div>
+          <div className="label">{copy.categories}</div>
         </SummaryItem>
         <SummaryItem>
           <div className="value">{totalSubcategories}</div>
-          <div className="label">Subcategories</div>
+          <div className="label">{copy.subcategories}</div>
         </SummaryItem>
       </SummaryBar>
 
@@ -417,15 +438,15 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
               <CategoryHeader onClick={() => toggleCategory(catIndex)}>
                 <section className="d-flex align-items-center gap-2">
                   {expandedCategories[catIndex] ? (
-                    <ExpandLessIcon sx={{ fontSize: 20, color: '#6B7280' }} />
+                    <ExpandLessIcon sx={{ fontSize: 20, color: 'var(--sommatic-text-secondary, #6B7280)' }} />
                   ) : (
-                    <ExpandMoreIcon sx={{ fontSize: 20, color: '#6B7280' }} />
+                    <ExpandMoreIcon sx={{ fontSize: 20, color: 'var(--sommatic-text-secondary, #6B7280)' }} />
                   )}
-                  <span style={{ fontWeight: 500, color: '#1F2937', fontSize: '0.85rem' }}>
-                    {category.name || 'Unnamed category'}
+                  <span style={{ fontWeight: 500, color: 'var(--sommatic-text-primary, #1F2937)', fontSize: '0.85rem' }}>
+                    {category.name || copy.unnamedCategory}
                   </span>
                   <Chip
-                    label={`${(category.subcategories || []).length} sub`}
+                    label={format(copy.subCount, { count: (category.subcategories || []).length })}
                     size="small"
                     variant="outlined"
                     sx={{ height: 20, fontSize: '0.65rem' }}
@@ -435,9 +456,13 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
                   size="small"
                   onClick={(e) => {
                     e.stopPropagation();
-                    setDeleteConfirm({ type: 'category', catIndex, name: category.name || `Category ${catIndex + 1}` });
+                    setDeleteConfirm({
+                      type: 'category',
+                      catIndex,
+                      name: category.name || format(common.categoryFallback, { index: catIndex + 1 }),
+                    });
                   }}
-                  title="Remove category"
+                  title={copy.removeCategory}
                 >
                   <DeleteOutlineIcon sx={{ fontSize: 16, color: '#FB7185' }} />
                 </IconButton>
@@ -448,30 +473,30 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
                   <div className="row g-2 mt-2">
                     <div className="col-12">
                       <TextField
-                        label="Category name"
+                        label={copy.categoryName}
                         value={category.name || ''}
                         onChange={(e) => handleCategoryChange(catIndex, 'name', e.target.value)}
                         size="small"
                         fullWidth
-                        placeholder="e.g. Fruits & Vegetables"
-                        helperText="A unique name to identify this category within the taxonomy"
-                        FormHelperTextProps={{ sx: { fontSize: '0.7rem', color: '#9CA3AF' } }}
+                        placeholder={copy.categoryNamePlaceholder}
+                        helperText={copy.categoryNameHelper}
+                        FormHelperTextProps={{ sx: { fontSize: '0.7rem', color: 'var(--sommatic-text-tertiary, #9CA3AF)' } }}
                       />
                     </div>
                     <div className="col-12">
                       <div className="d-flex justify-content-between align-items-center mb-1">
-                        <span style={{ fontSize: '0.7rem', color: '#9CA3AF' }}>Description</span>
-                        <Tooltip title="Expand editor" arrow>
+                        <span style={{ fontSize: '0.7rem', color: 'var(--sommatic-text-tertiary, #9CA3AF)' }}>{common.description}</span>
+                        <Tooltip title={copy.expandEditor} arrow>
                           <IconButton
                             size="small"
                             onClick={() => openDescriptionModal(catIndex)}
-                            sx={{ padding: '2px', color: '#6B7280' }}
+                            sx={{ padding: '2px', color: 'var(--sommatic-text-secondary, #6B7280)' }}
                           >
                             <OpenInFullIcon sx={{ fontSize: 14 }} />
                           </IconButton>
                         </Tooltip>
                       </div>
-                      <section style={{ border: '1px solid #E5E7EB', borderRadius: 6, padding: '4px 8px', minHeight: 60 }}>
+                      <section style={{ border: '1px solid var(--sommatic-border, #E5E7EB)', borderRadius: 6, padding: '4px 8px', minHeight: 60 }}>
                         <TextEditor
                           key={`cat-desc-${catIndex}`}
                           id={`cat-desc-${catIndex}`}
@@ -499,16 +524,16 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
                           ]}
                         />
                       </section>
-                      <span style={{ fontSize: '0.7rem', color: '#9CA3AF', display: 'block', marginTop: 4 }}>
-                        Optional context for AI agents and operators
+                      <span style={{ fontSize: '0.7rem', color: 'var(--sommatic-text-tertiary, #9CA3AF)', display: 'block', marginTop: 4 }}>
+                        {copy.descriptionHint}
                       </span>
                     </div>
                   </div>
 
                   <div className="d-flex justify-content-between align-items-center mt-3 mb-1">
-                    <h6 className="mb-0" style={{ fontSize: '0.75rem', color: '#6B7280', fontWeight: 600 }}>
-                      Subcategories
-                      <span style={{ fontWeight: 400, marginLeft: 4, color: '#9CA3AF' }}>
+                    <h6 className="mb-0" style={{ fontSize: '0.75rem', color: 'var(--sommatic-text-secondary, #6B7280)', fontWeight: 600 }}>
+                      {copy.subcategories}
+                      <span style={{ fontWeight: 400, marginLeft: 4, color: 'var(--sommatic-text-tertiary, #9CA3AF)' }}>
                         ({(category.subcategories || []).length})
                       </span>
                     </h6>
@@ -516,7 +541,7 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
 
                   {(category.subcategories || []).length === 0 && (
                     <p className="text-muted small fst-italic m-0 py-2" style={{ fontSize: '0.75rem' }}>
-                      No subcategories yet. Add one below.
+                      {copy.noSubcategories}
                     </p>
                   )}
 
@@ -531,25 +556,25 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
                           <CompactInput
                             value={sub.name || ''}
                             onChange={(e) => handleSubcategoryChange(catIndex, subIndex, 'name', e.target.value)}
-                            placeholder="Subcategory name..."
+                            placeholder={copy.subcategoryPlaceholder}
                           />
-                          <Tooltip title={showDesc ? 'Hide description' : 'Add description'} arrow>
+                          <Tooltip title={showDesc ? copy.hideDescription : copy.addDescription} arrow>
                             <IconButton
                               size="small"
                               onClick={() => toggleSubDescription(catIndex, subIndex)}
                               sx={{
                                 padding: '2px',
-                                color: sub.description ? '#3A2E4F' : '#C4C9D1',
+                                color: sub.description ? '#3A2E4F' : 'var(--sommatic-text-disabled, #C4C9D1)',
                               }}
                             >
                               <NotesOutlinedIcon sx={{ fontSize: 14 }} />
                             </IconButton>
                           </Tooltip>
-                          <Tooltip title="Expand editor" arrow>
+                          <Tooltip title={copy.expandEditor} arrow>
                             <IconButton
                               size="small"
                               onClick={() => openDescriptionModal(catIndex, subIndex)}
-                              sx={{ padding: '2px', color: '#6B7280' }}
+                              sx={{ padding: '2px', color: 'var(--sommatic-text-secondary, #6B7280)' }}
                             >
                               <OpenInFullIcon sx={{ fontSize: 12 }} />
                             </IconButton>
@@ -557,15 +582,31 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
                           <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
                           <IconButton
                             size="small"
-                            onClick={() => setDeleteConfirm({ type: 'subcategory', catIndex, subIndex, name: sub.name || `Subcategory ${subIndex + 1}` })}
+                            onClick={() =>
+                              setDeleteConfirm({
+                                type: 'subcategory',
+                                catIndex,
+                                subIndex,
+                                name: sub.name || format(common.subcategoryFallback, { index: subIndex + 1 }),
+                              })
+                            }
                             sx={{ padding: '2px' }}
                           >
                             <DeleteOutlineIcon sx={{ fontSize: 14, color: '#FB7185' }} />
                           </IconButton>
                         </SubRow>
                         {showDesc && (
-                          <div style={{ paddingLeft: 8, paddingRight: 8, paddingBottom: 6, background: subIndex % 2 === 0 ? '#ffffff' : '#fafbfc' }}>
-                            <section style={{ border: '1px solid #E5E7EB', borderRadius: 6, padding: '4px 8px', marginTop: 4 }}>
+                          <div
+                            style={{
+                              paddingLeft: 8,
+                              paddingRight: 8,
+                              paddingBottom: 6,
+                              background: subIndex % 2 === 0 ? 'var(--sommatic-bg-surface, #ffffff)' : 'var(--sommatic-bg-muted, #fafbfc)',
+                            }}
+                          >
+                            <section
+                              style={{ border: '1px solid var(--sommatic-border, #E5E7EB)', borderRadius: 6, padding: '4px 8px', marginTop: 4 }}
+                            >
                               <TextEditor
                                 key={`sub-desc-${catIndex}-${subIndex}`}
                                 id={`sub-desc-${catIndex}-${subIndex}`}
@@ -593,8 +634,8 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
                                 ]}
                               />
                             </section>
-                            <span style={{ fontSize: '0.65rem', color: '#9CA3AF', display: 'block', marginTop: 4 }}>
-                              Provide comprehensive context — AI agents and operators rely on this to classify and interpret correctly
+                            <span style={{ fontSize: '0.65rem', color: 'var(--sommatic-text-tertiary, #9CA3AF)', display: 'block', marginTop: 4 }}>
+                              {copy.subDescriptionHint}
                             </span>
                           </div>
                         )}
@@ -604,10 +645,10 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
 
                   <button
                     className="btn btn-sm mt-2"
-                    style={{ color: '#3A2E4F', border: '1px dashed #D1D5DB', fontSize: '0.75rem', padding: '3px 10px' }}
+                    style={{ color: '#3A2E4F', border: '1px dashed var(--sommatic-border-strong, #D1D5DB)', fontSize: '0.75rem', padding: '3px 10px' }}
                     onClick={() => handleAddSubcategory(catIndex)}
                   >
-                    <AddIcon sx={{ fontSize: 14, marginRight: 0.5 }} /> Add subcategory
+                    <AddIcon sx={{ fontSize: 14, marginRight: 0.5 }} /> {copy.addSubcategory}
                   </button>
                 </CategoryBody>
               </Collapse>
@@ -619,14 +660,14 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
             style={{ color: '#3A2E4F', border: '1px dashed #3A2E4F' }}
             onClick={handleAddCategory}
           >
-            <AddIcon sx={{ fontSize: 16, marginRight: 0.5 }} /> Add category
+            <AddIcon sx={{ fontSize: 16, marginRight: 0.5 }} /> {copy.addCategory}
           </button>
         </section>
       ) : (
         <CodeEditor
           language="json"
           defaultValue={JSON.stringify(content?.structured_data || { categories: [] }, null, 2)}
-          theme="vs-light"
+          theme={editorTheme}
           height="400px"
           onChange={handleJsonChange}
         />
@@ -640,10 +681,10 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
         >
           <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
             <span style={{ fontSize: '0.95rem', fontWeight: 600 }}>
-              Edit Description — {modalEditor.name}
+              {format(copy.editDescription, { name: modalEditor.name })}
               {modalIsDirty && (
                 <span style={{ marginLeft: 8, fontSize: '0.75rem', color: '#B45309', fontWeight: 500 }}>
-                  • unsaved
+                  {copy.unsaved}
                 </span>
               )}
             </span>
@@ -688,9 +729,9 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
             <Button
               onClick={handleModalClose}
               size="small"
-              sx={{ textTransform: 'none', color: '#6B7280' }}
+              sx={{ textTransform: 'none', color: 'var(--sommatic-text-secondary, #6B7280)' }}
             >
-              Cancel
+              {common.cancel}
             </Button>
             <Button
               onClick={handleModalSave}
@@ -703,7 +744,7 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
                 '&:hover': { backgroundColor: '#2D243E' },
               }}
             >
-              Apply
+              {copy.apply}
             </Button>
           </DialogActions>
         </Dialog>
@@ -718,21 +759,21 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
           <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1, pb: 1 }}>
             <WarningAmberIcon sx={{ fontSize: 20, color: '#F59E0B' }} />
             <span style={{ fontSize: '0.95rem', fontWeight: 600 }}>
-              Discard changes?
+              {copy.discardTitle}
             </span>
           </DialogTitle>
           <DialogContent>
-            <p style={{ fontSize: '0.85rem', color: '#4B5563', margin: 0 }}>
-              You have unsaved changes in this description. Closing now will lose them.
+            <p style={{ fontSize: '0.85rem', color: 'var(--sommatic-text-secondary, #4B5563)', margin: 0 }}>
+              {copy.discardBody}
             </p>
           </DialogContent>
           <DialogActions sx={{ px: 3, py: 1.5 }}>
             <Button
               onClick={handleKeepEditing}
               size="small"
-              sx={{ textTransform: 'none', color: '#6B7280' }}
+              sx={{ textTransform: 'none', color: 'var(--sommatic-text-secondary, #6B7280)' }}
             >
-              Keep editing
+              {copy.keepEditing}
             </Button>
             <Button
               onClick={handleDiscardChanges}
@@ -744,7 +785,7 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
                 '&:hover': { backgroundColor: '#7F0F2E' },
               }}
             >
-              Discard
+              {copy.discard}
             </Button>
           </DialogActions>
         </Dialog>
@@ -759,21 +800,23 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
           <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 1, pb: 1 }}>
             <WarningAmberIcon sx={{ fontSize: 20, color: '#F59E0B' }} />
             <span style={{ fontSize: '0.95rem', fontWeight: 600 }}>
-              Delete {deleteConfirm.type === 'category' ? 'Category' : 'Subcategory'}
+              {deleteConfirm.type === 'category' ? copy.deleteCategory : copy.deleteSubcategory}
             </span>
           </DialogTitle>
           <DialogContent>
-            <p style={{ fontSize: '0.85rem', color: '#4B5563', margin: 0 }}>
-              Are you sure you want to delete <strong>{deleteConfirm.name}</strong>? This action cannot be undone.
+            <p style={{ fontSize: '0.85rem', color: 'var(--sommatic-text-secondary, #4B5563)', margin: 0 }}>
+              {deleteConfirmBefore}
+              <strong>{deleteConfirm.name}</strong>
+              {deleteConfirmAfter}
             </p>
           </DialogContent>
           <DialogActions sx={{ px: 3, py: 1.5 }}>
             <Button
               onClick={() => setDeleteConfirm(null)}
               size="small"
-              sx={{ textTransform: 'none', color: '#6B7280' }}
+              sx={{ textTransform: 'none', color: 'var(--sommatic-text-secondary, #6B7280)' }}
             >
-              Cancel
+              {common.cancel}
             </Button>
             <Button
               onClick={() => {
@@ -792,7 +835,7 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
                 '&:hover': { backgroundColor: '#7F0F2E' },
               }}
             >
-              Delete
+              {copy.delete}
             </Button>
           </DialogActions>
         </Dialog>

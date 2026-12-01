@@ -12,7 +12,7 @@ const CardContainer = styled.div`
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background-color: ${({ $bgColor }) => $bgColor || '#ffffff'};
+  background-color: ${({ $bgColor }) => $bgColor || 'var(--sommatic-bg-surface, #ffffff)'};
 `;
 
 const CardBody = styled.div`

@@ -147,6 +147,22 @@ The Provider relies on environment-resolved values:
 | Debug verbose logs | `import.meta.env.VITE_COMMAND_CENTER_DEBUG === 'true'` enables `console.log` per executed step. |
 | Conversation persistence | Backend Mongo via `conversationManagementService`. |
 
+## Locale and theme
+
+`CommandCenterProvider` takes `locale` (`'en'` default, `'es'`, `'zh'`; tags such as `zh-CN` or `es-CO` are normalized)
+and `labels` (overrides deep-merged over the built-in dictionaries, shaped like `SOMMATIC_LABELS.en`:
+`{ commandCenter, chat, flows, tasks, taskNotification, cognitiveResource, shared }`). Every SDK component rendered
+below it reads them. Outside the provider, wrap with `SommaticLocaleProvider` (same props), or pass `locale` / `labels`
+to a public component directly; there `labels` holds only that component's namespace (e.g. `flows` for `FlowsManager`).
+
+```jsx
+const { locale } = useLocale(); // @link-loom/react-shell
+<CommandCenterProvider locale={locale} labels={{ commandCenter: { chat: { title: 'Ops desk' } } }} {...rest}>
+```
+
+Colors follow the host's light/dark mode through the `--ll-*` CSS variables written by `@link-loom/react-shell`
+(`ThemeModeProvider`), with the classic light values as fallbacks, and through the MUI theme's `palette.mode`.
+
 ## Common pitfalls
 
 - **Mounting the Provider twice** in the tree — registry resets, surfaces lose their handlers between renders.

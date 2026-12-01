@@ -28,8 +28,13 @@ import {
   CheckBox as CheckBoxIcon,
   Inventory2 as BoxIcon
 } from "@mui/icons-material";
+import { useSommaticLabels } from "../../../../i18n/SommaticLocale.context.jsx";
 
 function FlowsExpressionModalComponent({ open, onClose, initialValue = "" }) {
+  // Hooks
+  const { labels, format } = useSommaticLabels("flows");
+  const copy = labels.nodeConfig.expressionModal;
+
   // Configs
   // Removed variables to inline them
 
@@ -67,7 +72,7 @@ function FlowsExpressionModalComponent({ open, onClose, initialValue = "" }) {
               <div className="p-3">
                 <TextField
                   fullWidth
-                  placeholder="Search previous nodes' fields"
+                  placeholder={copy.searchPlaceholder}
                   size="small"
                   variant="outlined"
                   sx={{
@@ -104,7 +109,7 @@ function FlowsExpressionModalComponent({ open, onClose, initialValue = "" }) {
                      />
                   </ListItemButton>
                    <Typography variant="caption" sx={{ display: "block", px: 7, pb: 1, color: "#9E9E9E", lineHeight: 1.2 }}>
-                      No fields - node executed, but no items were sent on this branch
+                      {copy.noFields}
                    </Typography>
 
                   {/* Variables Item */}
@@ -113,7 +118,7 @@ function FlowsExpressionModalComponent({ open, onClose, initialValue = "" }) {
                          {varsOpen ? <ExpandMore sx={{ fontSize: 18, color: "#9E9E9E" }} /> : <ChevronRight sx={{ fontSize: 18, color: "#9E9E9E" }} />}
                      </ListItemIcon>
                      <ListItemText 
-                        primary="Variables and context" 
+                        primary={copy.variablesAndContext} 
                         primaryTypographyProps={{ fontSize: "0.85rem", fontWeight: 600, color: "#E0E0E0" }} 
                      />
                   </ListItemButton>
@@ -153,9 +158,9 @@ function FlowsExpressionModalComponent({ open, onClose, initialValue = "" }) {
                <div 
                  className="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
                    <div>
-                       <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#E0E0E0" }}>Expression</Typography>
+                       <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#E0E0E0" }}>{copy.expression}</Typography>
                        <Typography variant="caption" sx={{ color: "#9E9E9E" }}>
-                           Anything inside <span>{"{{ }}"}</span> is JavaScript. <span style={{ textDecoration: "underline", cursor: "pointer", color: "#FF6F5C" }}>Learn more</span>
+                           {format(copy.javascriptHint, { braces: "{{ }}" })} <span style={{ textDecoration: "underline", cursor: "pointer", color: "#FF6F5C" }}>{copy.learnMore}</span>
                        </Typography>
                    </div>
                </div>
@@ -181,7 +186,7 @@ function FlowsExpressionModalComponent({ open, onClose, initialValue = "" }) {
               className="col-lg-3 border-start h-100 overflow-auto d-flex flex-column">
                <div 
                  className="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
-                   <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#E0E0E0" }}>Result</Typography>
+                   <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#E0E0E0" }}>{copy.result}</Typography>
                    <IconButton size="small" onClick={onClose} sx={{ color: "#E0E0E0" }}>
                        <CloseIcon fontSize="small" />
                    </IconButton>
@@ -189,14 +194,14 @@ function FlowsExpressionModalComponent({ open, onClose, initialValue = "" }) {
 
                <div className="px-3 py-2 d-flex align-items-center justify-content-between border-bottom">
                     <div className="d-flex align-items-center gap-2">
-                        <Typography variant="caption" sx={{ color: "#9E9E9E" }}>Item</Typography>
+                        <Typography variant="caption" sx={{ color: "#9E9E9E" }}>{copy.item}</Typography>
                         <div className="d-flex align-items-center bg-dark rounded px-1">
                             <Typography variant="caption" sx={{ px: 1, color: "#E0E0E0" }}>0</Typography>
                         </div>
                     </div>
                     
                     <ButtonGroup size="small" variant="outlined" sx={{ borderColor: "#444" }}>
-                        <Button sx={{ color: "#E0E0E0", borderColor: "#444", fontSize: "0.65rem", py: 0, minWidth: 30, textTransform: "none", bgcolor: "#333" }}>Text</Button>
+                        <Button sx={{ color: "#E0E0E0", borderColor: "#444", fontSize: "0.65rem", py: 0, minWidth: 30, textTransform: "none", bgcolor: "#333" }}>{copy.text}</Button>
                         <Button sx={{ color: "#9E9E9E", borderColor: "#444", fontSize: "0.65rem", py: 0, minWidth: 30, textTransform: "none" }}>Html</Button>
                         <Button sx={{ color: "#9E9E9E", borderColor: "#444", fontSize: "0.65rem", py: 0, minWidth: 30, textTransform: "none" }}>Markdown</Button>
                     </ButtonGroup>
@@ -204,7 +209,7 @@ function FlowsExpressionModalComponent({ open, onClose, initialValue = "" }) {
 
                <div className="p-3 flex-grow-1 font-monospace">
                    <Typography variant="body2" sx={{ color: "#D1D5DB", fontSize: "0.85rem", fontFamily: "monospace" }}>
-                       [Execute previous nodes for preview]
+                       {copy.previewPending}
                    </Typography>
                </div>
             </div>

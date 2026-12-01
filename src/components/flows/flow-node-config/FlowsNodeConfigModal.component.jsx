@@ -6,11 +6,15 @@ import {
 } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
 
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 import NodeConfigLeftPanelComponent from './node-config/NodeConfigLeftPanel.component';
 import NodeConfigCenterPanelComponent from './node-config/NodeConfigCenterPanel.component';
 import NodeConfigRightPanelComponent from './node-config/NodeConfigRightPanel.component';
 
 function FlowsNodeConfigModalComponent({ open, onClose, node, onSave }) {
+  const { labels } = useSommaticLabels('flows');
+  const copy = labels.nodeConfig;
+
   const [currentNodeData, setCurrentNodeData] = React.useState(null);
   const [isDirty, setIsDirty] = React.useState(false);
 
@@ -32,7 +36,7 @@ function FlowsNodeConfigModalComponent({ open, onClose, node, onSave }) {
 
   const handleClose = () => {
     if (isDirty) {
-      if (window.confirm("You have unsaved changes. Are you sure you want to close?")) {
+      if (window.confirm(copy.modal.unsavedChangesConfirm)) {
         onClose();
       }
     } else {
@@ -81,7 +85,7 @@ function FlowsNodeConfigModalComponent({ open, onClose, node, onSave }) {
             '&:hover': { backgroundColor: 'rgba(255,255,255,0.05)' }
           }}
         >
-          Back to canvas
+          {copy.modal.backToCanvas}
         </Button>
 
         <Button
@@ -96,7 +100,7 @@ function FlowsNodeConfigModalComponent({ open, onClose, node, onSave }) {
             '&:hover': { bgcolor: '#E05D4E' }
           }}
         >
-          Save Changes
+          {copy.modal.saveChanges}
         </Button>
       </div>
 

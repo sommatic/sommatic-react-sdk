@@ -4,26 +4,27 @@ import { InsertDriveFileOutlined as InsertDriveFileOutlinedIcon } from '@mui/ico
 import { CloudUploadOutlined as CloudUploadOutlinedIcon } from '@mui/icons-material';
 import { DeleteOutline as DeleteOutlineIcon } from '@mui/icons-material';
 import styled from 'styled-components';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
 const EditorContainer = styled.section`
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--sommatic-bg-surface, #ffffff);
+  border: 1px solid var(--sommatic-border, #e5e7eb);
   border-radius: 8px;
   padding: 16px;
 `;
 
 const DropZone = styled.section`
-  border: 2px dashed #d1d5db;
+  border: 2px dashed var(--sommatic-border-strong, #d1d5db);
   border-radius: 8px;
   padding: 40px 24px;
   text-align: center;
   cursor: pointer;
   transition: all 0.2s;
-  background: #f9fafb;
+  background: var(--sommatic-bg-muted, #f9fafb);
 
   &:hover {
     border-color: #3a2e4f;
-    background: #faf5ff;
+    background: var(--sommatic-bg-hover, #faf5ff);
   }
 `;
 
@@ -32,8 +33,8 @@ const FileCard = styled.article`
   align-items: center;
   gap: 16px;
   padding: 16px;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--sommatic-bg-muted, #f9fafb);
+  border: 1px solid var(--sommatic-border, #e5e7eb);
   border-radius: 8px;
   margin-bottom: 16px;
 `;
@@ -49,6 +50,10 @@ const FileIcon = styled.section`
 `;
 
 function DocumentResourceEditor({ content = {}, onChange, ui = {} }) {
+  const { labels } = useSommaticLabels('cognitiveResource');
+  const common = labels.common || {};
+  const copy = labels.documentEditor || {};
+
   const fileInputRef = useRef(null);
   const fileRef = content?.file_ref || {};
   const hasFile = fileRef?.file_name || fileRef?.storage_url;
@@ -146,8 +151,8 @@ function DocumentResourceEditor({ content = {}, onChange, ui = {} }) {
 
   return (
     <EditorContainer>
-      <h6 className="mb-3" style={{ color: '#374151', fontWeight: 600 }}>
-        {ui?.title || 'Document'}
+      <h6 className="mb-3" style={{ color: 'var(--sommatic-text-primary, #374151)', fontWeight: 600 }}>
+        {ui?.title || labels.types?.document}
       </h6>
 
       {hasFile ? (
@@ -157,9 +162,9 @@ function DocumentResourceEditor({ content = {}, onChange, ui = {} }) {
               <InsertDriveFileOutlinedIcon sx={{ fontSize: 24, color: '#3A2E4F' }} />
             </FileIcon>
             <section className="flex-grow-1">
-              <div style={{ fontWeight: 500, color: '#1F2937' }}>{fileRef.file_name || 'Unnamed file'}</div>
-              <div style={{ fontSize: '0.8rem', color: '#6B7280' }}>
-                {fileRef.file_type || 'Unknown type'}
+              <div style={{ fontWeight: 500, color: 'var(--sommatic-text-primary, #1F2937)' }}>{fileRef.file_name || copy.unnamedFile}</div>
+              <div style={{ fontSize: '0.8rem', color: 'var(--sommatic-text-secondary, #6B7280)' }}>
+                {fileRef.file_type || common.unknownType}
                 {fileRef.file_size ? ` \u00B7 ${formatFileSize(fileRef.file_size)}` : ''}
               </div>
             </section>
@@ -168,14 +173,14 @@ function DocumentResourceEditor({ content = {}, onChange, ui = {} }) {
               style={{ color: '#FB7185', border: '1px solid #FECDD3' }}
               onClick={handleRemoveFile}
             >
-              <DeleteOutlineIcon sx={{ fontSize: 16 }} /> Remove
+              <DeleteOutlineIcon sx={{ fontSize: 16 }} /> {common.remove}
             </button>
           </FileCard>
 
           <div className="row g-3">
             <div className="col-md-6">
               <TextField
-                label="Storage URL"
+                label={copy.storageUrl}
                 value={fileRef.storage_url || ''}
                 onChange={(e) => handleMetadataChange('storage_url', e.target.value)}
                 size="small"
@@ -185,7 +190,7 @@ function DocumentResourceEditor({ content = {}, onChange, ui = {} }) {
             </div>
             <div className="col-md-6">
               <TextField
-                label="Source mode"
+                label={copy.sourceMode}
                 value={content?.source?.sync_mode || 'manual'}
                 size="small"
                 fullWidth
@@ -200,9 +205,9 @@ function DocumentResourceEditor({ content = {}, onChange, ui = {} }) {
           onDrop={handleDrop}
           onDragOver={(e) => e.preventDefault()}
         >
-          <CloudUploadOutlinedIcon sx={{ fontSize: 40, color: '#9CA3AF', marginBottom: 1 }} />
-          <p style={{ color: '#6B7280', margin: '8px 0 4px' }}>Drop a file here or click to browse</p>
-          <p style={{ color: '#9CA3AF', fontSize: '0.8rem', margin: 0 }}>Supported formats: PDF, DOCX, TXT, CSV, JSON</p>
+          <CloudUploadOutlinedIcon sx={{ fontSize: 40, color: 'var(--sommatic-text-tertiary, #9CA3AF)', marginBottom: 1 }} />
+          <p style={{ color: 'var(--sommatic-text-secondary, #6B7280)', margin: '8px 0 4px' }}>{copy.dropHint}</p>
+          <p style={{ color: 'var(--sommatic-text-tertiary, #9CA3AF)', fontSize: '0.8rem', margin: 0 }}>{copy.supportedFormats}</p>
         </DropZone>
       )}
 

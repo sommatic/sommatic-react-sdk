@@ -20,6 +20,7 @@ import {
     Restore as RestoreIcon,
     Close as CloseIcon
 } from '@mui/icons-material';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 /**
  * Modal to display full history of flow versions and allow restoration.
@@ -29,6 +30,8 @@ import {
  * @param {function} onRestore - Callback(version)
  */
 function FlowVersionsHistoryModalComponent({ open, onClose, versions = [], onRestore }) {
+    const { labels, intlLocale } = useSommaticLabels('flows');
+    const copy = labels.historyModal;
 
     const formatDate = (dateString) => {
         if (!dateString) return "-";
@@ -40,9 +43,9 @@ function FlowVersionsHistoryModalComponent({ open, onClose, versions = [], onRes
             date = new Date(+dateString);
         }
 
-        if (isNaN(date.getTime())) return "Invalid Date";
+        if (isNaN(date.getTime())) return copy.invalidDate;
 
-        return date.toLocaleString();
+        return date.toLocaleString(intlLocale);
     };
 
     return (
@@ -60,7 +63,7 @@ function FlowVersionsHistoryModalComponent({ open, onClose, versions = [], onRes
             }}
         >
             <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #333' }}>
-                <Typography variant="h6" component="div">Version History</Typography>
+                <Typography variant="h6" component="div">{copy.title}</Typography>
                 <IconButton onClick={onClose} size="small" sx={{ color: '#9E9E9E' }}>
                     <CloseIcon />
                 </IconButton>
@@ -71,10 +74,10 @@ function FlowVersionsHistoryModalComponent({ open, onClose, versions = [], onRes
                     <Table size="small" stickyHeader>
                         <TableHead>
                             <TableRow>
-                                <TableCell sx={{ bgcolor: '#252525', color: '#9E9E9E', borderBottom: '1px solid #333' }}>Version</TableCell>
-                                <TableCell sx={{ bgcolor: '#252525', color: '#9E9E9E', borderBottom: '1px solid #333' }}>Published Date</TableCell>
-                                <TableCell sx={{ bgcolor: '#252525', color: '#9E9E9E', borderBottom: '1px solid #333' }}>Description</TableCell>
-                                <TableCell sx={{ bgcolor: '#252525', color: '#9E9E9E', borderBottom: '1px solid #333' }} align="right">Action</TableCell>
+                                <TableCell sx={{ bgcolor: '#252525', color: '#9E9E9E', borderBottom: '1px solid #333' }}>{copy.version}</TableCell>
+                                <TableCell sx={{ bgcolor: '#252525', color: '#9E9E9E', borderBottom: '1px solid #333' }}>{copy.publishedDate}</TableCell>
+                                <TableCell sx={{ bgcolor: '#252525', color: '#9E9E9E', borderBottom: '1px solid #333' }}>{copy.description}</TableCell>
+                                <TableCell sx={{ bgcolor: '#252525', color: '#9E9E9E', borderBottom: '1px solid #333' }} align="right">{copy.action}</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -100,7 +103,7 @@ function FlowVersionsHistoryModalComponent({ open, onClose, versions = [], onRes
                                             {formatDate(version.created?.timestamp || version.created)}
                                         </TableCell>
                                         <TableCell sx={{ color: '#B0B0B0', borderBottom: '1px solid #333' }}>
-                                            {version.description || <em>No description</em>}
+                                            {version.description || <em>{copy.noDescription}</em>}
                                         </TableCell>
                                         <TableCell align="right" sx={{ borderBottom: '1px solid #333' }}>
                                             <Button
@@ -121,7 +124,7 @@ function FlowVersionsHistoryModalComponent({ open, onClose, versions = [], onRes
                                                     }
                                                 }}
                                             >
-                                                Restore
+                                                {copy.restore}
                                             </Button>
                                         </TableCell>
                                     </TableRow>
@@ -129,7 +132,7 @@ function FlowVersionsHistoryModalComponent({ open, onClose, versions = [], onRes
                             ) : (
                                 <TableRow>
                                     <TableCell colSpan={4} align="center" sx={{ py: 4, color: '#666', borderBottom: 'none' }}>
-                                        No versions found.
+                                        {copy.empty}
                                     </TableCell>
                                 </TableRow>
                             )}

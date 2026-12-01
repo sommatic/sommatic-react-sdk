@@ -12,11 +12,12 @@ import AppOutputCard from './AppOutputCard.component';
 import AppEscalatedCard from '../command-center/AppEscalatedCard.component';
 import BubbleHelpers from './BubbleHelpers.component';
 import { useCommandCenter } from '../../features/command-center/hooks/useCommandCenter.hook';
+import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
 import styled from 'styled-components';
 
 const SidebarSection = styled.section`
   min-height: 0;
-  background-color: ${({ $page }) => ($page ? 'transparent' : '#ebeff2')};
+  background-color: ${({ $page }) => ($page ? 'transparent' : 'var(--sommatic-bg-page, #ebeff2)')};
 
   scrollbar-width: thin;
   scrollbar-color: #5d4a7d transparent;
@@ -472,6 +473,8 @@ const CognitiveEntryManagerComponent = ({
   const appBasePath = location.pathname.startsWith('/client') ? '/client' : '/admin';
   const { executeIntent, ConversationManagementService, executionService, defaultProviderId, commands, allCommands, providers } =
     useCommandCenter();
+  const { labels: chatCopy, format } = useSommaticLabels('chat');
+  const copy = chatCopy.cognitiveEntryManager;
   const [canSendMessage, setCanSendMessage] = useState(false);
   const [records, setRecords] = useState([]);
   const [isThinking, setIsThinking] = useState(false);
@@ -492,10 +495,12 @@ const CognitiveEntryManagerComponent = ({
   const executionServiceRef = useRef(executionService);
   const defaultProviderIdRef = useRef(defaultProviderId);
   const userRef = useRef(user);
+  const copyRef = useRef(copy);
   conversationRef.current = conversation;
   executionServiceRef.current = executionService;
   defaultProviderIdRef.current = defaultProviderId;
   userRef.current = user;
+  copyRef.current = copy;
 
   // Both the Command Center sidebar and the full-page conversation view render
   // and drive a live conversation; only `default` (the dashboard composer) does not.
@@ -744,7 +749,7 @@ const CognitiveEntryManagerComponent = ({
                 const rawText = output.content?.text ?? output.text;
                 if (typeof rawText === 'string') finalText = rawText;
               }
-              if (!finalText) finalText = synthesisBuffer || 'Data received and stored.';
+              if (!finalText) finalText = synthesisBuffer || copyRef.current.dataReceivedStored;
               setRecords((prev) =>
                 prev.map((record) =>
                   record.record_id === synthesisRecordId
@@ -759,7 +764,7 @@ const CognitiveEntryManagerComponent = ({
                   record.record_id === synthesisRecordId
                     ? {
                         ...record,
-                        content: { text: synthesisBuffer || 'Data received.' },
+                        content: { text: synthesisBuffer || copyRef.current.dataReceived },
                         isSynthesizing: false,
                         isSynthesisStreaming: false,
                       }
@@ -1236,7 +1241,7 @@ const CognitiveEntryManagerComponent = ({
                     const rawText = output.content?.text ?? output.text;
                     if (typeof rawText === 'string') finalText = rawText;
                   }
-                  if (!finalText) finalText = synthesisBuffer || `App ${appSlugs} opened.`;
+                  if (!finalText) finalText = synthesisBuffer || format(copy.appOpened, { apps: appSlugs });
                   setRecords((prev) =>
                     prev.map((record) =>
                       record.record_id === capturedThinkingId
@@ -1253,7 +1258,7 @@ const CognitiveEntryManagerComponent = ({
                       record.record_id === capturedThinkingId
                         ? {
                             ...record,
-                            content: { text: `App ${appSlugs} opened.` },
+                            content: { text: format(copy.appOpened, { apps: appSlugs }) },
                             isSynthesizing: false,
                             isSynthesisStreaming: false,
                           }
@@ -1409,7 +1414,7 @@ const CognitiveEntryManagerComponent = ({
                       record.record_id === capturedThinkingId
                         ? {
                             ...record,
-                            content: { text: replyBuffer || classificationReplyText || 'An error occurred.' },
+                            content: { text: replyBuffer || classificationReplyText || copy.errorOccurred },
                             isSynthesizing: false,
                             isSynthesisStreaming: false,
                           }
@@ -1512,7 +1517,7 @@ const CognitiveEntryManagerComponent = ({
           const targetProviderId = entity.provider?.id || defaultProviderId;
 
           if (!targetProviderId) {
-            resolveLastThinkingRecord('Commands executed. No synthesis provider configured.');
+            resolveLastThinkingRecord(copy.noSynthesisProvider);
             return;
           }
 
@@ -1616,7 +1621,7 @@ const CognitiveEntryManagerComponent = ({
               }
 
               if (!finalText) {
-                finalText = synthesisTextBuffer || 'Commands executed successfully.';
+                finalText = synthesisTextBuffer || copy.commandsExecuted;
               }
 
               setRecords((prev) =>
@@ -1630,7 +1635,7 @@ const CognitiveEntryManagerComponent = ({
               setCanSendMessage(true);
             },
             onError: () => {
-              const errorText = synthesisTextBuffer || 'The commands ran successfully but the synthesis response failed.';
+              const errorText = synthesisTextBuffer || copy.synthesisFailed;
               setRecords((prev) =>
                 prev.map((record) =>
                   record.record_id === capturedThinkingId
@@ -1758,8 +1763,8 @@ const CognitiveEntryManagerComponent = ({
       {/* A host page may bring its own heading (`header` node) or none (`header={null}`). */}
       {mode === 'default' && header === undefined && (
         <header className="text-center mt-5 pt-5">
-          <h2>Welcome {user?.payload?.profile?.display_name}.</h2>
-          <p className="mb-5">Your cognitive layer is ready to elevate every process.</p>
+          <h2>{format(copy.welcome, { name: user?.payload?.profile?.display_name ?? '' })}</h2>
+          <p className="mb-5">{copy.tagline}</p>
         </header>
       )}
       {mode === 'default' && header}

@@ -9,6 +9,7 @@ import 'katex/dist/katex.min.css';
 
 import MessageActions from './MessageActions.component';
 import ImageLightbox from './ImageLightbox.component';
+import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
 
 const Bubble = styled.div`
   max-width: min(720px, 92%);
@@ -32,8 +33,8 @@ const Bubble = styled.div`
   );
   font-size: 0.8rem;
 
-  background: ${(p) => (p.$role === 'user' ? '#ffffffba' : '#1f1f1f')};
-  color: ${(p) => (p.$role === 'user' ? '#151515d6' : '#1f1f1f')};
+  background: ${(p) => (p.$role === 'user' ? 'var(--sommatic-bg-surface, #ffffffba)' : '#1f1f1f')};
+  color: ${(p) => (p.$role === 'user' ? 'var(--sommatic-text-primary, #151515d6)' : '#1f1f1f')};
 
   /* Show button on hover */
   &:hover .copy-btn {
@@ -83,13 +84,13 @@ const DocChip = styled.a`
   max-width: 220px;
   padding: 8px 10px;
   border-radius: 10px;
-  background: rgba(0, 0, 0, 0.05);
-  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: var(--sommatic-bg-muted, rgba(0, 0, 0, 0.05));
+  border: 1px solid var(--sommatic-border, rgba(0, 0, 0, 0.08));
   color: inherit;
   text-decoration: none;
 
   svg {
-    color: #6b7280;
+    color: var(--sommatic-text-secondary, #6b7280);
     flex-shrink: 0;
   }
 
@@ -102,7 +103,7 @@ const DocChip = styled.a`
   }
 
   &:hover {
-    background: rgba(0, 0, 0, 0.08);
+    background: var(--sommatic-bg-hover, rgba(0, 0, 0, 0.08));
   }
 `;
 
@@ -112,7 +113,7 @@ const CommandChipSpan = styled.span`
   padding: 2px 8px;
   font-size: 12px;
   font-weight: 500;
-  color: #1a1a1a;
+  color: var(--sommatic-text-primary, #1a1a1a);
   background-color: rgba(139, 92, 246, 0.15);
   border: 1px solid rgba(139, 92, 246, 0.4);
   border-radius: 6px;
@@ -124,6 +125,10 @@ const CommandChipSpan = styled.span`
     margin-right: 0px;
     color: #5b4d7a;
     font-weight: 600;
+  }
+
+  html[data-bs-theme='dark'] &::before {
+    color: #c4b5fd;
   }
 `;
 
@@ -176,6 +181,9 @@ function renderBubbleContent(children) {
 }
 
 function ChatBubble({ role = 'user', createdAt, attachments = [], children }) {
+  const { labels } = useSommaticLabels('chat');
+  const copy = labels.chatBubble;
+
   const isUser = role === 'user';
   const bubbleRef = useRef(null);
   const [lightboxUrl, setLightboxUrl] = useState(null);
@@ -200,7 +208,7 @@ function ChatBubble({ role = 'user', createdAt, attachments = [], children }) {
                   <BubbleImage
                     key={index}
                     src={attachment.content}
-                    alt={attachment.name || 'attachment'}
+                    alt={attachment.name || copy.attachmentAlt}
                     onClick={() => setLightboxUrl(attachment.content)}
                   />
                 );
@@ -215,7 +223,7 @@ function ChatBubble({ role = 'user', createdAt, attachments = [], children }) {
                   title={attachment.name}
                 >
                   <InsertDriveFileIcon fontSize="small" />
-                  <span>{attachment.name || 'file'}</span>
+                  <span>{attachment.name || copy.fileFallback}</span>
                 </DocChip>
               );
             })}

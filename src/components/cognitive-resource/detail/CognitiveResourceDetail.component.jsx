@@ -23,7 +23,7 @@ function CognitiveResourceDetail({
   const bindings = resource.bindings || [];
 
   return (
-    <main className="container-fluid p-3 bg-light" style={{ minHeight: 'calc(100vh - 100px)' }}>
+    <main className="container-fluid p-3 sommatic-bg-muted" style={{ minHeight: 'calc(100vh - 100px)' }}>
       <section className="row g-3">
         <article className="col-12">
           <CognitiveResourcePropertiesCard resource={resource} onEvent={onEvent} ui={ui} />

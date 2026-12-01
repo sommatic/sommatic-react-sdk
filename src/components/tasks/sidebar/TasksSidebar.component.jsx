@@ -12,6 +12,7 @@ import {
 } from '@mui/icons-material';
 import { SidebarGroup as SidebarGroupComponent } from '@link-loom/react-sdk';
 import { useTaskInbox } from '@hooks/useTaskInbox';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 // ─── Severity config ─────────────────────────────────────────────────────────
 
@@ -26,25 +27,21 @@ const T = {
 const SEVERITY_CONFIG = {
   overdue: {
     id: 'group-overdue',
-    label: 'Overdue',
     Icon: OverdueIcon,
     color: T.error,
   },
   dueSoon: {
     id: 'group-due-soon',
-    label: 'Due soon',
     Icon: DueSoonIcon,
     color: T.warning,
   },
   critical: {
     id: 'group-critical',
-    label: 'Critical',
     Icon: CriticalIcon,
     color: T.purple,
   },
   normal: {
     id: 'group-open',
-    label: 'Open',
     Icon: NormalIcon,
     color: '#6B7280',
   },
@@ -53,7 +50,7 @@ const SEVERITY_CONFIG = {
 // ─── Styled ──────────────────────────────────────────────────────────────────
 
 const StyledTasksIcon = styled(TasksIcon)({
-  color: '#838790',
+  color: 'var(--sommatic-text-tertiary, #838790)',
 });
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -78,10 +75,10 @@ function CountChip({ count, color }) {
   );
 }
 
-function taskToSidebarItem(task) {
+function taskToSidebarItem(task, copy) {
   return {
     id: String(task.id),
-    label: task.title || 'Untitled task',
+    label: task.title || copy.untitledTask,
     onClick: () => {
       window.dispatchEvent(
         new CustomEvent('sommatic::open-task', { detail: { task } })
@@ -90,7 +87,7 @@ function taskToSidebarItem(task) {
   };
 }
 
-function buildGroupItem(groupKey, tasks) {
+function buildGroupItem(groupKey, tasks, copy) {
   if (!tasks || tasks.length === 0) return null;
 
   const config = SEVERITY_CONFIG[groupKey];
@@ -100,11 +97,11 @@ function buildGroupItem(groupKey, tasks) {
 
   return {
     id: config.id,
-    label: config.label,
+    label: copy.groups[groupKey],
     icon: <Icon style={{ fontSize: 16, color: config.color }} />,
     defaultExpanded: groupKey === 'overdue' || groupKey === 'dueSoon',
     actions: <CountChip count={tasks.length} color={config.color} />,
-    children: tasks.map(taskToSidebarItem),
+    children: tasks.map((task) => taskToSidebarItem(task, copy)),
   };
 }
 
@@ -125,6 +122,8 @@ function buildGroupItem(groupKey, tasks) {
  */
 function TasksSidebar({ basePath, isCondensed = false, pollIntervalMs, pageSize }) {
   const navigate = useNavigate();
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.detail.sidebar;
   const { groups, counts, badgeSeverity } = useTaskInbox({
     pollIntervalMs,
     pageSize,
@@ -134,27 +133,27 @@ function TasksSidebar({ basePath, isCondensed = false, pollIntervalMs, pageSize 
   const sidebarItems = useMemo(() => {
     const items = [];
 
-    const overdueItem = buildGroupItem('overdue', groups.overdue);
+    const overdueItem = buildGroupItem('overdue', groups.overdue, copy);
     if (overdueItem) items.push(overdueItem);
 
-    const dueSoonItem = buildGroupItem('dueSoon', groups.dueSoon);
+    const dueSoonItem = buildGroupItem('dueSoon', groups.dueSoon, copy);
     if (dueSoonItem) items.push(dueSoonItem);
 
-    const criticalItem = buildGroupItem('critical', groups.critical);
+    const criticalItem = buildGroupItem('critical', groups.critical, copy);
     if (criticalItem) items.push(criticalItem);
 
-    const normalItem = buildGroupItem('normal', groups.normal);
+    const normalItem = buildGroupItem('normal', groups.normal, copy);
     if (normalItem) items.push(normalItem);
 
     return items;
-  }, [groups]);
+  }, [groups, copy]);
 
   const badgeColor = badgeSeverity === 'error' ? T.error : badgeSeverity === 'warning' ? T.warning : '#6B7280';
 
   const titleWithBadge =
     counts.total > 0 ? (
       <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-        <span>Tasks</span>
+        <span>{copy.title}</span>
         <Chip
           label={counts.total > 99 ? '99+' : counts.total}
           size="small"
@@ -170,7 +169,7 @@ function TasksSidebar({ basePath, isCondensed = false, pollIntervalMs, pageSize 
         />
       </span>
     ) : (
-      'Tasks'
+      copy.title
     );
 
   return (
@@ -182,7 +181,7 @@ function TasksSidebar({ basePath, isCondensed = false, pollIntervalMs, pageSize 
         items={sidebarItems}
         defaultExpanded={false}
         footer={{
-          label: 'See more',
+          label: copy.seeMore,
           onClick: () => navigate(basePath),
           icon: <SeeMoreIcon fontSize="small" />,
         }}

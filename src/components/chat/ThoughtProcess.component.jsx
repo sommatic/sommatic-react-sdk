@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styled, { css, keyframes } from 'styled-components';
 import { KeyboardArrowDown, KeyboardArrowUp, Checklist } from '@mui/icons-material';
+import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
 
 const COLORS = {
   brandPrimary: '#3A2E4F',
@@ -9,25 +10,21 @@ const COLORS = {
   error: '#FB7185',
   warning: '#F59E0B',
   purple: '#8B5CF6',
-  textSecondary: '#6B7280',
-  textMuted: '#9CA3AF',
-  textPrimary: '#1F2937',
-  surface: '#F9FAFB',
-  border: '#E5E7EB',
+  textSecondary: 'var(--sommatic-text-secondary, #6B7280)',
+  textMuted: 'var(--sommatic-text-tertiary, #9CA3AF)',
+  textPrimary: 'var(--sommatic-text-primary, #1F2937)',
+  surface: 'var(--sommatic-bg-muted, #F9FAFB)',
+  border: 'var(--sommatic-border, #E5E7EB)',
 };
+
+// Hex (not a CSS variable) because InfoChip derives its border and tint by appending an alpha suffix.
+const TAG_FALLBACK_COLOR = '#6B7280';
 
 const STATUS_COLORS = {
   active: COLORS.purple,
   completed: COLORS.success,
   failed: COLORS.error,
   pending: COLORS.textSecondary,
-};
-
-const STATUS_LABELS = {
-  active: 'Active',
-  completed: 'Completed',
-  failed: 'Failed',
-  pending: 'Pending',
 };
 
 const CLIENT_SIDE_PATTERNS = ['ui.', 'navigate', 'open', 'display', 'reply', 'clipboard', 'filter', 'set_fields'];
@@ -45,7 +42,7 @@ const inferPlanStatus = (steps, isStreaming) => {
   return 'active';
 };
 
-const inferTags = (steps) => {
+const inferTags = (steps, copy) => {
   if (!steps || steps.length === 0) return [];
 
   const tags = [];
@@ -55,18 +52,18 @@ const inferTags = (steps) => {
   if (nonReplyCommands.length > 0) {
     const allClientSide = nonReplyCommands.every((id) => CLIENT_SIDE_PATTERNS.some((pattern) => id.includes(pattern)));
     if (allClientSide) {
-      tags.push({ label: 'CLIENT-SIDE CAPABLE', color: COLORS.success });
+      tags.push({ label: copy.tagClientSide, color: COLORS.success });
     }
   }
 
   const hasHitl = commandIds.some((id) => HITL_PATTERNS.some((pattern) => id.includes(pattern)));
   if (hasHitl) {
-    tags.push({ label: 'HUMAN REVIEW', color: COLORS.warning });
+    tags.push({ label: copy.tagHumanReview, color: COLORS.warning });
   }
 
   const hasDestructive = commandIds.some((id) => DESTRUCTIVE_PATTERNS.some((pattern) => id.includes(pattern)));
   if (!hasDestructive && nonReplyCommands.length > 0) {
-    tags.push({ label: 'SAFE ACTION', color: COLORS.success });
+    tags.push({ label: copy.tagSafeAction, color: COLORS.success });
   }
 
   return tags;
@@ -124,9 +121,9 @@ const blink = keyframes`
 // Capped narrow and left-aligned so these system cards don't stretch across the
 // full conversation column (they stay compact like in the Command Center).
 const Container = styled.section`
-  background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+  background: linear-gradient(135deg, var(--sommatic-bg-surface, #fdfbfb) 0%, var(--sommatic-bg-muted, #ebedee) 100%);
   border-radius: 12px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid var(--sommatic-border, #e0e0e0);
   margin-bottom: 12px;
   font-family: inherit;
   overflow: hidden;
@@ -139,7 +136,7 @@ const PlanHeader = styled.header`
   padding: 10px 16px;
   cursor: pointer;
   user-select: none;
-  background-color: rgba(255, 255, 255, 0.5);
+  background-color: color-mix(in srgb, var(--sommatic-bg-surface, #fff) 50%, transparent);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -147,7 +144,7 @@ const PlanHeader = styled.header`
   border-radius: 12px 12px ${(props) => (props.$expanded ? '0 0' : '12px 12px')};
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.8);
+    background-color: color-mix(in srgb, var(--sommatic-bg-surface, #fff) 80%, transparent);
   }
 `;
 
@@ -168,7 +165,7 @@ const HeaderRight = styled.div`
 const HeaderIcon = styled.span`
   display: inline-flex;
   align-items: center;
-  color: #6b7280;
+  color: var(--sommatic-text-secondary, #6b7280);
 
   svg {
     font-size: 1.1rem;
@@ -180,7 +177,7 @@ const HeaderIcon = styled.span`
 const PlanTitle = styled.span`
   font-size: 0.72rem;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--sommatic-text-secondary, #6b7280);
   white-space: nowrap;
 `;
 
@@ -236,7 +233,7 @@ const Content = styled.div`
 // no internal dividers. Reads as metadata instead of stacked sections.
 const PlanBody = styled.div`
   padding: 12px 16px 14px;
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  border-top: 1px solid var(--sommatic-border, rgba(0, 0, 0, 0.05));
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -364,18 +361,18 @@ const InfoChip = styled.span`
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: ${(props) => props.$color || COLORS.textSecondary};
+  color: ${(props) => props.$color || TAG_FALLBACK_COLOR};
   padding: 2px 8px;
-  border: 1px solid ${(props) => (props.$color || COLORS.textSecondary) + '40'};
+  border: 1px solid ${(props) => (props.$color || TAG_FALLBACK_COLOR) + '40'};
   border-radius: 999px;
-  background-color: ${(props) => (props.$color || COLORS.textSecondary) + '10'};
+  background-color: ${(props) => (props.$color || TAG_FALLBACK_COLOR) + '10'};
 
   &::before {
     content: '';
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background-color: ${(props) => props.$color || COLORS.textSecondary};
+    background-color: ${(props) => props.$color || TAG_FALLBACK_COLOR};
     flex-shrink: 0;
   }
 `;
@@ -409,6 +406,9 @@ const ThoughtProcess = ({
   planId,
   tags,
 }) => {
+  const { labels, format } = useSommaticLabels('chat');
+  const copy = labels.thoughtProcess;
+
   const initiallyActive = inferPlanStatus(plan, isStreaming || isExecuting) === 'active';
   const [isExpanded, setIsExpanded] = useState(defaultExpanded && initiallyActive);
   const userToggledRef = useRef(false);
@@ -437,7 +437,7 @@ const ThoughtProcess = ({
   const displayObjective = objective || deriveObjective(thought);
   const displayResolution = resolution || deriveResolution(plan);
   const displayPlanStatus = inferPlanStatus(plan, isStreaming || isExecuting);
-  const displayTags = tags || inferTags(plan);
+  const displayTags = tags || inferTags(plan, copy);
 
   return (
     <Container>
@@ -446,19 +446,19 @@ const ThoughtProcess = ({
           <HeaderIcon>
             <Checklist />
           </HeaderIcon>
-          <PlanTitle>Execution plan</PlanTitle>
+          <PlanTitle>{copy.title}</PlanTitle>
           {planId && <PlanIdLabel>/ {planId}</PlanIdLabel>}
         </HeaderLeft>
         <HeaderRight>
           {isStreaming && !durationSeconds ? (
             <Duration>
-              Thinking
+              {copy.thinking}
               <AnimatedDots />
             </Duration>
           ) : (
-            <StatusBadge $status={displayPlanStatus}>{STATUS_LABELS[displayPlanStatus]}</StatusBadge>
+            <StatusBadge $status={displayPlanStatus}>{copy.status[displayPlanStatus]}</StatusBadge>
           )}
-          {durationSeconds && <Duration>{durationSeconds}s</Duration>}
+          {durationSeconds && <Duration>{format(copy.duration, { seconds: durationSeconds })}</Duration>}
           <ChevronWrapper>{isExpanded ? <KeyboardArrowUp /> : <KeyboardArrowDown />}</ChevronWrapper>
         </HeaderRight>
       </PlanHeader>
@@ -468,7 +468,7 @@ const ThoughtProcess = ({
           <PlanBody>
             {displayObjective && (
               <MetaRow>
-                <MetaLabel>Objective</MetaLabel>
+                <MetaLabel>{copy.objective}</MetaLabel>
                 <MetaValue>
                   {displayObjective}
                   {isStreaming && !plan.length && <BlinkingCursor />}
@@ -478,7 +478,7 @@ const ThoughtProcess = ({
 
             {displayResolution && (
               <MetaRow>
-                <MetaLabel>Resolution</MetaLabel>
+                <MetaLabel>{copy.resolution}</MetaLabel>
                 <MetaValue>{displayResolution}</MetaValue>
               </MetaRow>
             )}
@@ -498,7 +498,7 @@ const ThoughtProcess = ({
 
             {plan.length > 0 && (
               <MetaRow>
-                <MetaLabel>Steps</MetaLabel>
+                <MetaLabel>{copy.steps}</MetaLabel>
                 <StepsList>
                   {plan.map((step, index) => (
                     <StepRow key={`${step.command_id || step.command}-${index}`}>
@@ -517,7 +517,7 @@ const ThoughtProcess = ({
 
             {displayTags.length > 0 && (
               <MetaRow>
-                <MetaLabel>Tags</MetaLabel>
+                <MetaLabel>{copy.tags}</MetaLabel>
                 <TagsWrap>
                   {displayTags.map((tag, index) => (
                     <InfoChip key={index} $color={tag.color}>

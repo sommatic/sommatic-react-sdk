@@ -1,6 +1,6 @@
 // Chain validation rules for flow designer nodes.
 // Mirrors `chain_constraints` declared in orchestrator .definition.js files.
-// Keyed by operator slug.
+// Keyed by operator slug. `messageKey` resolves against the `flows.chainRules` labels.
 
 export const CHAIN_RULES = {
   'human.task.create': {
@@ -8,16 +8,14 @@ export const CHAIN_RULES = {
       {
         when: { has_hag: true },
         required_slug: 'human.approval.gate',
-        message:
-          'When "Has Human Approval" is checked, this node must be followed by a Human Approval Gate node.',
+        messageKey: 'approvalGateRequired',
       },
     ],
   },
   'human.approval.gate': {
     prev: {
       required_slug: 'human.task.create',
-      message:
-        'Human Approval Gate requires a preceding Create Task node to receive the task_id.',
+      messageKey: 'taskCreateRequired',
     },
   },
 };

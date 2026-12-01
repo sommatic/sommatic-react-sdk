@@ -3,6 +3,7 @@ import { IconButton, Tooltip } from '@mui/material';
 import { ContentCopyRounded as ContentCopyRoundedIcon } from '@mui/icons-material';
 import { CheckRounded as CheckRoundedIcon } from '@mui/icons-material';
 import styled from 'styled-components';
+import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
 
 const Row = styled.div`
   display: inline-flex;
@@ -14,21 +15,21 @@ const Row = styled.div`
 
 const TimeText = styled.span`
   font-size: 0.68rem;
-  color: rgba(0, 0, 0, 0.42);
+  color: var(--sommatic-text-tertiary, rgba(0, 0, 0, 0.42));
   white-space: nowrap;
 `;
 
 const copyButtonSx = {
   p: '3px',
-  color: 'rgba(0, 0, 0, 0.34)',
+  color: 'var(--sommatic-text-tertiary, rgba(0, 0, 0, 0.34))',
   transition: 'color 0.15s, background-color 0.15s',
   '&:hover': {
-    color: 'rgba(0, 0, 0, 0.62)',
-    backgroundColor: 'rgba(0, 0, 0, 0.05)',
+    color: 'var(--sommatic-text-secondary, rgba(0, 0, 0, 0.62))',
+    backgroundColor: 'var(--sommatic-bg-hover, rgba(0, 0, 0, 0.05))',
   },
 };
 
-function formatRelativeTime(raw) {
+function formatRelativeTime(raw, copy, format, intlLocale) {
   if (raw == null || raw === '') {
     return null;
   }
@@ -49,31 +50,34 @@ function formatRelativeTime(raw) {
   const diffSeconds = Math.floor((Date.now() - ms) / 1000);
 
   if (diffSeconds < 45) {
-    return 'just now';
+    return copy.justNow;
   }
 
   const minutes = Math.floor(diffSeconds / 60);
   if (minutes < 60) {
-    return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
+    return minutes === 1 ? copy.oneMinuteAgo : format(copy.minutesAgo, { count: minutes });
   }
 
   const hours = Math.floor(minutes / 60);
   if (hours < 24) {
-    return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+    return hours === 1 ? copy.oneHourAgo : format(copy.hoursAgo, { count: hours });
   }
 
   const days = Math.floor(hours / 24);
   if (days < 7) {
-    return `${days} day${days === 1 ? '' : 's'} ago`;
+    return days === 1 ? copy.oneDayAgo : format(copy.daysAgo, { count: days });
   }
 
-  return new Date(ms).toLocaleDateString();
+  return new Date(ms).toLocaleDateString(intlLocale);
 }
 
 function MessageActions({ getText, createdAt, align = 'left' }) {
+  const { labels, format, intlLocale } = useSommaticLabels('chat');
+  const copy = labels.messageActions;
+
   const [copied, setCopied] = useState(false);
 
-  const time = formatRelativeTime(createdAt);
+  const time = formatRelativeTime(createdAt, copy, format, intlLocale);
 
   const handleCopy = async () => {
     const text = typeof getText === 'function' ? getText() : getText;
@@ -93,8 +97,8 @@ function MessageActions({ getText, createdAt, align = 'left' }) {
   };
 
   const copyButton = (
-    <Tooltip title={copied ? 'Copied' : 'Copy message'} arrow>
-      <IconButton size="small" aria-label="copy message" onClick={handleCopy} sx={copyButtonSx}>
+    <Tooltip title={copied ? copy.copied : copy.copyMessage} arrow>
+      <IconButton size="small" aria-label={copy.copyMessageAria} onClick={handleCopy} sx={copyButtonSx}>
         {copied ? (
           <CheckRoundedIcon sx={{ fontSize: 14, color: 'success.main' }} />
         ) : (

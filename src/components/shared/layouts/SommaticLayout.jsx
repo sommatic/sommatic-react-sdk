@@ -7,6 +7,7 @@ import '@styles/styles.css';
 import '@styles/fonts.css';
 
 import sommaticLogo from '@assets/logos/sommatic-logo-dark.svg';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 const Container = styled.article`
   margin: 0 auto;
@@ -31,29 +32,34 @@ const Container = styled.article`
   }
 `;
 
-export const PoweredBy = ({ align = 'end', position = 'bottom' }) => (
-  <Box
-    component="section"
-    sx={{
-      display: 'flex',
-      justifyContent: align,
-      mb: position === 'top' ? 2 : 0,
-      mt: position === 'bottom' ? 2 : 0,
-    }}
-  >
-    <Typography
+export const PoweredBy = ({ align = 'end', position = 'bottom' }) => {
+  const { labels } = useSommaticLabels('shared');
+  const copy = labels.layout || {};
+
+  return (
+    <Box
+      component="section"
       sx={{
-        mr: 0.5,
-        color: 'text.secondary',
-        fontSize: '0.775rem',
-        fontWeight: 400,
+        display: 'flex',
+        justifyContent: align,
+        mb: position === 'top' ? 2 : 0,
+        mt: position === 'bottom' ? 2 : 0,
       }}
     >
-      Powered by
-    </Typography>
-    <Box component="img" src={sommaticLogo} alt="Sommatic logo" sx={{ height: 15 }} />
-  </Box>
-);
+      <Typography
+        sx={{
+          mr: 0.5,
+          color: 'text.secondary',
+          fontSize: '0.775rem',
+          fontWeight: 400,
+        }}
+      >
+        {copy.poweredBy}
+      </Typography>
+      <Box component="img" src={sommaticLogo} alt={copy.logoAlt} sx={{ height: 15 }} />
+    </Box>
+  );
+};
 
 export const SommaticLayout = ({
   children,

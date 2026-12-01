@@ -3,6 +3,7 @@ import { PopUp, openSnackbar } from '@link-loom/react-sdk';
 import { useAuth } from '@veripass/react-sdk';
 import TaskDetailWorkspace from '../tasks/detail/TaskDetailWorkspace.component.jsx';
 import WorkManagementTaskService from '../../services/work-management/task/task.service.js';
+import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
 
 /**
  * TaskQuickViewOverlay
@@ -16,6 +17,8 @@ import WorkManagementTaskService from '../../services/work-management/task/task.
  */
 function TaskQuickViewOverlay() {
   const { user } = useAuth();
+  const { labels, format } = useSommaticLabels('taskNotification');
+  const copy = labels.overlay;
   const [isOpen, setIsOpen] = useState(false);
   const [task, setTask] = useState(null);
 
@@ -72,14 +75,17 @@ function TaskQuickViewOverlay() {
       });
 
       if (!response?.success) {
-        openSnackbar(`Transition failed: ${response?.message || 'Unknown error'}`, 'error');
+        openSnackbar(format(copy.transitionFailed, { message: response?.message || copy.unknownError }), 'error');
         return;
       }
 
       setTask(response.result);
-      openSnackbar(`Task ${transitionName} successful`, 'success');
+      openSnackbar(
+        format(copy.transitionSucceeded, { transition: copy.transitions[transitionName] || transitionName }),
+        'success',
+      );
     },
-    [task]
+    [task, copy, format]
   );
 
   const handleOpenApp = useCallback(({ appSlug, launchMode, inputPayload }) => {
@@ -112,14 +118,14 @@ function TaskQuickViewOverlay() {
       });
 
       if (!response?.success) {
-        openSnackbar(`Complete failed: ${response?.message || 'Unknown error'}`, 'error');
+        openSnackbar(format(copy.completeFailed, { message: response?.message || copy.unknownError }), 'error');
         return;
       }
 
       setTask(response.result);
-      openSnackbar('Task completed successfully', 'success');
+      openSnackbar(copy.taskCompleted, 'success');
     },
-    [task]
+    [task, copy, format]
   );
 
   // Called by the embedded HAG panel after it transitions the task via

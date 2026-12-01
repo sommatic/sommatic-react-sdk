@@ -9,13 +9,16 @@ import {
   Typography,
 } from '@mui/material';
 import { THEME_COLORS as T } from '../theme.js';
+import { useSommaticLabels } from '../../../../../i18n/SommaticLocale.context.jsx';
 
 export default function SingleSelectPanel({ hitl, onSubmit, isSubmitting, canSubmit = true }) {
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.detail.hitl;
   const options = hitl?.options || [];
   const [selected, setSelected] = useState(options[0]?.id || '');
   const [comment, setComment] = useState('');
 
-  const title = hitl?.title || 'Choose one option';
+  const title = hitl?.title || copy.singleSelectTitle;
   const description = hitl?.description || '';
 
   const handleSubmit = (decision) => {
@@ -79,7 +82,7 @@ export default function SingleSelectPanel({ hitl, onSubmit, isSubmitting, canSub
         multiline
         rows={2}
         size="small"
-        label="Comment (optional)"
+        label={copy.commentOptional}
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         disabled={isSubmitting}
@@ -107,7 +110,7 @@ export default function SingleSelectPanel({ hitl, onSubmit, isSubmitting, canSub
       >
         {!canSubmit && (
           <Typography sx={{ fontSize: '0.72rem', color: T.textSecondary }}>
-            Fill required outputs to continue
+            {copy.fillRequiredOutputs}
           </Typography>
         )}
         <Button
@@ -123,7 +126,7 @@ export default function SingleSelectPanel({ hitl, onSubmit, isSubmitting, canSub
             '&:hover': { borderColor: T.errorDark, backgroundColor: 'rgba(159,18,57,0.04)' },
           }}
         >
-          Cancel
+          {copy.cancel}
         </Button>
         <Button
           variant="contained"
@@ -138,7 +141,7 @@ export default function SingleSelectPanel({ hitl, onSubmit, isSubmitting, canSub
             '&:hover': { backgroundColor: T.success, boxShadow: 'none' },
           }}
         >
-          Confirm
+          {copy.confirm}
         </Button>
       </Box>
     </Box>

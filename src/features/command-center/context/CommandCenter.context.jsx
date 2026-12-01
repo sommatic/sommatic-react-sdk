@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useCallback, useMemo, useRe
 import { useCommandCenterAgent } from '../hooks/useCommandCenterAgent';
 import { ConversationExecutionService, ConversationManagementService, WorkflowOrchestrationExecutionService } from '@services';
 import { fetchEntityCollection } from '@services/utils/entityServiceAdapter';
+import { SommaticLocaleProvider } from '../../../i18n/SommaticLocale.context.jsx';
 
 const CommandCenterContext = createContext(null);
 
@@ -113,6 +114,8 @@ export const CommandCenterProvider = ({
   currentUser = null,
   appCatalog: initialAppCatalog = null,
   pageCatalog = [],
+  locale,
+  labels,
 }) => {
   const [contextSources] = useState(new Map());
   const [inferenceProviderId, setInferenceProviderId] = useState(null);
@@ -918,7 +921,11 @@ export const CommandCenterProvider = ({
     ],
   );
 
-  return <CommandCenterContext.Provider value={value}>{children}</CommandCenterContext.Provider>;
+  return (
+    <SommaticLocaleProvider locale={locale} labels={labels}>
+      <CommandCenterContext.Provider value={value}>{children}</CommandCenterContext.Provider>
+    </SommaticLocaleProvider>
+  );
 };
 
 export const useCommandCenterContext = () => {

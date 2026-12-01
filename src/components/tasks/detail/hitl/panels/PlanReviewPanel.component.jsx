@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { Box, Button, TextField, Typography } from '@mui/material';
 import { THEME_COLORS as T } from '../theme.js';
+import { useSommaticLabels } from '../../../../../i18n/SommaticLocale.context.jsx';
 
 export default function PlanReviewPanel({ hitl, onSubmit, isSubmitting, canSubmit = true }) {
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.detail.hitl;
   const [comment, setComment] = useState('');
 
-  const title = hitl?.title || 'Review plan before execution';
-  const description = hitl?.description || 'Approve or reject the proposed plan.';
+  const title = hitl?.title || copy.planReviewTitle;
+  const description = hitl?.description || copy.planReviewDescription;
   const steps = hitl?.plan?.steps || [];
 
   const handleSubmit = (decision) => {
@@ -85,7 +88,7 @@ export default function PlanReviewPanel({ hitl, onSubmit, isSubmitting, canSubmi
         multiline
         rows={2}
         size="small"
-        label="Comment (optional)"
+        label={copy.commentOptional}
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         disabled={isSubmitting}
@@ -113,7 +116,7 @@ export default function PlanReviewPanel({ hitl, onSubmit, isSubmitting, canSubmi
       >
         {!canSubmit && (
           <Typography sx={{ fontSize: '0.72rem', color: T.textSecondary }}>
-            Fill required outputs to continue
+            {copy.fillRequiredOutputs}
           </Typography>
         )}
         <Button
@@ -129,7 +132,7 @@ export default function PlanReviewPanel({ hitl, onSubmit, isSubmitting, canSubmi
             '&:hover': { borderColor: T.errorDark, backgroundColor: 'rgba(159,18,57,0.04)' },
           }}
         >
-          Reject
+          {copy.reject}
         </Button>
         <Button
           variant="contained"
@@ -144,7 +147,7 @@ export default function PlanReviewPanel({ hitl, onSubmit, isSubmitting, canSubmi
             '&:hover': { backgroundColor: T.success, boxShadow: 'none' },
           }}
         >
-          Approve
+          {copy.approve}
         </Button>
       </Box>
     </Box>

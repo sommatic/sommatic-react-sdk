@@ -13,6 +13,7 @@ import {
   Typography,
 } from '@mui/material';
 import { Add as AddIcon, Close as CloseIcon } from '@mui/icons-material';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 // ─── Helper: text input that becomes expression-aware when consumer injects ExpressionField ─
 
@@ -35,7 +36,7 @@ function TextOrExpressionField({
         <Typography
           sx={{
             fontSize: '0.7rem',
-            color: '#6B7280',
+            color: 'var(--sommatic-text-secondary, #6B7280)',
             mb: 0.4,
             display: 'block',
           }}
@@ -77,6 +78,8 @@ function TextOrExpressionField({
 // ─── Sub-panels ──────────────────────────────────────────────────────────────
 
 function ToolApprovalFields({ extras, onChange, disabled, ExpressionField }) {
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.form.hitlFields;
   const tool = extras?.tool || {};
 
   const setToolField = (field, value) => {
@@ -95,7 +98,7 @@ function ToolApprovalFields({ extras, onChange, disabled, ExpressionField }) {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <TextOrExpressionField
-        label="Tool name"
+        label={copy.toolName}
         value={tool.name || ''}
         onChange={(v) => setToolField('name', v)}
         placeholder="send_email"
@@ -104,16 +107,16 @@ function ToolApprovalFields({ extras, onChange, disabled, ExpressionField }) {
         ExpressionField={ExpressionField}
       />
       <FormControl fullWidth size="small" disabled={disabled}>
-        <InputLabel>Risk level</InputLabel>
+        <InputLabel>{copy.riskLevel}</InputLabel>
         <Select
-          label="Risk level"
+          label={copy.riskLevel}
           value={tool.risk_level || 'medium'}
           onChange={(e) => setToolField('risk_level', e.target.value)}
         >
-          <MenuItem value="low">Low</MenuItem>
-          <MenuItem value="medium">Medium</MenuItem>
-          <MenuItem value="high">High</MenuItem>
-          <MenuItem value="critical">Critical</MenuItem>
+          <MenuItem value="low">{copy.riskLevels.low}</MenuItem>
+          <MenuItem value="medium">{copy.riskLevels.medium}</MenuItem>
+          <MenuItem value="high">{copy.riskLevels.high}</MenuItem>
+          <MenuItem value="critical">{copy.riskLevels.critical}</MenuItem>
         </Select>
       </FormControl>
       <TextField
@@ -122,15 +125,11 @@ function ToolApprovalFields({ extras, onChange, disabled, ExpressionField }) {
         minRows={3}
         maxRows={6}
         size="small"
-        label="Tool args (JSON)"
+        label={copy.toolArgs}
         value={typeof tool.args === 'string' ? tool.args : JSON.stringify(tool.args || {}, null, 2)}
         onChange={(e) => handleArgsChange(e.target.value)}
         disabled={disabled}
-        helperText={
-          ExpressionField
-            ? 'Inner string values support expressions and are resolved at runtime.'
-            : undefined
-        }
+        helperText={ExpressionField ? copy.toolArgsExpressionHint : undefined}
         sx={{ '& .MuiInputBase-input': { fontFamily: 'monospace', fontSize: '0.8rem' } }}
       />
     </Box>
@@ -138,6 +137,8 @@ function ToolApprovalFields({ extras, onChange, disabled, ExpressionField }) {
 }
 
 function PlanReviewFields({ extras, onChange, disabled, ExpressionField }) {
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.form.hitlFields;
   const steps = extras?.plan?.steps || [];
 
   const setSteps = (newSteps) => {
@@ -162,8 +163,8 @@ function PlanReviewFields({ extras, onChange, disabled, ExpressionField }) {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Typography sx={{ fontSize: '0.82rem', fontWeight: 500, color: '#6B7280' }}>
-          Plan steps
+        <Typography sx={{ fontSize: '0.82rem', fontWeight: 500, color: 'var(--sommatic-text-secondary, #6B7280)' }}>
+          {copy.planSteps}
         </Typography>
         <Button
           size="small"
@@ -172,7 +173,7 @@ function PlanReviewFields({ extras, onChange, disabled, ExpressionField }) {
           disabled={disabled}
           sx={{ textTransform: 'none', fontSize: '0.78rem' }}
         >
-          Add step
+          {copy.addStep}
         </Button>
       </Box>
       {steps.map((step, index) => (
@@ -183,17 +184,17 @@ function PlanReviewFields({ extras, onChange, disabled, ExpressionField }) {
             gap: 1,
             alignItems: 'flex-start',
             p: 1.5,
-            border: '1px solid #E5E7EB',
+            border: '1px solid var(--sommatic-border, #E5E7EB)',
             borderRadius: '8px',
-            backgroundColor: '#F9FAFB',
+            backgroundColor: 'var(--sommatic-bg-muted, #F9FAFB)',
           }}
         >
-          <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: '#3A2E4F', mt: 1 }}>
+          <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--sommatic-text-primary, #3A2E4F)', mt: 1 }}>
             {index + 1}
           </Typography>
           <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 1 }}>
             <TextOrExpressionField
-              label="Title"
+              label={copy.stepTitle}
               value={step.title || ''}
               onChange={(v) => updateStep(index, 'title', v)}
               disabled={disabled}
@@ -201,7 +202,7 @@ function PlanReviewFields({ extras, onChange, disabled, ExpressionField }) {
               ExpressionField={ExpressionField}
             />
             <TextOrExpressionField
-              label="Detail"
+              label={copy.stepDetail}
               value={step.detail || ''}
               onChange={(v) => updateStep(index, 'detail', v)}
               multiline
@@ -218,15 +219,17 @@ function PlanReviewFields({ extras, onChange, disabled, ExpressionField }) {
         </Box>
       ))}
       {steps.length === 0 && (
-        <Typography sx={{ fontSize: '0.78rem', color: '#9CA3AF', fontStyle: 'italic' }}>
-          No steps defined yet.
+        <Typography sx={{ fontSize: '0.78rem', color: 'var(--sommatic-text-tertiary, #9CA3AF)', fontStyle: 'italic' }}>
+          {copy.noSteps}
         </Typography>
       )}
     </Box>
   );
 }
 
-function OptionsListFields({ extras, onChange, disabled, label = 'Options', ExpressionField }) {
+function OptionsListFields({ extras, onChange, disabled, label, ExpressionField }) {
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.form.hitlFields;
   const options = extras?.options || [];
 
   const setOptions = (newOptions) => {
@@ -251,8 +254,8 @@ function OptionsListFields({ extras, onChange, disabled, label = 'Options', Expr
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Typography sx={{ fontSize: '0.82rem', fontWeight: 500, color: '#6B7280' }}>
-          {label}
+        <Typography sx={{ fontSize: '0.82rem', fontWeight: 500, color: 'var(--sommatic-text-secondary, #6B7280)' }}>
+          {label || copy.options}
         </Typography>
         <Button
           size="small"
@@ -261,7 +264,7 @@ function OptionsListFields({ extras, onChange, disabled, label = 'Options', Expr
           disabled={disabled}
           sx={{ textTransform: 'none', fontSize: '0.78rem' }}
         >
-          Add option
+          {copy.addOption}
         </Button>
       </Box>
       {options.map((option, index) => (
@@ -272,14 +275,14 @@ function OptionsListFields({ extras, onChange, disabled, label = 'Options', Expr
             gap: 1,
             alignItems: 'center',
             p: 1,
-            border: '1px solid #E5E7EB',
+            border: '1px solid var(--sommatic-border, #E5E7EB)',
             borderRadius: '8px',
-            backgroundColor: '#F9FAFB',
+            backgroundColor: 'var(--sommatic-bg-muted, #F9FAFB)',
           }}
         >
           <TextField
             size="small"
-            label="ID"
+            label={copy.optionId}
             value={option.id || ''}
             onChange={(e) => updateOption(index, 'id', e.target.value)}
             disabled={disabled}
@@ -287,14 +290,14 @@ function OptionsListFields({ extras, onChange, disabled, label = 'Options', Expr
           />
           <TextField
             size="small"
-            label="Name"
+            label={copy.optionName}
             value={option.name || ''}
             onChange={(e) => updateOption(index, 'name', e.target.value)}
             disabled={disabled}
             sx={{ flex: 1 }}
           />
           <TextOrExpressionField
-            label="Title"
+            label={copy.optionTitle}
             value={option.title || ''}
             onChange={(v) => updateOption(index, 'title', v)}
             disabled={disabled}
@@ -308,8 +311,8 @@ function OptionsListFields({ extras, onChange, disabled, label = 'Options', Expr
         </Box>
       ))}
       {options.length === 0 && (
-        <Typography sx={{ fontSize: '0.78rem', color: '#9CA3AF', fontStyle: 'italic' }}>
-          No options defined yet.
+        <Typography sx={{ fontSize: '0.78rem', color: 'var(--sommatic-text-tertiary, #9CA3AF)', fontStyle: 'italic' }}>
+          {copy.noOptions}
         </Typography>
       )}
     </Box>
@@ -317,6 +320,9 @@ function OptionsListFields({ extras, onChange, disabled, label = 'Options', Expr
 }
 
 function MultiSelectDecisionFields({ extras, onChange, disabled, ExpressionField }) {
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.form.hitlFields;
+
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <OptionsListFields
@@ -328,7 +334,7 @@ function MultiSelectDecisionFields({ extras, onChange, disabled, ExpressionField
       <TextField
         size="small"
         type="number"
-        label="Minimum selections"
+        label={copy.minSelections}
         value={extras?.min_selection ?? 1}
         onChange={(e) => onChange({ ...extras, min_selection: parseInt(e.target.value, 10) || 1 })}
         disabled={disabled}
@@ -340,6 +346,8 @@ function MultiSelectDecisionFields({ extras, onChange, disabled, ExpressionField
 }
 
 function ReviewEditRejectFields({ extras, onChange, disabled, ExpressionField }) {
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.form.hitlFields;
   const content = extras?.content || {};
 
   const setContentField = (field, value) => {
@@ -349,7 +357,7 @@ function ReviewEditRejectFields({ extras, onChange, disabled, ExpressionField })
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
       <TextOrExpressionField
-        label="Content text"
+        label={copy.contentText}
         value={content.text || ''}
         onChange={(v) => setContentField('text', v)}
         multiline
@@ -368,7 +376,7 @@ function ReviewEditRejectFields({ extras, onChange, disabled, ExpressionField })
             disabled={disabled}
           />
         }
-        label="Allow editing"
+        label={copy.allowEditing}
         sx={{ '& .MuiFormControlLabel-label': { fontSize: '0.82rem' } }}
       />
     </Box>

@@ -5,15 +5,16 @@ import { Summarize as SummarizeIcon } from '@mui/icons-material';
 import { Link as LinkIcon } from '@mui/icons-material';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
 // ─── Theme tokens ───────────────────────────────────────────────────────────
 
 const T = {
-  textPrimary: '#1F2937',
-  textSecondary: '#6B7280',
-  textTertiary: '#9CA3AF',
-  surfaceGray: '#F9FAFB',
-  border: '#E5E7EB',
+  textPrimary: 'var(--sommatic-text-primary, #1F2937)',
+  textSecondary: 'var(--sommatic-text-secondary, #6B7280)',
+  textTertiary: 'var(--sommatic-text-tertiary, #9CA3AF)',
+  surfaceGray: 'var(--sommatic-bg-muted, #F9FAFB)',
+  border: 'var(--sommatic-border, #E5E7EB)',
 };
 
 // ─── Styled boxes ───────────────────────────────────────────────────────────
@@ -41,7 +42,7 @@ const descriptionBoxSx = {
   '& ul, & ol': { margin: '0 0 8px 0', paddingLeft: 20 },
   '& li': { margin: '2px 0' },
   '& code': {
-    background: '#EEF2FF',
+    background: 'rgba(99, 102, 241, 0.1)',
     padding: '1px 5px',
     borderRadius: 3,
     fontSize: '0.8rem',
@@ -49,7 +50,7 @@ const descriptionBoxSx = {
       'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace',
   },
   '& pre': {
-    background: '#F3F4F6',
+    background: 'var(--sommatic-bg-muted, #F3F4F6)',
     padding: '10px 12px',
     borderRadius: 6,
     overflowX: 'auto',
@@ -63,7 +64,7 @@ const descriptionBoxSx = {
     borderLeft: `3px solid ${T.border}`,
     color: T.textSecondary,
   },
-  '& a': { color: '#4F46E5', textDecoration: 'none' },
+  '& a': { color: 'var(--sommatic-link, #4F46E5)', textDecoration: 'none' },
   '& hr': { border: 'none', borderTop: `1px solid ${T.border}`, margin: '12px 0' },
   '& table': { borderCollapse: 'collapse', margin: '8px 0', fontSize: '0.8rem' },
   '& th, & td': {
@@ -71,7 +72,7 @@ const descriptionBoxSx = {
     padding: '4px 8px',
     textAlign: 'left',
   },
-  '& th': { background: '#FFFFFF', fontWeight: 600 },
+  '& th': { background: 'var(--sommatic-bg-surface, #FFFFFF)', fontWeight: 600 },
   '& img': { maxWidth: '100%' },
 };
 
@@ -98,6 +99,9 @@ const sectionLabelSx = {
 // ─── Component ──────────────────────────────────────────────────────────────
 
 export default function TaskOverviewTab({ task }) {
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.detail.overview;
+
   if (!task) return null;
 
   return (
@@ -108,13 +112,13 @@ export default function TaskOverviewTab({ task }) {
       <Box>
         <Box sx={sectionLabelSx}>
           <DescriptionIcon sx={{ fontSize: 14 }} />
-          Description
+          {copy.description}
         </Box>
         <Box sx={descriptionBoxSx}>
           {task.details ? (
             <MarkdownContent>{task.details}</MarkdownContent>
           ) : (
-            'No description provided.'
+            copy.noDescription
           )}
         </Box>
       </Box>
@@ -124,7 +128,7 @@ export default function TaskOverviewTab({ task }) {
         <Box>
           <Box sx={sectionLabelSx}>
             <SummarizeIcon sx={{ fontSize: 14 }} />
-            Summary
+            {copy.summary}
           </Box>
           <Box sx={descriptionBoxSx}>
             <MarkdownContent>{task.payload.summary}</MarkdownContent>
@@ -137,7 +141,7 @@ export default function TaskOverviewTab({ task }) {
         <Box>
           <Box sx={sectionLabelSx}>
             <LinkIcon sx={{ fontSize: 14 }} />
-            Linked Entities
+            {copy.linkedEntities}
           </Box>
           <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
             {task.payload.linked_entities.map((entity, idx) => (

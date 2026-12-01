@@ -1,8 +1,9 @@
 import React, { useMemo } from 'react';
 import { Box, Typography, Chip } from '@mui/material';
 import { FiberManualRecord as FiberManualRecordIcon } from '@mui/icons-material';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
-function buildActivityTimeline(task) {
+function buildActivityTimeline(task, copy, format) {
   if (!task) {
     return [];
   }
@@ -11,9 +12,9 @@ function buildActivityTimeline(task) {
 
   if (task.created?.timestamp) {
     events.push({
-      label: 'Created',
+      label: copy.created,
       timestamp: Number(task.created.timestamp),
-      actor: task.created.user?.name || 'System',
+      actor: task.created.user?.name || copy.system,
       color: '#757575',
     });
   }
@@ -24,63 +25,63 @@ function buildActivityTimeline(task) {
         ? task.assignee.user?.name
         : task.assignee.group?.name;
     events.push({
-      label: `Assigned to ${assigneeName}`,
+      label: format(copy.assignedTo, { name: assigneeName }),
       timestamp: task.created?.timestamp ? Number(task.created.timestamp) + 1 : null,
-      actor: 'System',
+      actor: copy.system,
       color: '#0288d1',
     });
   }
 
   if (task.ownership?.claimed_at) {
     events.push({
-      label: 'Claimed',
+      label: copy.claimed,
       timestamp: Number(task.ownership.claimed_at),
-      actor: task.ownership.claimed_by?.name || 'Unknown',
+      actor: task.ownership.claimed_by?.name || copy.unknown,
       color: '#5e35b1',
     });
   }
 
   if (task.status?.name === 'in_progress' && task.modified?.timestamp) {
     events.push({
-      label: 'Work started',
+      label: copy.workStarted,
       timestamp: Number(task.modified.timestamp),
-      actor: task.ownership?.claimed_by?.name || 'Unknown',
+      actor: task.ownership?.claimed_by?.name || copy.unknown,
       color: '#1976d2',
     });
   }
 
   if (task.status?.name === 'completed' && task.modified?.timestamp) {
     events.push({
-      label: 'Completed',
+      label: copy.completed,
       timestamp: Number(task.modified.timestamp),
-      actor: task.modified.user?.name || task.ownership?.claimed_by?.name || 'Unknown',
+      actor: task.modified.user?.name || task.ownership?.claimed_by?.name || copy.unknown,
       color: '#2e7d32',
     });
   }
 
   if (task.status?.name === 'rejected' && task.modified?.timestamp) {
     events.push({
-      label: 'Rejected',
+      label: copy.rejected,
       timestamp: Number(task.modified.timestamp),
-      actor: task.modified.user?.name || task.ownership?.claimed_by?.name || 'Unknown',
+      actor: task.modified.user?.name || task.ownership?.claimed_by?.name || copy.unknown,
       color: '#d32f2f',
     });
   }
 
   if (task.status?.name === 'expired') {
     events.push({
-      label: 'Expired (SLA breached)',
+      label: copy.expired,
       timestamp: task.sla?.due_at ? Number(task.sla.due_at) : null,
-      actor: 'System',
+      actor: copy.system,
       color: '#757575',
     });
   }
 
   if (task.status?.name === 'invalidated' && task.modified?.timestamp) {
     events.push({
-      label: 'Invalidated',
+      label: copy.invalidated,
       timestamp: Number(task.modified.timestamp),
-      actor: task.modified.user?.name || 'System',
+      actor: task.modified.user?.name || copy.system,
       color: '#546e7a',
     });
   }
@@ -89,13 +90,15 @@ function buildActivityTimeline(task) {
 }
 
 export default function TaskActivityTab({ task }) {
-  const timeline = useMemo(() => buildActivityTimeline(task), [task]);
+  const { labels, intlLocale, format } = useSommaticLabels('tasks');
+  const copy = labels.detail.activity;
+  const timeline = useMemo(() => buildActivityTimeline(task, copy, format), [task, copy, format]);
 
   if (timeline.length === 0) {
     return (
       <Box sx={{ py: 2, textAlign: 'center' }}>
         <Typography variant="body2" color="text.secondary">
-          No activity recorded yet.
+          {copy.empty}
         </Typography>
       </Box>
     );
@@ -119,7 +122,7 @@ export default function TaskActivityTab({ task }) {
               top: 16,
               bottom: 0,
               width: 2,
-              backgroundColor: '#e0e0e0',
+              backgroundColor: 'var(--sommatic-border, #e0e0e0)',
             },
           }}
         >
@@ -136,7 +139,7 @@ export default function TaskActivityTab({ task }) {
               </Typography>
               {event.timestamp && (
                 <Typography variant="caption" color="text.secondary">
-                  · {new Date(event.timestamp).toLocaleString()}
+                  · {new Date(event.timestamp).toLocaleString(intlLocale)}
                 </Typography>
               )}
             </Box>

@@ -10,6 +10,7 @@ import {
 } from '@mui/icons-material';
 import { openToast } from '@link-loom/react-sdk';
 import { useNotificationPreferences } from '../../hooks/useNotificationPreferences.js';
+import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
 
 // Batching: cap how many toasts can pop in a short window so a burst of task
 // events can't stack up and bury the UI (the Notification Center still records
@@ -31,55 +32,55 @@ const SEVERITY_ICON_CONFIG = {
 const KIND_CONFIG = {
   assigned: {
     severity: 'info',
-    title: 'New task assigned',
-    defaultActions: [
-      { id: 'open', title: 'Open' },
-      { id: 'claim', title: 'Claim' },
-    ],
+    defaultActions: [{ id: 'open' }, { id: 'claim' }],
     duration: 6000,
   },
   dueSoon: {
     severity: 'warning',
-    title: 'Task due soon',
-    defaultActions: [
-      { id: 'open', title: 'Open' },
-      { id: 'snooze', title: 'Snooze 10m', payload: { minutes: 10 } },
-    ],
+    defaultActions: [{ id: 'open' }, { id: 'snooze', payload: { minutes: 10 } }],
     duration: 10000,
   },
   overdue: {
     severity: 'error',
-    title: 'Task overdue',
-    defaultActions: [{ id: 'open', title: 'Open' }],
+    defaultActions: [{ id: 'open' }],
     duration: null,
   },
   completed: {
     severity: 'success',
-    title: 'Task completed',
-    defaultActions: [{ id: 'view', title: 'View' }],
+    defaultActions: [{ id: 'view' }],
     duration: 4000,
   },
 };
 
 const DEFAULT_CONFIG = {
   severity: 'info',
-  title: 'Task notification',
-  defaultActions: [{ id: 'open', title: 'Open' }],
+  defaultActions: [{ id: 'open' }],
   duration: 6000,
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function formatSlaCountdown(dueAt) {
+function formatSlaCountdown(dueAt, copy, format) {
   if (!dueAt) return null;
   const diff = Number(dueAt) - Date.now();
   const abs = Math.abs(diff);
-  const h = Math.floor(abs / 3600000);
-  const m = Math.floor((abs % 3600000) / 60000);
-  if (diff < 0) return h > 24 ? `Overdue ${Math.floor(h / 24)}d` : `Overdue ${h}h ${m}m`;
-  if (h >= 24) return `Due in ${Math.floor(h / 24)}d`;
-  if (h === 0) return `Due in ${m}m`;
-  return `Due in ${h}h ${m}m`;
+  const hours = Math.floor(abs / 3600000);
+  const minutes = Math.floor((abs % 3600000) / 60000);
+  if (diff < 0) {
+    return hours > 24
+      ? format(copy.overdueDays, { days: Math.floor(hours / 24) })
+      : format(copy.overdueHours, { hours, minutes });
+  }
+  if (hours >= 24) return format(copy.dueInDays, { days: Math.floor(hours / 24) });
+  if (hours === 0) return format(copy.dueInMinutes, { minutes });
+  return format(copy.dueInHours, { hours, minutes });
+}
+
+// Known action ids render the localized label; custom actions keep the title they were emitted with.
+function resolveActionLabel(action, copy, format) {
+  const template = copy.actions[action.id];
+  if (!template) return action.title;
+  return format(template, { minutes: action.payload?.minutes ?? 10 });
 }
 
 function resolveAssigneeName(assignee) {
@@ -119,14 +120,14 @@ const SEVERITY_GRADIENT_COLOR = {
 
 // ─── Custom Task Toast Card ───────────────────────────────────────────────────
 
-function TaskToastCard({ title, task, severity, actions, onDismiss, onNavigateRef }) {
+function TaskToastCard({ title, task, severity, actions, onDismiss, onNavigateRef, copy, format }) {
   const priorityColor = task.priority?.color || '#6B7280';
   const { Icon: SeverityIcon, color: iconColor } = SEVERITY_ICON_CONFIG[severity] || SEVERITY_ICON_CONFIG.info;
 
   // Gradient uses SEVERITY color (not priority), so overdue is always red regardless of priority
   const gradientColor = SEVERITY_GRADIENT_COLOR[severity] || SEVERITY_GRADIENT_COLOR.info;
 
-  const dueText = formatSlaCountdown(task.sla?.due_at || task.due_at);
+  const dueText = formatSlaCountdown(task.sla?.due_at || task.due_at, copy, format);
   const assigneeName = resolveAssigneeName(task.assignee);
   const descriptionText = task.details || task.payload?.summary || task.description || '';
 
@@ -134,7 +135,7 @@ function TaskToastCard({ title, task, severity, actions, onDismiss, onNavigateRe
   const cardBg = [
     `linear-gradient(160deg, ${gradientColor}18 0%, transparent 50%)`,
     `linear-gradient(220deg, ${gradientColor}10 0%, transparent 35%)`,
-    '#ffffff',
+    'var(--sommatic-bg-surface, #ffffff)',
   ].join(', ');
 
   function handleAction(action) {
@@ -238,7 +239,7 @@ function TaskToastCard({ title, task, severity, actions, onDismiss, onNavigateRe
                 alignItems: 'center',
                 gap: 2,
                 fontSize: '0.58rem',
-                color: '#9CA3AF',
+                color: 'var(--sommatic-text-tertiary, #9CA3AF)',
                 whiteSpace: 'nowrap',
               }}
             >
@@ -255,13 +256,13 @@ function TaskToastCard({ title, task, severity, actions, onDismiss, onNavigateRe
               border: 'none',
               padding: 2,
               cursor: 'pointer',
-              color: '#9CA3AF',
+              color: 'var(--sommatic-text-tertiary, #9CA3AF)',
               display: 'flex',
               alignItems: 'center',
               flexShrink: 0,
               lineHeight: 1,
             }}
-            aria-label="Dismiss"
+            aria-label={copy.dismiss}
           >
             <CloseIcon style={{ fontSize: 12 }} />
           </button>
@@ -275,7 +276,7 @@ function TaskToastCard({ title, task, severity, actions, onDismiss, onNavigateRe
               width: 28,
               height: 28,
               borderRadius: 6,
-              backgroundColor: '#fff',
+              backgroundColor: 'var(--sommatic-bg-surface, #fff)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -308,7 +309,7 @@ function TaskToastCard({ title, task, severity, actions, onDismiss, onNavigateRe
                 margin: '2px 0 0',
                 fontSize: '0.88rem',
                 fontWeight: 700,
-                color: '#0F172A',
+                color: 'var(--sommatic-text-primary, #0F172A)',
                 lineHeight: 1.25,
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -325,7 +326,7 @@ function TaskToastCard({ title, task, severity, actions, onDismiss, onNavigateRe
                   margin: '2px 0 0',
                   fontSize: '0.68rem',
                   fontWeight: 400,
-                  color: '#9CA3AF',
+                  color: 'var(--sommatic-text-tertiary, #9CA3AF)',
                   lineHeight: 1.35,
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -342,7 +343,7 @@ function TaskToastCard({ title, task, severity, actions, onDismiss, onNavigateRe
         {/* ── Footer: assignee · action buttons ── */}
         <footer
           style={{
-            borderTop: '1px dashed #E5E7EB',
+            borderTop: '1px dashed var(--sommatic-border, #E5E7EB)',
             marginTop: 7,
             paddingTop: 6,
             display: 'flex',
@@ -362,11 +363,11 @@ function TaskToastCard({ title, task, severity, actions, onDismiss, onNavigateRe
           >
             {assigneeName && (
               <>
-                <PersonIcon style={{ fontSize: 11, color: '#9CA3AF', flexShrink: 0 }} />
+                <PersonIcon style={{ fontSize: 11, color: 'var(--sommatic-text-tertiary, #9CA3AF)', flexShrink: 0 }} />
                 <span
                   style={{
                     fontSize: '0.62rem',
-                    color: '#9CA3AF',
+                    color: 'var(--sommatic-text-tertiary, #9CA3AF)',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
@@ -400,7 +401,7 @@ function TaskToastCard({ title, task, severity, actions, onDismiss, onNavigateRe
                   onMouseEnter={(e) => { e.currentTarget.style.background = `${gradientColor}28`; }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = `${gradientColor}12`; }}
                 >
-                  {action.title}
+                  {resolveActionLabel(action, copy, format)}
                 </button>
               </li>
             ))}
@@ -426,6 +427,8 @@ function TaskNotificationToast({ onNavigate }) {
   useEffect(() => { onNavigateRef.current = onNavigate; }, [onNavigate]);
 
   const { shouldToast } = useNotificationPreferences();
+  const { labels, format } = useSommaticLabels('taskNotification');
+  const copy = labels.toast;
 
   // Rolling window of recent toast timestamps for rate-limiting.
   const recentToastsRef = useRef([]);
@@ -453,6 +456,7 @@ function TaskNotificationToast({ onNavigate }) {
     // Rate-limit bursts so toasts can't stack over the Command Center.
     if (isRateLimited()) return;
 
+    const kindKey = KIND_CONFIG[kind] ? kind : 'default';
     const config = KIND_CONFIG[kind] || DEFAULT_CONFIG;
 
     let severity = config.severity;
@@ -460,7 +464,7 @@ function TaskNotificationToast({ onNavigate }) {
       severity = 'warning';
     }
 
-    const title = message?.title || config.title;
+    const title = message?.title || copy.kinds[kindKey];
     const resolvedActions = actions?.length > 0 ? actions : config.defaultActions;
 
     openToast({
@@ -476,10 +480,12 @@ function TaskNotificationToast({ onNavigate }) {
           actions={resolvedActions}
           onDismiss={dismiss}
           onNavigateRef={onNavigateRef}
+          copy={copy}
+          format={format}
         />
       ),
     });
-  }, [shouldToast, isRateLimited]);
+  }, [shouldToast, isRateLimited, copy, format]);
 
   useEffect(() => {
     window.addEventListener('sommatic::task-notification', handleNotification);

@@ -7,6 +7,8 @@ import {
   FullscreenExit as RestoreIcon,
 } from '@mui/icons-material';
 import Editor from '@monaco-editor/react';
+import { useTheme } from '@mui/material/styles';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 import {
   CommandArea,
   CommandEditorWrap,
@@ -39,16 +41,16 @@ const EVENT_COLOR_MAP = {
   'chain-received': { color: '#6D28D9', bg: '#EDE9FE' },
   'workflow-paused': { color: '#B45309', bg: '#FEF3C7' },
   'task-assigned': { color: '#0369A1', bg: '#E0F2FE' },
-  connected: { color: '#374151', bg: '#F3F4F6' },
-  'keep-alive': { color: '#9CA3AF', bg: '#F9FAFB' },
+  connected: { color: 'var(--sommatic-text-primary, #374151)', bg: 'var(--sommatic-bg-muted, #F3F4F6)' },
+  'keep-alive': { color: 'var(--sommatic-text-tertiary, #9CA3AF)', bg: 'var(--sommatic-bg-muted, #F9FAFB)' },
   error: { color: '#9F1239', bg: '#FFE4E6' },
 };
 
-const API_DOCS = {
+const buildApiDocs = (copy) => ({
   $: [
-    '**$(id)** — Returns a captured SSE event by id or sequence number.',
+    `**$(id)** — ${copy.selectorDoc}`,
     '',
-    'Examples:',
+    copy.examples,
     '```javascript',
     "$('evt-3')        // full event object",
     "$('evt-3').data   // its payload",
@@ -56,9 +58,9 @@ const API_DOCS = {
     '```',
   ].join('\n'),
   $events: [
-    '**$events** — Array with every captured SSE event of this run.',
+    `**$events** — ${copy.eventsDoc}`,
     '',
-    'Examples:',
+    copy.examples,
     '```javascript',
     '$events.length',
     '$events.map(e => e.eventName)',
@@ -66,14 +68,14 @@ const API_DOCS = {
     '```',
   ].join('\n'),
   $last: [
-    '**$last** — The most recent captured SSE event (or null).',
+    `**$last** — ${copy.lastDoc}`,
     '',
-    'Example:',
+    copy.example,
     '```javascript',
     '$last.eventName',
     '```',
   ].join('\n'),
-};
+});
 
 const EXTRA_TYPINGS = `
 declare interface SseConsoleEvent {
@@ -186,10 +188,10 @@ const extractEventError = (data) => {
   };
 };
 
-const eventErrorText = (eventError) =>
+const eventErrorText = (eventError, failedLabel) =>
   [
     eventError.http_status ? `HTTP ${eventError.http_status}` : null,
-    eventError.message || eventError.detail || 'failed',
+    eventError.message || eventError.detail || failedLabel,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -241,6 +243,8 @@ const itemMatchesSearch = (item, needle) => {
 };
 
 function EventRow({ item }) {
+  const { labels } = useSommaticLabels('flows');
+  const copy = labels.nodeConfig.sseConsole;
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const palette = EVENT_COLOR_MAP[item.eventName] || {};
@@ -267,7 +271,7 @@ function EventRow({ item }) {
     <>
       <ItemRow $expandable onClick={() => setExpanded(!expanded)}>
         <ItemTimestamp>{formatTime(item.receivedAt)}</ItemTimestamp>
-        <Tooltip title={copied ? 'Copied!' : 'Copy event id'} placement="top" arrow>
+        <Tooltip title={copied ? copy.copied : copy.copyEventId} placement="top" arrow>
           <EventIdChip onClick={onCopyId}>{item.id}</EventIdChip>
         </Tooltip>
         {/* Slug and name columns always render (empty when absent) so every
@@ -283,7 +287,7 @@ function EventRow({ item }) {
         </Tooltip>
         {eventError ? (
           <Tooltip title={eventError.detail || eventError.message || ''} placement="top" arrow>
-            <ItemErrorPreview>✕ {eventErrorText(eventError)}</ItemErrorPreview>
+            <ItemErrorPreview>✕ {eventErrorText(eventError, copy.failed)}</ItemErrorPreview>
           </Tooltip>
         ) : (
           <ItemPreview>{previewPayload(item.data)}</ItemPreview>
@@ -325,6 +329,13 @@ function ReplRow({ item }) {
  */
 export function FlowsSseConsole({ open, maximized = false, onToggleMaximize, onClose, controller }) {
   // -----------------------------------------------------
+  // Hooks
+  // -----------------------------------------------------
+  const theme = useTheme();
+  const { labels } = useSommaticLabels('flows');
+  const copy = labels.nodeConfig.sseConsole;
+
+  // -----------------------------------------------------
   // Models / State
   // -----------------------------------------------------
   const { items, commandHistory, clear, evaluate } = controller;
@@ -344,8 +355,11 @@ export function FlowsSseConsole({ open, maximized = false, onToggleMaximize, onC
   const historyRef = useRef(commandHistory);
   const historyIndexRef = useRef(null);
   const disposablesRef = useRef([]);
+  const copyRef = useRef(copy);
+  const editorTheme = theme?.palette?.mode === 'dark' ? 'vs-dark' : 'light';
 
   itemsRef.current = items;
+  copyRef.current = copy;
   historyRef.current = commandHistory;
 
   const filteredItems = useMemo(() => {
@@ -448,7 +462,7 @@ export function FlowsSseConsole({ open, maximized = false, onToggleMaximize, onC
                   kind:
                     name === 'length' ? monaco.languages.CompletionItemKind.Field : monaco.languages.CompletionItemKind.Method,
                   insertText: name === 'length' ? 'length' : `${name}(`,
-                  detail: name === 'length' ? `${target.length}` : 'Array method',
+                  detail: name === 'length' ? `${target.length}` : copyRef.current.arrayMethod,
                   range,
                 }));
                 return { suggestions: arraySuggestions };
@@ -479,24 +493,25 @@ export function FlowsSseConsole({ open, maximized = false, onToggleMaximize, onC
               insertText: `$('${event.id}')`,
               detail: event.eventName,
               documentation: {
-                value: `Event **${event.id}** — \`${event.eventName}\`\n\n\`\`\`json\n${prettyPayload(event.data).slice(0, 800)}\n\`\`\``,
+                value: `${copyRef.current.event} **${event.id}** — \`${event.eventName}\`\n\n\`\`\`json\n${prettyPayload(event.data).slice(0, 800)}\n\`\`\``,
               },
               range,
             }));
 
+            const apiDocs = buildApiDocs(copyRef.current);
             const apiSuggestions = [
               {
                 label: '$events',
                 kind: monaco.languages.CompletionItemKind.Variable,
                 insertText: '$events',
-                documentation: { value: API_DOCS.$events },
+                documentation: { value: apiDocs.$events },
                 range,
               },
               {
                 label: '$last',
                 kind: monaco.languages.CompletionItemKind.Variable,
                 insertText: '$last',
-                documentation: { value: API_DOCS.$last },
+                documentation: { value: apiDocs.$last },
                 range,
               },
               {
@@ -504,7 +519,7 @@ export function FlowsSseConsole({ open, maximized = false, onToggleMaximize, onC
                 kind: monaco.languages.CompletionItemKind.Function,
                 insertText: "$('${1:evt-1}')",
                 insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-                documentation: { value: API_DOCS.$ },
+                documentation: { value: apiDocs.$ },
                 range,
               },
             ];
@@ -522,7 +537,7 @@ export function FlowsSseConsole({ open, maximized = false, onToggleMaximize, onC
             const token = word.word;
             const docKey = token === 'events' ? '$events' : token === 'last' ? '$last' : null;
             if (!docKey) return null;
-            return { contents: [{ value: API_DOCS[docKey] }] };
+            return { contents: [{ value: buildApiDocs(copyRef.current)[docKey] }] };
           },
         }),
       );
@@ -585,24 +600,24 @@ export function FlowsSseConsole({ open, maximized = false, onToggleMaximize, onC
   return (
     <ConsoleDock $maximized={maximized}>
       <ConsoleToolbar>
-        <ConsoleTitle>Debug Console</ConsoleTitle>
+        <ConsoleTitle>{copy.title}</ConsoleTitle>
         <SearchInput
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Filter events (any field, deep)..."
+          placeholder={copy.filterPlaceholder}
         />
         <span style={{ flex: 1 }} />
-        <Tooltip title="Clear console" arrow>
+        <Tooltip title={copy.clear} arrow>
           <IconButton size="small" onClick={clear}>
             <ClearIcon fontSize="small" />
           </IconButton>
         </Tooltip>
-        <Tooltip title={maximized ? 'Restore' : 'Maximize'} arrow>
+        <Tooltip title={maximized ? copy.restore : copy.maximize} arrow>
           <IconButton size="small" onClick={onToggleMaximize}>
             {maximized ? <RestoreIcon fontSize="small" /> : <MaximizeIcon fontSize="small" />}
           </IconButton>
         </Tooltip>
-        <Tooltip title="Close" arrow>
+        <Tooltip title={copy.close} arrow>
           <IconButton size="small" onClick={onClose}>
             <CloseIcon fontSize="small" />
           </IconButton>
@@ -612,9 +627,7 @@ export function FlowsSseConsole({ open, maximized = false, onToggleMaximize, onC
       <ConsoleBody ref={bodyRef}>
         {filteredItems.length === 0 && (
           <EmptyState>
-            {items.length === 0
-              ? "No SSE events yet. Run the workflow to start streaming events. Use the command input below to inspect them: $('evt-1'), $events, $last."
-              : 'No items match the current filter.'}
+            {items.length === 0 ? copy.emptyNoEvents : copy.emptyNoMatch}
           </EmptyState>
         )}
         {filteredItems.map((item) =>
@@ -632,6 +645,7 @@ export function FlowsSseConsole({ open, maximized = false, onToggleMaximize, onC
           <Editor
             height="64px"
             language="javascript"
+            theme={editorTheme}
             defaultValue=""
             onMount={handleEditorDidMount}
             options={{

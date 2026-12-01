@@ -5,11 +5,12 @@ import {
   KeyboardArrowUp,
   OpenInFull as EscalatedIcon,
 } from '@mui/icons-material';
+import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
 
 const Container = styled.section`
-  background: linear-gradient(135deg, #f5f5f5 0%, #ebebeb 100%);
+  background: linear-gradient(135deg, var(--sommatic-bg-muted, #f5f5f5) 0%, var(--sommatic-bg-muted, #ebebeb) 100%);
   border-radius: 12px;
-  border: 1px dashed #bdbdbd;
+  border: 1px dashed var(--sommatic-border-strong, #bdbdbd);
   margin-bottom: 12px;
   font-family: inherit;
   opacity: 0.7;
@@ -19,23 +20,23 @@ const Header = styled.header`
   padding: 10px 16px;
   cursor: pointer;
   user-select: none;
-  background-color: rgba(255, 255, 255, 0.4);
+  background-color: color-mix(in srgb, var(--sommatic-bg-surface, #fff) 40%, transparent);
   border-radius: 12px;
   transition: background-color 0.2s;
 
   &:hover {
-    background-color: rgba(255, 255, 255, 0.6);
+    background-color: color-mix(in srgb, var(--sommatic-bg-surface, #fff) 60%, transparent);
   }
 `;
 
 const IconWrapper = styled.div`
-  color: #9e9e9e;
+  color: var(--sommatic-text-tertiary, #9e9e9e);
 `;
 
 const Title = styled.h3`
   font-size: 0.9rem;
   font-weight: 600;
-  color: #757575;
+  color: var(--sommatic-text-secondary, #757575);
   margin: 0;
 `;
 
@@ -50,12 +51,12 @@ const Badge = styled.span`
 
 const Content = styled.div`
   padding: 0 16px 16px 16px;
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  border-top: 1px solid var(--sommatic-border, rgba(0, 0, 0, 0.05));
 `;
 
 const StateBlock = styled.pre`
   font-size: 0.75rem;
-  color: #636e72;
+  color: var(--sommatic-text-secondary, #636e72);
   background-color: rgba(0, 0, 0, 0.03);
   border-radius: 8px;
   padding: 10px 12px;
@@ -67,13 +68,16 @@ const StateBlock = styled.pre`
   font-family: 'Roboto Mono', monospace;
 
   scrollbar-width: thin;
-  scrollbar-color: #bdbdbd transparent;
+  scrollbar-color: var(--sommatic-border-strong, #bdbdbd) transparent;
 `;
 
 const AppEscalatedCard = ({ appSlug, viewState, escalatedTo }) => {
+  const { labels, format } = useSommaticLabels('commandCenter');
+  const copy = labels.escalatedCard;
+
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const modeLabel = escalatedTo === 'fullscreen' ? 'Fullscreen' : 'Modal';
+  const modeLabel = escalatedTo === 'fullscreen' ? copy.fullscreen : copy.modal;
 
   return (
     <Container>
@@ -87,8 +91,8 @@ const AppEscalatedCard = ({ appSlug, viewState, escalatedTo }) => {
           <IconWrapper>
             <EscalatedIcon style={{ fontSize: '1.1rem' }} />
           </IconWrapper>
-          <Title>{appSlug || 'App'}</Title>
-          <Badge>Escalated to {modeLabel}</Badge>
+          <Title>{appSlug || copy.appFallback}</Title>
+          <Badge>{format(copy.escalatedTo, { mode: modeLabel })}</Badge>
         </div>
         <IconWrapper>
           {isExpanded ? (

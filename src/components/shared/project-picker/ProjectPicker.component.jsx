@@ -4,6 +4,7 @@ import * as MuiIcons from "@mui/icons-material";
 import { Folder as FolderIcon } from "@mui/icons-material";
 import { fetchEntityCollection } from "../../../services/utils/entityServiceAdapter";
 import { ProjectManagementService } from "../../../services/index";
+import { useSommaticLabels } from "../../../i18n/SommaticLocale.context.jsx";
 
 // Resolves a project icon by name from @mui/icons-material at module load.
 // Falls back to FolderIcon when the name is missing or unknown.
@@ -25,6 +26,9 @@ const ProjectPickerComponent = ({
   onChange,
   disabled,
 }) => {
+  const { labels } = useSommaticLabels("shared");
+  const copy = labels.projectPicker || {};
+
   const [projects, setProjects] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -88,16 +92,16 @@ const ProjectPickerComponent = ({
           width: 22,
           height: 22,
           borderRadius: 0.75,
-          backgroundColor: "#F3F4F6",
+          backgroundColor: "var(--sommatic-bg-muted, #F3F4F6)",
           flexShrink: 0,
         }}
       >
         {ResolvedIcon ? (
           <ResolvedIcon
-            sx={{ fontSize: size, color: emoji?.color || "#6B7280" }}
+            sx={{ fontSize: size, color: emoji?.color || "var(--sommatic-text-secondary, #6B7280)" }}
           />
         ) : (
-          <FolderIcon sx={{ fontSize: size, color: "#9CA3AF" }} />
+          <FolderIcon sx={{ fontSize: size, color: "var(--sommatic-text-tertiary, #9CA3AF)" }} />
         )}
       </Box>
     );
@@ -145,8 +149,8 @@ const ProjectPickerComponent = ({
       renderInput={(params) => (
         <TextField
           {...params}
-          label="Project"
-          placeholder="Select a project"
+          label={copy.label}
+          placeholder={copy.placeholder}
           InputProps={{
             ...params.InputProps,
             startAdornment: selectedProject ? (

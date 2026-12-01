@@ -34,6 +34,7 @@ import HitlDynamicFields from '../create/HitlDynamicFields.component.jsx';
 import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import { DateTime } from 'luxon';
 import styled from 'styled-components';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 import { createEntityRecord, updateEntityRecord } from '@services/utils/entityServiceAdapter';
 import { WorkManagementTaskService, IdentityUserManagementService } from '@services';
@@ -47,7 +48,7 @@ const HeaderArticle = styled.article`
 `;
 
 const GraySection = styled.section`
-  background-color: #f5f7f9;
+  background-color: var(--sommatic-bg-muted, #f5f7f9);
 `;
 
 const TabPanel = styled.div`
@@ -113,18 +114,20 @@ const INITIAL_STATE = {
 
 
 // Converts ms to a human-readable duration string
-function msToHuman(ms) {
+function msToHuman(ms, copy, format) {
   if (!ms) return '';
   const hrs = Math.floor(ms / 3_600_000);
   const days = Math.floor(hrs / 24);
-  if (days > 0) return `${days} day${days > 1 ? 's' : ''}`;
-  return `${hrs} hour${hrs > 1 ? 's' : ''}`;
+  if (days > 0) return format(days > 1 ? copy.manyDays : copy.oneDay, { count: days });
+  return format(hrs > 1 ? copy.manyHours : copy.oneHour, { count: hrs });
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
 function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, isPopupContext, onCancel, hideHeading = false }) {
   const { user } = useAuth();
+  const { labels, format } = useSommaticLabels('tasks');
+  const copy = labels.form.taskManager;
 
   const [formData, setFormData] = useState(() => {
     if (entitySelected) {
@@ -432,19 +435,19 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
     e?.preventDefault();
 
     if (!formData.organization_id) {
-      openSnackbar('Organization is required.', 'warning');
+      openSnackbar(copy.organizationRequired, 'warning');
       return;
     }
     if (!formData.title?.trim()) {
-      openSnackbar('Title is required.', 'warning');
+      openSnackbar(copy.titleRequired, 'warning');
       return;
     }
     if (!formData.type) {
-      openSnackbar('Type is required.', 'warning');
+      openSnackbar(copy.typeRequired, 'warning');
       return;
     }
     if (!formData.priority) {
-      openSnackbar('Priority is required.', 'warning');
+      openSnackbar(copy.priorityRequired, 'warning');
       return;
     }
 
@@ -458,7 +461,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
 
     if (response?.success) {
       onUpdatedEntity('update', response);
-      openSnackbar('Task updated successfully', 'success');
+      openSnackbar(copy.updated, 'success');
       if (onCancel) {
         onCancel();
       } else {
@@ -466,7 +469,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
       }
     } else {
       onUpdatedEntity('error', null);
-      openSnackbar('Error updating task', 'error');
+      openSnackbar(copy.updateError, 'error');
     }
   };
 
@@ -495,8 +498,8 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                 <HeaderArticle className="col-12 ps-3 pe-4 pt-3 pb-1" $borderColor={borderColor}>
                   {!hideHeading && (
                     <>
-                      <h4 className="text-uppercase fw-bold mb-0">{entitySelected ? 'Edit Task' : 'New Task'}</h4>
-                      <p className="text-muted mb-3">Edit the basic configuration of the task.</p>
+                      <h4 className="text-uppercase fw-bold mb-0">{entitySelected ? copy.editTitle : copy.newTitle}</h4>
+                      <p className="text-muted mb-3">{copy.editSubtitle}</p>
                     </>
                   )}
 
@@ -505,7 +508,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                       fullWidth
                       autoFocus
                       size="small"
-                      label="Name"
+                      label={copy.name}
                       value={formData.title}
                       onChange={(e) => setField('title', e.target.value)}
                       required
@@ -522,7 +525,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                     <TextField
                       fullWidth
                       size="small"
-                      label="Organization ID"
+                      label={copy.organizationId}
                       value={formData.organization_id || ''}
                       onChange={(e) => setField('organization_id', e.target.value)}
                       InputProps={{
@@ -537,9 +540,9 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
 
                   <article className="col-12 col-md-6 mb-2">
                     <FormControl fullWidth size="small" required>
-                      <InputLabel>Type</InputLabel>
+                      <InputLabel>{copy.type}</InputLabel>
                       <Select
-                        label="Type"
+                        label={copy.type}
                         value={formData.type?.name || ''}
                         onChange={(e) => {
                           const t = taskTypes.find((x) => x.name === e.target.value);
@@ -550,7 +553,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                           <MenuItem key={t.name} value={t.name}>
                             <span className="d-flex align-items-center gap-2">
                               <ColorDot color={t.color} />
-                              {t.title}
+                              {labels.form.taskTypes[t.name] || t.title}
                             </span>
                           </MenuItem>
                         ))}
@@ -561,9 +564,9 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                   {/* Row 2 */}
                   <article className="col-12 col-md-6 mb-2">
                     <FormControl fullWidth size="small" required>
-                      <InputLabel>Priority</InputLabel>
+                      <InputLabel>{copy.priority}</InputLabel>
                       <Select
-                        label="Priority"
+                        label={copy.priority}
                         value={formData.priority?.name || ''}
                         onChange={(e) => {
                           const p = taskPriorities.find((x) => x.name === e.target.value);
@@ -574,7 +577,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                           <MenuItem key={p.name} value={p.name}>
                             <span className="d-flex align-items-center gap-2">
                               <ColorDot color={p.color} />
-                              {p.title}
+                              {labels.form.priorities[p.name] || p.title}
                             </span>
                           </MenuItem>
                         ))}
@@ -606,7 +609,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                     className="nav nav-tabs task-create-tabs"
                   >
                     <StyledTab
-                      label="GENERAL"
+                      label={copy.tabs.general}
                       value="general"
                       icon={<InfoOutlined fontSize="small" />}
                       iconPosition="start"
@@ -614,7 +617,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                       disableRipple
                     />
                     <StyledTab
-                      label="DUE DATE"
+                      label={copy.tabs.dueDate}
                       value="sla"
                       icon={<SlaIcon fontSize="small" />}
                       iconPosition="start"
@@ -622,7 +625,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                       disableRipple
                     />
                     <StyledTab
-                      label="OUTPUT SCHEMA"
+                      label={copy.tabs.outputSchema}
                       value="output"
                       icon={<OutputIcon fontSize="small" />}
                       iconPosition="start"
@@ -630,7 +633,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                       disableRipple
                     />
                     <StyledTab
-                      label="PAYLOAD"
+                      label={copy.tabs.payload}
                       value="payload"
                       icon={<PayloadIcon fontSize="small" />}
                       iconPosition="start"
@@ -638,7 +641,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                       disableRipple
                     />
                     <StyledTab
-                      label="HITL"
+                      label={copy.tabs.hitl}
                       value="hitl"
                       icon={<HitlIcon fontSize="small" />}
                       iconPosition="start"
@@ -653,18 +656,18 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
               {activeTab === 'general' && (
                 <TabPanel className="pt-3 px-4">
                   {/* Assignee section */}
-                  <p className="small text-muted mb-2">Assignee</p>
+                  <p className="small text-muted mb-2">{copy.assignee}</p>
                   <div className="row mb-2">
                     <article className="col-12">
                       <FormControl fullWidth size="small">
-                        <InputLabel>Assignee Type</InputLabel>
+                        <InputLabel>{copy.assigneeType}</InputLabel>
                         <Select
-                          label="Assignee Type"
+                          label={copy.assigneeType}
                           value={formData.assignee?.assignee_type || 'group'}
                           onChange={(e) => setNestedField('assignee', 'assignee_type', e.target.value)}
                         >
-                          <MenuItem value="user">User</MenuItem>
-                          <MenuItem value="group">Group</MenuItem>
+                          <MenuItem value="user">{copy.assigneeUser}</MenuItem>
+                          <MenuItem value="group">{copy.assigneeGroup}</MenuItem>
                         </Select>
                       </FormControl>
                     </article>
@@ -691,7 +694,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                               }}
                             />
                           }
-                          label={<span className="small text-muted">Assign to me</span>}
+                          label={<span className="small text-muted">{copy.assignToMe}</span>}
                         />
                       </article>
                       <article className="col-12 mb-3">
@@ -728,7 +731,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                           renderInput={(params) => (
                             <TextField
                               {...params}
-                              label="Assigned to"
+                              label={copy.assignedTo}
                               InputProps={{
                                 ...params.InputProps,
                                 startAdornment: (
@@ -751,7 +754,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                         <TextField
                           fullWidth
                           size="small"
-                          label="Group ID"
+                          label={copy.groupId}
                           value={formData.assignee?.group?.id || ''}
                           onChange={(e) => setDeepField('assignee', 'group', 'id', e.target.value)}
                           InputProps={{
@@ -767,7 +770,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                         <TextField
                           fullWidth
                           size="small"
-                          label="Group Name"
+                          label={copy.groupName}
                           value={formData.assignee?.group?.name || ''}
                           onChange={(e) => setDeepField('assignee', 'group', 'name', e.target.value)}
                           InputProps={{
@@ -788,10 +791,10 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                     multiline
                     rows={6}
                     size="small"
-                    label="Details / Instructions"
+                    label={copy.details}
                     value={formData.details}
                     onChange={(e) => setField('details', e.target.value)}
-                    placeholder="Describe what the human must do and why..."
+                    placeholder={copy.detailsPlaceholder}
                   />
                 </TabPanel>
               )}
@@ -799,18 +802,18 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
               {/* ── SLA Tab ── */}
               {activeTab === 'sla' && (
                 <TabPanel className="pt-3 px-4">
-                  <p className="small text-muted mb-3">Define the service level agreement for this task.</p>
+                  <p className="small text-muted mb-3">{copy.slaIntro}</p>
                   <div className="row mb-3">
                     <article className="col-12 col-md-6 mb-3">
                       <DateTimePicker
-                        label="Due Date *"
+                        label={copy.dueDate}
                         value={dueDateValue}
                         onChange={(dt) => setNestedField('sla', 'due_at', dt ? String(dt.toMillis()) : null)}
                         slotProps={{ textField: { size: 'small', fullWidth: true } }}
                       />
                       {formData.sla?.due_at && (
                         <p className="small text-muted mt-1 mb-0">
-                          Timestamp: <code>{formData.sla.due_at}</code>
+                          {copy.timestamp} <code>{formData.sla.due_at}</code>
                         </p>
                       )}
                     </article>
@@ -819,10 +822,10 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                         fullWidth
                         size="small"
                         type="number"
-                        label="SLA Duration (ms)"
+                        label={copy.slaDuration}
                         value={formData.sla?.sla_ms || ''}
                         onChange={(e) => setNestedField('sla', 'sla_ms', parseInt(e.target.value, 10))}
-                        helperText={msToHuman(formData.sla?.sla_ms)}
+                        helperText={msToHuman(formData.sla?.sla_ms, copy, format)}
                       />
                     </article>
                   </div>
@@ -832,8 +835,8 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
               {/* ── OUTPUT SCHEMA Tab ── */}
               {activeTab === 'output' && (
                 <TabPanel className="pt-3 px-4">
-                  <p className="small text-muted mb-2">Define what the human must provide to complete this task.</p>
-                  <strong className="d-block small mb-1">Required Output Schema</strong>
+                  <p className="small text-muted mb-2">{copy.outputIntro}</p>
+                  <strong className="d-block small mb-1">{copy.requiredOutputSchema}</strong>
                   <div className="mb-3">
                     <CodeEditor
                       defaultValue={JSON.stringify(formData.required_output?.schema || {}, null, 2)}
@@ -842,7 +845,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                       onChange={(val) => handleJsonChange('required_output', 'schema', val)}
                     />
                   </div>
-                  <strong className="d-block small mb-1">UI Hint (optional)</strong>
+                  <strong className="d-block small mb-1">{copy.uiHintOptional}</strong>
                   <CodeEditor
                     defaultValue={JSON.stringify(formData.required_output?.ui_hint || {}, null, 2)}
                     language="json"
@@ -861,13 +864,13 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                       multiline
                       rows={2}
                       size="small"
-                      label="Summary"
+                      label={copy.summary}
                       value={formData.payload?.summary || ''}
                       onChange={(e) => setNestedField('payload', 'summary', e.target.value)}
                     />
                   </div>
 
-                  <strong className="d-block small mb-1">Evidence (optional JSON array)</strong>
+                  <strong className="d-block small mb-1">{copy.evidenceJson}</strong>
                   <div className="mb-3">
                     <CodeEditor
                       defaultValue={JSON.stringify(formData.payload?.evidence || [], null, 2)}
@@ -878,29 +881,29 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                   </div>
 
                   <div className="d-flex align-items-center justify-content-between mb-2">
-                    <strong className="small">Linked Entities</strong>
+                    <strong className="small">{copy.linkedEntities}</strong>
                     <button type="button" className="btn btn-sm btn-soft-primary" onClick={addLinkedEntity}>
                       <AddIcon fontSize="small" className="me-1" />
-                      Add
+                      {copy.add}
                     </button>
                   </div>
                   {formData.payload?.linked_entities?.map((row, idx) => (
                     <LinkedEntityRow key={idx}>
                       <TextField
                         size="small"
-                        placeholder="Domain"
+                        placeholder={copy.domain}
                         value={row.system_domain}
                         onChange={(e) => updateLinkedEntity(idx, 'system_domain', e.target.value)}
                       />
                       <TextField
                         size="small"
-                        placeholder="Entity"
+                        placeholder={copy.entity}
                         value={row.system_entity}
                         onChange={(e) => updateLinkedEntity(idx, 'system_entity', e.target.value)}
                       />
                       <TextField
                         size="small"
-                        placeholder="Entity ID"
+                        placeholder={copy.entityId}
                         value={row.system_entity_id}
                         onChange={(e) => updateLinkedEntity(idx, 'system_entity_id', e.target.value)}
                       />
@@ -909,23 +912,20 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                       </IconButton>
                     </LinkedEntityRow>
                   ))}
-                  {!formData.payload?.linked_entities?.length && <p className="small text-muted">No linked entities yet.</p>}
+                  {!formData.payload?.linked_entities?.length && <p className="small text-muted">{copy.noLinkedEntities}</p>}
                 </TabPanel>
               )}
 
               {/* ── HITL Tab ── */}
               {activeTab === 'hitl' && (
                 <TabPanel className="pt-3 px-4">
-                  <p className="small text-muted mb-3">
-                    Configure the Human Approval Gate that renders inside the task detail when the
-                    assignee claims this task. Available approval types depend on the selected task type.
-                  </p>
+                  <p className="small text-muted mb-3">{copy.hitlIntro}</p>
 
                   <div className="mb-3">
                     <FormControl fullWidth size="small">
-                      <InputLabel>Approval type</InputLabel>
+                      <InputLabel>{copy.approvalType}</InputLabel>
                       <Select
-                        label="Approval type"
+                        label={copy.approvalType}
                         value={formData.payload?.hitl?.approval_type?.name || ''}
                         onChange={(e) => {
                           if (!e.target.value) {
@@ -937,13 +937,13 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                         }}
                       >
                         <MenuItem value="">
-                          <em>None (disable HITL)</em>
+                          <em>{copy.noApproval}</em>
                         </MenuItem>
                         {filteredApprovalTypes.map((a) => (
                           <MenuItem key={a.name} value={a.name}>
                             <span className="d-flex align-items-center gap-2">
                               <ColorDot color={a.color} />
-                              {a.title}
+                              {labels.form.approvalTypes[a.name] || a.title}
                             </span>
                           </MenuItem>
                         ))}
@@ -955,11 +955,11 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                     <TextField
                       fullWidth
                       size="small"
-                      label="HITL title"
+                      label={copy.hitlTitle}
                       value={formData.payload?.hitl?.title || ''}
                       onChange={(e) => setHitlField('title', e.target.value)}
                       disabled={!formData.payload?.hitl}
-                      placeholder="Approve deletion of customer X?"
+                      placeholder={copy.hitlTitlePlaceholder}
                     />
                   </div>
 
@@ -969,11 +969,11 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                       multiline
                       rows={2}
                       size="small"
-                      label="HITL description"
+                      label={copy.hitlDescription}
                       value={formData.payload?.hitl?.description || ''}
                       onChange={(e) => setHitlField('description', e.target.value)}
                       disabled={!formData.payload?.hitl}
-                      placeholder="Context shown to the approver inside the task detail."
+                      placeholder={copy.hitlDescriptionPlaceholder}
                     />
                   </div>
 
@@ -995,13 +995,13 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                     onClick={() => onCancel ? onCancel() : setIsOpen?.(false)}
                     disabled={isLoading}
                     sx={{
-                      color: '#6B7280',
+                      color: 'var(--sommatic-text-secondary, #6B7280)',
                       textTransform: 'none',
                       fontWeight: 500,
                       borderRadius: '8px',
                     }}
                   >
-                    Cancel
+                    {copy.cancel}
                   </Button>
                   <Button
                     type="submit"
@@ -1024,7 +1024,7 @@ function TaskManagerEditComponent({ entitySelected, onUpdatedEntity, setIsOpen, 
                       '&:hover': { backgroundColor: '#1F7A78', boxShadow: 'none' },
                     }}
                   >
-                    {isLoading ? 'Saving...' : 'Save'}
+                    {isLoading ? copy.saving : copy.save}
                   </Button>
                 </div>
               </footer>

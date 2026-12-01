@@ -35,6 +35,7 @@ import {
 import { WorkflowOrchestrationOperatorService, WorkflowOrchestrationTriggerService } from '@services/index';
 
 import { styled } from '@mui/material/styles';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 const StyledDrawer = styled(Drawer)({
   '& .MuiPaper-root': {
@@ -86,6 +87,10 @@ const StyledSearchField = styled(TextField)({
 });
 
 function FlowsNodesSidebarComponent({ open, onClose, onNodeSelect, isInitialState }) {
+  // Hooks
+  const { labels, format } = useSommaticLabels('flows');
+  const copy = labels.nodesSidebar;
+
   // Configs
 
   // UI States
@@ -166,12 +171,14 @@ function FlowsNodesSidebarComponent({ open, onClose, onNodeSelect, isInitialStat
         const categoryMap = new Map();
 
         entityResponse.result.items.forEach((node) => {
-          const catKey = isInitialState ? node.type || 'Trigger' : node.category || 'Uncategorized';
+          const ownCategory = isInitialState ? node.type : node.category;
+          const catKey = ownCategory || (isInitialState ? 'Trigger' : 'Uncategorized');
+          const fallbackTitle = isInitialState ? copy.trigger : copy.uncategorized;
 
           if (!categoryMap.has(catKey)) {
             categoryMap.set(catKey, {
               id: catKey,
-              title: catKey.charAt(0).toUpperCase() + catKey.slice(1),
+              title: ownCategory ? catKey.charAt(0).toUpperCase() + catKey.slice(1) : fallbackTitle,
               nodes: [],
             });
           }
@@ -222,7 +229,7 @@ function FlowsNodesSidebarComponent({ open, onClose, onNodeSelect, isInitialStat
       <div className="d-flex flex-column p-3">
         <div className="d-flex align-items-center justify-content-between mb-3">
           <h6 className="fw-bold text-white" sx={{ fontSize: '1.1rem' }}>
-            What happens next?
+            {copy.title}
           </h6>
           <IconButton onClick={onClose} size="small" sx={{ color: '#9CA3AF' }}>
             <CloseIcon fontSize="small" className="text-white" />
@@ -231,7 +238,7 @@ function FlowsNodesSidebarComponent({ open, onClose, onNodeSelect, isInitialStat
 
         <StyledSearchField
           fullWidth
-          placeholder="Search nodes..."
+          placeholder={copy.searchPlaceholder}
           variant="outlined"
           size="small"
           value={searchTerm}
@@ -363,7 +370,7 @@ function FlowsNodesSidebarComponent({ open, onClose, onNodeSelect, isInitialStat
 
           {filteredCategories.length === 0 && (
             <div className="p-3 text-center">
-              <p sx={{ color: '#9CA3AF' }}>No nodes found for "{searchTerm}"</p>
+              <p sx={{ color: '#9CA3AF' }}>{format(copy.noResults, { term: searchTerm })}</p>
             </div>
           )}
         </List>

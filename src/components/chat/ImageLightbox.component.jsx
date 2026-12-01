@@ -2,6 +2,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { Close as CloseIcon } from '@mui/icons-material';
 import styled from 'styled-components';
+import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
 
 // Fullscreen image viewer. Portaled to document.body so it escapes the Command
 // Center's stacking context (z-index 1400) and always sits on top (z 1600).
@@ -59,16 +60,19 @@ const Close = styled.button`
 `;
 
 function ImageLightbox({ url, onClose }) {
+  const { labels } = useSommaticLabels('chat');
+  const copy = labels.imageLightbox;
+
   if (!url) {
     return null;
   }
 
   return createPortal(
     <Overlay onClick={onClose}>
-      <Close aria-label="Close preview" onClick={onClose}>
+      <Close aria-label={copy.closePreview} onClick={onClose}>
         <CloseIcon />
       </Close>
-      <Image src={url} alt="Attachment preview" onClick={(event) => event.stopPropagation()} />
+      <Image src={url} alt={copy.attachmentPreview} onClick={(event) => event.stopPropagation()} />
     </Overlay>,
     document.body,
   );

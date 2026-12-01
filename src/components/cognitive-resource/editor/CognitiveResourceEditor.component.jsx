@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { Tabs, Tab } from '@mui/material';
 import styled from 'styled-components';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 import CognitiveResourceEditorHeader from './CognitiveResourceEditorHeader.component.jsx';
 import CognitiveResourceContextPanel from './CognitiveResourceContextPanel.component.jsx';
@@ -17,7 +18,7 @@ const EditorRoot = styled.section`
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: #ffffff;
+  background: var(--sommatic-bg-surface, #ffffff);
 `;
 
 const EditorBody = styled.section`
@@ -32,8 +33,8 @@ const ScrollPane = styled.section`
 `;
 
 const TabBar = styled.section`
-  border-bottom: 1px solid #e5e7eb;
-  background: #ffffff;
+  border-bottom: 1px solid var(--sommatic-border, #e5e7eb);
+  background: var(--sommatic-bg-surface, #ffffff);
   padding: 0 20px;
 `;
 
@@ -49,6 +50,9 @@ function CognitiveResourceEditor({
   isPopupContext = false,
   setIsOpen,
 }) {
+  const { labels } = useSommaticLabels('cognitiveResource');
+  const tabLabels = labels.tabs || {};
+
   const [resource, setResource] = useState(entitySelected || {});
   const [bindings, setBindings] = useState(entitySelected?.bindings || []);
   const [activeTab, setActiveTab] = useState('content');
@@ -275,11 +279,11 @@ function CognitiveResourceEditor({
                       },
                     }}
                   >
-                    <Tab label={ui?.contentTabLabel || 'Content'} value="content" />
-                    <Tab label={ui?.overviewTabLabel || 'General'} value="overview" />
-                    <Tab label={ui?.governanceTabLabel || 'Governance'} value="governance" />
-                    <Tab label={ui?.usageTabLabel || 'Usage'} value="usage" />
-                    <Tab label={ui?.bindingsTabLabel || 'Bindings'} value="bindings" />
+                    <Tab label={ui?.contentTabLabel || tabLabels.content} value="content" />
+                    <Tab label={ui?.overviewTabLabel || tabLabels.overview} value="overview" />
+                    <Tab label={ui?.governanceTabLabel || tabLabels.governance} value="governance" />
+                    <Tab label={ui?.usageTabLabel || tabLabels.usage} value="usage" />
+                    <Tab label={ui?.bindingsTabLabel || tabLabels.bindings} value="bindings" />
                   </Tabs>
                 </section>
 

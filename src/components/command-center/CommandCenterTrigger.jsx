@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Fab } from '@mui/material';
 import { LensBlur as LensBlurIcon } from '@mui/icons-material';
 import styled from 'styled-components';
+import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
 
 const StyledFab = styled(Fab)`
   &.MuiFab-root {
@@ -30,6 +31,8 @@ const StyledFab = styled(Fab)`
 `;
 
 const CommandCenterTrigger = ({ isOpen, toggleSidebar, footerSelector = '.footer-container' }) => {
+  const { labels } = useSommaticLabels('commandCenter');
+
   const [isFooterVisible, setIsFooterVisible] = useState(false);
 
   useEffect(() => {
@@ -58,7 +61,7 @@ const CommandCenterTrigger = ({ isOpen, toggleSidebar, footerSelector = '.footer
       $isOpen={isOpen}
       $isFooterVisible={isFooterVisible}
       size="small"
-      aria-label="AI Assistant"
+      aria-label={labels.trigger.ariaLabel}
       onClick={() => toggleSidebar()}
     >
       <LensBlurIcon fontSize="small" />

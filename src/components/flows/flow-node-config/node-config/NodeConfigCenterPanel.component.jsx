@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Typography, Button, Tabs, Tab, Box } from '@mui/material';
 import { PlayArrow as ExecuteIcon, Code as CodeIcon } from '@mui/icons-material';
 import { CodeEditor } from '@link-loom/react-sdk';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 import FlowsHitlTaskCreateForm from '../hitl-forms/FlowsHitlTaskCreateForm.component.jsx';
 import FlowsHitlApprovalGateForm from '../hitl-forms/FlowsHitlApprovalGateForm.component.jsx';
 
@@ -11,6 +12,10 @@ const HITL_FORM_BY_SLUG = {
 };
 
 function NodeConfigCenterPanelComponent({ node, data = {}, onChange }) {
+  // Hooks
+  const { labels } = useSommaticLabels('flows');
+  const copy = labels.nodeConfig.centerPanel;
+
   // UI States
   const [tabIndex, setTabIndex] = useState(0);
 
@@ -54,7 +59,7 @@ function NodeConfigCenterPanelComponent({ node, data = {}, onChange }) {
                 '&:hover': { bgcolor: '#E05D4E' },
               }}
             >
-              Execute step
+              {copy.executeStep}
             </Button>
           </div>
         </div>
@@ -79,8 +84,8 @@ function NodeConfigCenterPanelComponent({ node, data = {}, onChange }) {
             '& .MuiTabs-indicator': { backgroundColor: '#FF6F5C', height: '2px', borderRadius: '2px 2px 0 0' },
           }}
         >
-          <Tab label="Config (Parameters)" disableRipple />
-          <Tab label="Ports (Settings)" disableRipple />
+          <Tab label={copy.configTab} disableRipple />
+          <Tab label={copy.portsTab} disableRipple />
         </Tabs>
       </div>
 

@@ -9,14 +9,17 @@ import {
   Typography,
 } from '@mui/material';
 import { THEME_COLORS as T } from '../theme.js';
+import { useSommaticLabels } from '../../../../../i18n/SommaticLocale.context.jsx';
 
 export default function MultiSelectPanel({ hitl, onSubmit, isSubmitting, canSubmit = true }) {
+  const { labels, format } = useSommaticLabels('tasks');
+  const copy = labels.detail.hitl;
   const options = hitl?.options || [];
   const minSelection = hitl?.min_selection ?? 1;
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [comment, setComment] = useState('');
 
-  const title = hitl?.title || 'Choose one or more options';
+  const title = hitl?.title || copy.multiSelectTitle;
   const description = hitl?.description || '';
 
   const toggleOption = (optionId) => {
@@ -99,7 +102,7 @@ export default function MultiSelectPanel({ hitl, onSubmit, isSubmitting, canSubm
         multiline
         rows={2}
         size="small"
-        label="Comment (optional)"
+        label={copy.commentOptional}
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         disabled={isSubmitting}
@@ -127,7 +130,7 @@ export default function MultiSelectPanel({ hitl, onSubmit, isSubmitting, canSubm
       >
         {!canSubmit && (
           <Typography sx={{ fontSize: '0.72rem', color: T.textSecondary }}>
-            Fill required outputs to continue
+            {copy.fillRequiredOutputs}
           </Typography>
         )}
         <Button
@@ -143,7 +146,7 @@ export default function MultiSelectPanel({ hitl, onSubmit, isSubmitting, canSubm
             '&:hover': { borderColor: T.errorDark, backgroundColor: 'rgba(159,18,57,0.04)' },
           }}
         >
-          Cancel
+          {copy.cancel}
         </Button>
         <Button
           variant="contained"
@@ -158,7 +161,7 @@ export default function MultiSelectPanel({ hitl, onSubmit, isSubmitting, canSubm
             '&:hover': { backgroundColor: T.success, boxShadow: 'none' },
           }}
         >
-          {`Confirm (${selectedIds.size})`}
+          {format(copy.confirmCount, { count: selectedIds.size })}
         </Button>
       </Box>
     </Box>

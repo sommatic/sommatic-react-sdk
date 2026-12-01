@@ -10,6 +10,7 @@ import { mdxComponents } from '@prose-ui/react';
 import { ContentCopyRounded, Check } from '@mui/icons-material';
 import MessageActions from './MessageActions.component';
 import StreamingIndicator from './StreamingIndicator.component';
+import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
 import '@prose-ui/style/prose-ui.css';
 import 'katex/dist/katex.min.css';
 
@@ -21,7 +22,7 @@ const SystemResponseWrapper = styled.article`
   background: transparent;
   box-shadow: none;
 
-  color: #000 !important;
+  color: var(--sommatic-text-primary, #000) !important;
 
   word-break: break-word;
 
@@ -65,18 +66,18 @@ const SystemResponseWrapper = styled.article`
     --p-color-bg: transparent;
     --p-color-bg-surface1: transparent;
     --p-color-bg-surface2: transparent;
-    --p-color-bg-surface1hover: rgba(0, 0, 0, 0.05);
-    --p-color-bg-surface2hover: rgba(0, 0, 0, 0.05);
+    --p-color-bg-surface1hover: var(--sommatic-bg-hover, rgba(0, 0, 0, 0.05));
+    --p-color-bg-surface2hover: var(--sommatic-bg-hover, rgba(0, 0, 0, 0.05));
 
     /* Text Colors */
-    --p-color-text-strong: #000;
-    --p-color-text: #000;
-    --p-color-text-muted: #555;
-    --p-color-text-xmuted: #777;
-    --p-color-text-disabled: #999;
+    --p-color-text-strong: var(--sommatic-text-primary, #000);
+    --p-color-text: var(--sommatic-text-primary, #000);
+    --p-color-text-muted: var(--sommatic-text-secondary, #555);
+    --p-color-text-xmuted: var(--sommatic-text-tertiary, #777);
+    --p-color-text-disabled: var(--sommatic-text-disabled, #999);
     --p-color-text-accent: #5e1c9d; /* Main accent color */
 
-    --p-color-text-note: #000;
+    --p-color-text-note: var(--sommatic-text-primary, #000);
     --p-color-text-info: #004085;
     --p-color-text-warning: #856404;
     --p-color-text-success: #155724;
@@ -92,23 +93,23 @@ const SystemResponseWrapper = styled.article`
     --p-font-family-mono: ui-monospace, SFMono-Regular, SF Mono, Menlo, Consolas, Liberation Mono, monospace;
 
     /* Borders */
-    --p-color-border: rgba(0, 0, 0, 0.1);
-    --p-color-border-subtle: rgba(0, 0, 0, 0.05);
+    --p-color-border: var(--sommatic-border, rgba(0, 0, 0, 0.1));
+    --p-color-border-subtle: var(--sommatic-border, rgba(0, 0, 0, 0.05));
 
     /* Body Specifics */
     --p-body-color-bg: transparent !important;
     color: var(--p-color-text);
 
     /* Component Overrides - Colors Only */
-    --p-code-block-color-bg: #f6f8fa;
+    --p-code-block-color-bg: var(--sommatic-bg-muted, #f6f8fa);
     --p-code-block-color-text: var(--p-color-text);
-    --p-callout-note-color-bg: #f6f8fa;
+    --p-callout-note-color-bg: var(--sommatic-bg-muted, #f6f8fa);
 
     /* Inline Code specific overrides (pale chip, not a heavy gray block) */
     --p-inline-code-color-bg: rgba(0, 0, 0, 0.055);
 
     /* Table Header Overrides (Black) */
-    --p-table-th-color-text: #000;
+    --p-table-th-color-text: var(--sommatic-text-primary, #000);
 
     pre,
     code,
@@ -140,7 +141,7 @@ const SystemResponseWrapper = styled.article`
     }
 
     :not(pre) > code {
-      color: #0d0d0d !important;
+      color: var(--sommatic-text-primary, #0d0d0d) !important;
       font-size: 0.82em !important;
       padding: 1px 5px !important;
     }
@@ -173,8 +174,8 @@ const SystemResponseWrapper = styled.article`
     thead th {
       background: rgba(0, 0, 0, 0.035) !important;
       font-weight: 600 !important;
-      color: #374151 !important;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
+      color: var(--sommatic-text-primary, #374151) !important;
+      border-bottom: 1px solid var(--sommatic-border, rgba(0, 0, 0, 0.06)) !important;
       white-space: nowrap;
     }
 
@@ -278,6 +279,33 @@ const SystemResponseWrapper = styled.article`
     }
   }
 
+  /* Dark mode: the light accent, status and syntax inks and the black-alpha table tints are unreadable on a dark
+     surface, so swap them for light counterparts. */
+  html[data-bs-theme='dark'] &.prose-ui {
+    --p-color-text-accent: #c4b5fd;
+    --p-color-text-info: #93c5fd;
+    --p-color-text-warning: #fcd34d;
+    --p-color-text-success: #86efac;
+    --p-color-text-danger: #fca5a5;
+    --p-color-text-syntax1: #ff7b72;
+    --p-color-text-syntax2: #d2a8ff;
+    --p-color-text-syntax3: #7ee787;
+    --p-color-text-syntax4: #79c0ff;
+    --p-inline-code-color-bg: rgba(255, 255, 255, 0.08);
+
+    thead th {
+      background: rgba(255, 255, 255, 0.05) !important;
+    }
+
+    tbody tr:nth-child(even) td {
+      background: rgba(255, 255, 255, 0.03) !important;
+    }
+
+    tbody tr:hover td {
+      background: rgba(255, 255, 255, 0.06) !important;
+    }
+  }
+
   &&.prose-ui ol:where(:not(.not-prose, .not-prose *)) > li::before,
   &&.prose-ui ul:where(:not(.not-prose, .not-prose *)) > li::before,
   &&.prose-ui li::before {
@@ -299,7 +327,7 @@ const CodeBlockWrapper = styled.div`
 
 const CodeHeader = styled.div`
   padding: 0.5rem 1rem;
-  background: rgb(246 248 250);
+  background: var(--sommatic-bg-muted, rgb(246 248 250));
   font-size: 0.8rem;
   color: var(--p-color-text-muted);
   font-family: var(--p-font-family-mono);
@@ -318,7 +346,7 @@ const CopyButtonWrapper = styled.button`
 // inner scroller lets wide tables slide sideways (needs overflow-x:auto).
 const TableFrame = styled.div`
   margin: 0.9em 0;
-  border: 1px solid rgba(0, 0, 0, 0.07);
+  border: 1px solid var(--sommatic-border, rgba(0, 0, 0, 0.07));
   border-radius: 10px;
   overflow: hidden;
 `;
@@ -389,6 +417,9 @@ const preprocessLaTeX = (content) => {
 };
 
 const CustomPreBlock = ({ children }) => {
+  const { labels } = useSommaticLabels('chat');
+  const copy = labels.systemResponse;
+
   const preRef = useRef(null);
   const [copied, setCopied] = useState(false);
 
@@ -412,7 +443,7 @@ const CustomPreBlock = ({ children }) => {
         <span>{language}</span>
         <CopyButtonWrapper className="d-flex align-items-center bg-transparent border-0 p-0 text-reset" onClick={handleCopy}>
           {copied ? <StyledCheck /> : <StyledCopyIcon />}
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? copy.copied : copy.copy}
         </CopyButtonWrapper>
       </CodeHeader>
       <div ref={preRef}>
@@ -423,6 +454,9 @@ const CustomPreBlock = ({ children }) => {
 };
 
 function SystemResponse({ children, variant = 'bubble', isSynthesizing = false, isStreaming = false, createdAt }) {
+  const { labels } = useSommaticLabels('chat');
+  const copy = labels.systemResponse;
+
   const isString = typeof children === 'string';
   const content = isString ? preprocessLaTeX(children) : children;
 
@@ -432,7 +466,8 @@ function SystemResponse({ children, variant = 'bubble', isSynthesizing = false, 
         {isSynthesizing ? (
           <div className="py-2">
             <LoadingDots>
-              Thinking<span>.</span>
+              {copy.thinking}
+              <span>.</span>
               <span>.</span>
               <span>.</span>
             </LoadingDots>

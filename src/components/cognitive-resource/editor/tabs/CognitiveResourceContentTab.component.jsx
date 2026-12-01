@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect } from 'react';
 import styled from 'styled-components';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
 import RichTextResourceEditor from '../content-editors/RichTextResourceEditor.component.jsx';
 import ListResourceEditor from '../content-editors/ListResourceEditor.component.jsx';
@@ -15,10 +16,10 @@ const TabContainer = styled.section`
 const EmptyState = styled.article`
   text-align: center;
   padding: 40px 20px;
-  background: #f9fafb;
-  border: 1px dashed #d1d5db;
+  background: var(--sommatic-bg-muted, #f9fafb);
+  border: 1px dashed var(--sommatic-border-strong, #d1d5db);
   border-radius: 8px;
-  color: #9ca3af;
+  color: var(--sommatic-text-tertiary, #9ca3af);
   font-size: 0.85rem;
 `;
 
@@ -34,6 +35,8 @@ const EDITOR_MAP = {
 };
 
 function CognitiveResourceContentTab({ resource = {}, onChange, ui = {} }) {
+  const { labels, format } = useSommaticLabels('cognitiveResource');
+  const copy = labels.contentTab || {};
   const resourceType = resource.resource_type || '';
   const EditorComponent = EDITOR_MAP[resourceType.name];
 
@@ -53,8 +56,8 @@ function CognitiveResourceContentTab({ resource = {}, onChange, ui = {} }) {
       <TabContainer>
         <EmptyState>
           {resourceType
-            ? `No editor available for type "${resourceType.title}"`
-            : ui?.noTypeMessage || 'Select a resource type in the Overview tab to enable the content editor'}
+            ? format(copy.noEditor, { type: labels.types?.[resourceType.name] || resourceType.title })
+            : ui?.noTypeMessage || copy.noType}
         </EmptyState>
       </TabContainer>
     );

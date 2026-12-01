@@ -12,6 +12,7 @@ import SingleSelectPanel from './panels/SingleSelectPanel.component.jsx';
 import MultiSelectPanel from './panels/MultiSelectPanel.component.jsx';
 import ReviewEditRejectPanel from './panels/ReviewEditRejectPanel.component.jsx';
 import { THEME_COLORS } from './theme.js';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
 const PANEL_REGISTRY = {
   binary_approval: BinaryApprovalPanel,
@@ -40,6 +41,9 @@ function hexToRgba(hex, alpha) {
 }
 
 export default function HitlApprovalGate({ task, currentUser, onComplete }) {
+  const { labels, format } = useSommaticLabels('tasks');
+  const copy = labels.detail.hitl;
+
   if (!task?.payload?.hitl) {
     return null;
   }
@@ -65,7 +69,7 @@ export default function HitlApprovalGate({ task, currentUser, onComplete }) {
         <Typography
           sx={{ fontSize: '0.82rem', color: THEME_COLORS.textSecondary, fontStyle: 'italic' }}
         >
-          Unsupported approval type: {approvalTypeName || 'unknown'}
+          {format(copy.unsupportedType, { type: approvalTypeName || copy.unknown })}
         </Typography>
       </GateWrapper>
     );
@@ -122,6 +126,8 @@ function GateContent({ task, hitl, Panel, onComplete, currentUser }) {
 }
 
 function GateWrapper({ hitl, children }) {
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.detail.hitl;
   const approvalType = hitl?.approval_type;
   const accentColor = approvalType?.color || THEME_COLORS.brandPrimary;
   const headerBg = hexToRgba(accentColor, 0.12);
@@ -158,11 +164,11 @@ function GateWrapper({ hitl, children }) {
             flex: 1,
           }}
         >
-          Approval Gate
+          {copy.approvalGate}
         </Typography>
         {approvalType && (
           <Chip
-            label={approvalType.title}
+            label={copy.approvalTypes[approvalType.name] || approvalType.title}
             size="small"
             sx={{
               height: 22,

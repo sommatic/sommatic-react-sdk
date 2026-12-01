@@ -1,21 +1,22 @@
 import React, { useState, useCallback } from 'react';
 import { CodeEditor } from '@link-loom/react-sdk';
-import { TextField, IconButton, Chip } from '@mui/material';
+import { TextField, IconButton, Chip, useTheme } from '@mui/material';
 import { Add as AddIcon } from '@mui/icons-material';
 import { DeleteOutline as DeleteOutlineIcon } from '@mui/icons-material';
 import { ContentCopy as ContentCopyIcon } from '@mui/icons-material';
 import styled from 'styled-components';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
 const EditorContainer = styled.section`
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--sommatic-bg-surface, #ffffff);
+  border: 1px solid var(--sommatic-border, #e5e7eb);
   border-radius: 8px;
   padding: 16px;
 `;
 
 const RowCard = styled.article`
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--sommatic-bg-muted, #f9fafb);
+  border: 1px solid var(--sommatic-border, #e5e7eb);
   border-radius: 6px;
   padding: 12px;
   margin-bottom: 8px;
@@ -34,9 +35,15 @@ const RowActions = styled.section`
 const EMPTY_ITEM = { key: '', value: '', description: '' };
 
 function ListResourceEditor({ content = {}, onChange, ui = {} }) {
+  const theme = useTheme();
+  const { labels } = useSommaticLabels('cognitiveResource');
+  const common = labels.common || {};
+  const copy = labels.listEditor || {};
+
   const [viewMode, setViewMode] = useState('table');
 
   const items = content?.structured_data?.items || [];
+  const editorTheme = theme?.palette?.mode === 'dark' ? 'vs-dark' : 'vs-light';
 
   const updateItems = useCallback(
     (nextItems) => {
@@ -105,19 +112,19 @@ function ListResourceEditor({ content = {}, onChange, ui = {} }) {
   return (
     <EditorContainer>
       <header className="d-flex justify-content-between align-items-center mb-3">
-        <h6 className="mb-0" style={{ color: '#374151', fontWeight: 600 }}>
-          {ui?.title || 'List Items'}
+        <h6 className="mb-0" style={{ color: 'var(--sommatic-text-primary, #374151)', fontWeight: 600 }}>
+          {ui?.title || copy.title}
         </h6>
         <section className="d-flex gap-2 align-items-center">
           <Chip
-            label="Table view"
+            label={copy.tableView}
             size="small"
             variant={viewMode === 'table' ? 'filled' : 'outlined'}
             onClick={() => setViewMode('table')}
             sx={{ cursor: 'pointer' }}
           />
           <Chip
-            label="Structured JSON"
+            label={common.structuredJson}
             size="small"
             variant={viewMode === 'json' ? 'filled' : 'outlined'}
             onClick={() => setViewMode('json')}
@@ -134,7 +141,7 @@ function ListResourceEditor({ content = {}, onChange, ui = {} }) {
                 <div className="row g-2">
                   <div className="col-md-4">
                     <TextField
-                      label="Key"
+                      label={copy.key}
                       value={item.key || ''}
                       onChange={(e) => handleItemChange(index, 'key', e.target.value)}
                       size="small"
@@ -143,7 +150,7 @@ function ListResourceEditor({ content = {}, onChange, ui = {} }) {
                   </div>
                   <div className="col-md-4">
                     <TextField
-                      label="Value"
+                      label={copy.value}
                       value={item.value || ''}
                       onChange={(e) => handleItemChange(index, 'value', e.target.value)}
                       size="small"
@@ -152,7 +159,7 @@ function ListResourceEditor({ content = {}, onChange, ui = {} }) {
                   </div>
                   <div className="col-md-4">
                     <TextField
-                      label="Description"
+                      label={common.description}
                       value={item.description || ''}
                       onChange={(e) => handleItemChange(index, 'description', e.target.value)}
                       size="small"
@@ -162,10 +169,10 @@ function ListResourceEditor({ content = {}, onChange, ui = {} }) {
                 </div>
               </section>
               <RowActions>
-                <IconButton size="small" onClick={() => handleDuplicateRow(index)} title="Duplicate">
-                  <ContentCopyIcon sx={{ fontSize: 16, color: '#6B7280' }} />
+                <IconButton size="small" onClick={() => handleDuplicateRow(index)} title={copy.duplicate}>
+                  <ContentCopyIcon sx={{ fontSize: 16, color: 'var(--sommatic-text-secondary, #6B7280)' }} />
                 </IconButton>
-                <IconButton size="small" onClick={() => handleRemoveRow(index)} title="Remove">
+                <IconButton size="small" onClick={() => handleRemoveRow(index)} title={common.remove}>
                   <DeleteOutlineIcon sx={{ fontSize: 16, color: '#FB7185' }} />
                 </IconButton>
               </RowActions>
@@ -173,14 +180,14 @@ function ListResourceEditor({ content = {}, onChange, ui = {} }) {
           ))}
 
           <button className="btn btn-sm mt-2" style={{ color: '#3A2E4F', border: '1px dashed #3A2E4F' }} onClick={handleAddRow}>
-            <AddIcon sx={{ fontSize: 16, marginRight: 0.5 }} /> Add row
+            <AddIcon sx={{ fontSize: 16, marginRight: 0.5 }} /> {copy.addRow}
           </button>
         </section>
       ) : (
         <CodeEditor
           language="json"
           defaultValue={JSON.stringify(content?.structured_data || { items: [] }, null, 2)}
-          theme="vs-light"
+          theme={editorTheme}
           height="400px"
           onChange={handleJsonChange}
         />

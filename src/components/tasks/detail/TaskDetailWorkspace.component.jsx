@@ -12,23 +12,25 @@ import TaskEvidenceTab from './tabs/TaskEvidenceTab.component.jsx';
 import TaskOutputTab from './tabs/TaskOutputTab.component.jsx';
 import TaskActivityTab from './tabs/TaskActivityTab.component.jsx';
 import HitlApprovalGate from './hitl/HitlApprovalGate.component.jsx';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 // ─── Theme tokens ─────────────────────────────────────────────────────────────
 
 const T = {
   brandPrimary: '#3A2E4F',
-  textPrimary: '#1F2937',
-  textSecondary: '#6B7280',
-  border: '#E5E7EB',
-  surfaceGray: '#F9FAFB',
+  textPrimary: 'var(--sommatic-text-primary, #1F2937)',
+  textSecondary: 'var(--sommatic-text-secondary, #6B7280)',
+  textTertiary: 'var(--sommatic-text-tertiary, #9CA3AF)',
+  border: 'var(--sommatic-border, #E5E7EB)',
+  surfaceGray: 'var(--sommatic-bg-muted, #F9FAFB)',
 };
 
 // ─── Tab definitions (Evidence is the default so empty state is visible) ──────
 
 const TABS = [
-  { id: 'evidence', label: 'Evidence', icon: DescriptionOutlinedIcon },
-  { id: 'output', label: 'Output', icon: OutputOutlinedIcon },
-  { id: 'activity', label: 'Activity', icon: HistoryIcon },
+  { id: 'evidence', icon: DescriptionOutlinedIcon },
+  { id: 'output', icon: OutputOutlinedIcon },
+  { id: 'activity', icon: HistoryIcon },
 ];
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -47,6 +49,9 @@ export default function TaskDetailWorkspace({
   currentUser,
   onHitlComplete,
 }) {
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.detail.workspace;
+
   // Default to 'evidence' so the Evidence empty state is visible on first open
   const [activeTab, setActiveTab] = useState('evidence');
 
@@ -82,7 +87,7 @@ export default function TaskDetailWorkspace({
   if (!task) {
     return (
       <Box sx={{ p: 4, textAlign: 'center', color: T.textSecondary, fontSize: '0.85rem' }}>
-        No task selected
+        {copy.noTaskSelected}
       </Box>
     );
   }
@@ -95,7 +100,7 @@ export default function TaskDetailWorkspace({
     } else {
       navigator.clipboard.writeText(window.location.href);
     }
-    openSnackbar('Link copied!', 'success');
+    openSnackbar(copy.linkCopied, 'success');
   }
 
   return (
@@ -118,20 +123,20 @@ export default function TaskDetailWorkspace({
           borderBottom: `1px solid ${T.border}`,
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: '#9CA3AF', fontSize: '0.8rem' }}>
-          <span>Tasks /</span>
-          <span style={{ color: T.textPrimary, fontWeight: 500 }}>{task?.title || 'Untitled'}</span>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: T.textTertiary, fontSize: '0.8rem' }}>
+          <span>{copy.breadcrumbRoot}</span>
+          <span style={{ color: T.textPrimary, fontWeight: 500 }}>{task?.title || copy.untitled}</span>
         </Box>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}>
-          <Tooltip title="Copy link">
-            <IconButton size="small" onClick={handleCopyLink} sx={{ color: '#9CA3AF' }}>
+          <Tooltip title={copy.copyLink}>
+            <IconButton size="small" onClick={handleCopyLink} sx={{ color: T.textTertiary }}>
               <LinkIcon sx={{ fontSize: 16 }} />
             </IconButton>
           </Tooltip>
           {onToggleEdit && (
-            <Tooltip title="Edit task">
-              <IconButton size="small" onClick={onToggleEdit} sx={{ color: '#9CA3AF' }}>
+            <Tooltip title={copy.editTask}>
+              <IconButton size="small" onClick={onToggleEdit} sx={{ color: T.textTertiary }}>
                 <EditIcon sx={{ fontSize: 16 }} />
               </IconButton>
             </Tooltip>
@@ -203,7 +208,7 @@ export default function TaskDetailWorkspace({
                 <Tab
                   key={tab.id}
                   value={tab.id}
-                  label={tab.label}
+                  label={copy.tabs[tab.id]}
                   icon={<IconComp sx={{ fontSize: 15 }} />}
                   iconPosition="start"
                   sx={{ gap: 0.5, px: 1.5 }}

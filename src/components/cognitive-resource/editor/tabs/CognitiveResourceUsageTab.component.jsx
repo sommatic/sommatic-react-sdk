@@ -1,14 +1,15 @@
 import React, { useCallback } from 'react';
 import { Chip, Switch } from '@mui/material';
 import styled from 'styled-components';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
 const TabContainer = styled.section`
   padding: 24px 0;
 `;
 
 const SectionCard = styled.article`
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--sommatic-bg-surface, #ffffff);
+  border: 1px solid var(--sommatic-border, #e5e7eb);
   border-radius: 8px;
   padding: 20px;
   margin-bottom: 16px;
@@ -17,7 +18,7 @@ const SectionCard = styled.article`
 const SectionTitle = styled.h6`
   font-weight: 600;
   font-size: 0.85rem;
-  color: #374151;
+  color: var(--sommatic-text-primary, #374151);
   margin: 0 0 16px 0;
 `;
 
@@ -26,7 +27,7 @@ const SwitchRow = styled.label`
   align-items: center;
   justify-content: space-between;
   padding: 8px 0;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--sommatic-border, #f3f4f6);
   cursor: pointer;
 
   &:last-child {
@@ -39,14 +40,14 @@ const SwitchLabel = styled.section``;
 const SwitchTitle = styled.span`
   display: block;
   font-size: 0.85rem;
-  color: #1f2937;
+  color: var(--sommatic-text-primary, #1f2937);
   font-weight: 500;
 `;
 
 const SwitchDescription = styled.span`
   display: block;
   font-size: 0.7rem;
-  color: #9ca3af;
+  color: var(--sommatic-text-tertiary, #9ca3af);
   margin-top: 2px;
 `;
 
@@ -56,16 +57,13 @@ const ChipGroup = styled.section`
   gap: 8px;
 `;
 
-const USAGE_MODES = [
-  { key: 'retrieval', label: 'Retrieval' },
-  { key: 'context', label: 'Context' },
-  { key: 'instruction', label: 'Instruction' },
-  { key: 'routing', label: 'Routing' },
-  { key: 'validation', label: 'Validation' },
-  { key: 'both', label: 'Both (Retrieval + Context)' },
-];
+const USAGE_MODES = ['retrieval', 'context', 'instruction', 'routing', 'validation', 'both'];
 
 function CognitiveResourceUsageTab({ resource = {}, onChange, ui = {} }) {
+  const { labels } = useSommaticLabels('cognitiveResource');
+  const copy = labels.usageTab || {};
+  const capabilityCopy = labels.capabilities || {};
+
   const capabilities = resource.capabilities || {};
   const allowedModes = capabilities.allowed_usage_modes || [];
 
@@ -105,24 +103,24 @@ function CognitiveResourceUsageTab({ resource = {}, onChange, ui = {} }) {
   return (
     <TabContainer>
       <SectionCard>
-        <SectionTitle>{ui?.usageModesTitle || 'Allowed Usage Modes'}</SectionTitle>
+        <SectionTitle>{ui?.usageModesTitle || copy.modesTitle}</SectionTitle>
         <ChipGroup>
           {USAGE_MODES.map((mode) => {
-            const isActive = allowedModes.includes(mode.key);
+            const isActive = allowedModes.includes(mode);
             return (
               <Chip
-                key={mode.key}
-                label={ui?.[`${mode.key}ModeLabel`] || mode.label}
+                key={mode}
+                label={ui?.[`${mode}ModeLabel`] || labels.usageModes?.[mode]}
                 variant={isActive ? 'filled' : 'outlined'}
-                onClick={() => handleModeToggle(mode.key)}
+                onClick={() => handleModeToggle(mode)}
                 sx={{
                   cursor: 'pointer',
                   fontWeight: isActive ? 600 : 400,
                   backgroundColor: isActive ? '#3A2E4F' : 'transparent',
-                  color: isActive ? '#ffffff' : '#4B5563',
-                  borderColor: '#d1d5db',
+                  color: isActive ? '#ffffff' : 'var(--sommatic-text-secondary, #4B5563)',
+                  borderColor: 'var(--sommatic-border-strong, #d1d5db)',
                   '&:hover': {
-                    backgroundColor: isActive ? '#2D243E' : '#f3f4f6',
+                    backgroundColor: isActive ? '#2D243E' : 'var(--sommatic-bg-hover, #f3f4f6)',
                   },
                 }}
               />
@@ -132,12 +130,12 @@ function CognitiveResourceUsageTab({ resource = {}, onChange, ui = {} }) {
       </SectionCard>
 
       <SectionCard>
-        <SectionTitle>{ui?.flagsTitle || 'Capability Flags'}</SectionTitle>
+        <SectionTitle>{ui?.flagsTitle || copy.flagsTitle}</SectionTitle>
 
         <SwitchRow>
           <SwitchLabel>
-            <SwitchTitle>{ui?.searchableLabel || 'Searchable'}</SwitchTitle>
-            <SwitchDescription>{ui?.searchableDescription || 'Include this resource in search and discovery results'}</SwitchDescription>
+            <SwitchTitle>{ui?.searchableLabel || capabilityCopy.searchable}</SwitchTitle>
+            <SwitchDescription>{ui?.searchableDescription || copy.searchableDescription}</SwitchDescription>
           </SwitchLabel>
           <Switch
             checked={capabilities.is_searchable || false}
@@ -152,8 +150,8 @@ function CognitiveResourceUsageTab({ resource = {}, onChange, ui = {} }) {
 
         <SwitchRow>
           <SwitchLabel>
-            <SwitchTitle>{ui?.bindableLabel || 'Bindable'}</SwitchTitle>
-            <SwitchDescription>{ui?.bindableDescription || 'Allow this resource to be bound to workflows, agents, and other targets'}</SwitchDescription>
+            <SwitchTitle>{ui?.bindableLabel || capabilityCopy.bindable}</SwitchTitle>
+            <SwitchDescription>{ui?.bindableDescription || copy.bindableDescription}</SwitchDescription>
           </SwitchLabel>
           <Switch
             checked={capabilities.is_bindable || false}
@@ -168,8 +166,8 @@ function CognitiveResourceUsageTab({ resource = {}, onChange, ui = {} }) {
 
         <SwitchRow>
           <SwitchLabel>
-            <SwitchTitle>{ui?.executableRefLabel || 'Executable Reference'}</SwitchTitle>
-            <SwitchDescription>{ui?.executableRefDescription || 'This resource can be used as an executable reference in workflows'}</SwitchDescription>
+            <SwitchTitle>{ui?.executableRefLabel || capabilityCopy.executableRef}</SwitchTitle>
+            <SwitchDescription>{ui?.executableRefDescription || copy.executableRefDescription}</SwitchDescription>
           </SwitchLabel>
           <Switch
             checked={capabilities.is_executable_reference || false}
@@ -184,8 +182,8 @@ function CognitiveResourceUsageTab({ resource = {}, onChange, ui = {} }) {
 
         <SwitchRow>
           <SwitchLabel>
-            <SwitchTitle>{ui?.versionLockedLabel || 'Version Locked'}</SwitchTitle>
-            <SwitchDescription>{ui?.versionLockedDescription || 'Prevent updates to this resource version once published'}</SwitchDescription>
+            <SwitchTitle>{ui?.versionLockedLabel || capabilityCopy.versionLocked}</SwitchTitle>
+            <SwitchDescription>{ui?.versionLockedDescription || copy.versionLockedDescription}</SwitchDescription>
           </SwitchLabel>
           <Switch
             checked={capabilities.is_version_locked || false}

@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 import { TextField, Chip, Autocomplete } from '@mui/material';
 import styled from 'styled-components';
 import ProjectPicker from '../../../shared/project-picker/ProjectPicker.component.jsx';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
 import { DescriptionOutlined as DescriptionOutlinedIcon } from '@mui/icons-material';
 import { FormatListBulletedOutlined as FormatListBulletedOutlinedIcon } from '@mui/icons-material';
@@ -42,8 +43,8 @@ const TabContainer = styled.section`
 `;
 
 const SectionCard = styled.article`
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
+  background: var(--sommatic-bg-surface, #ffffff);
+  border: 1px solid var(--sommatic-border, #e5e7eb);
   border-radius: 8px;
   padding: 20px;
   margin-bottom: 16px;
@@ -52,7 +53,7 @@ const SectionCard = styled.article`
 const SectionTitle = styled.h6`
   font-weight: 600;
   font-size: 0.85rem;
-  color: #374151;
+  color: var(--sommatic-text-primary, #374151);
   margin: 0 0 16px 0;
 `;
 
@@ -63,7 +64,7 @@ const ReadOnlyField = styled.section`
 const FieldLabel = styled.span`
   display: block;
   font-size: 0.7rem;
-  color: #9ca3af;
+  color: var(--sommatic-text-tertiary, #9ca3af);
   text-transform: uppercase;
   letter-spacing: 0.3px;
   margin-bottom: 4px;
@@ -76,12 +77,18 @@ const TagInput = styled.section`
   gap: 6px;
   align-items: center;
   padding: 8px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--sommatic-border, #e5e7eb);
   border-radius: 6px;
   min-height: 40px;
 `;
 
 function CognitiveResourceOverviewTab({ resource = {}, onChange, ui = {} }) {
+  const { labels } = useSommaticLabels('cognitiveResource');
+  const common = labels.common || {};
+  const copy = labels.overviewTab || {};
+
+  const getTypeTitle = (option) => labels.types?.[option?.name] || option?.title || '';
+
   const handleFieldChange = useCallback(
     (field, value) => {
       if (!onChange) {
@@ -145,11 +152,11 @@ function CognitiveResourceOverviewTab({ resource = {}, onChange, ui = {} }) {
   return (
     <TabContainer>
       <SectionCard>
-        <SectionTitle>{ui?.identityTitle || 'Identity'}</SectionTitle>
+        <SectionTitle>{ui?.identityTitle || copy.identity}</SectionTitle>
         <div className="row g-3">
           <div className="col-md-6">
             <TextField
-              label={ui?.nameLabel || 'Name'}
+              label={ui?.nameLabel || common.name}
               value={resource.name || ''}
               onChange={(e) => handleFieldChange('name', e.target.value)}
               size="small"
@@ -158,7 +165,7 @@ function CognitiveResourceOverviewTab({ resource = {}, onChange, ui = {} }) {
           </div>
           <div className="col-md-6">
             <TextField
-              label={ui?.slugLabel || 'Slug'}
+              label={ui?.slugLabel || common.slug}
               value={resource.slug || ''}
               onChange={(e) => handleFieldChange('slug', e.target.value)}
               size="small"
@@ -178,7 +185,7 @@ function CognitiveResourceOverviewTab({ resource = {}, onChange, ui = {} }) {
           </div>
           <div className="col-12">
             <TextField
-              label={ui?.descriptionLabel || 'Description'}
+              label={ui?.descriptionLabel || common.description}
               value={resource.description || ''}
               onChange={(e) => handleFieldChange('description', e.target.value)}
               size="small"
@@ -191,12 +198,12 @@ function CognitiveResourceOverviewTab({ resource = {}, onChange, ui = {} }) {
       </SectionCard>
 
       <SectionCard>
-        <SectionTitle>{ui?.classificationTitle || 'Classification'}</SectionTitle>
+        <SectionTitle>{ui?.classificationTitle || copy.classification}</SectionTitle>
         <div className="row g-3">
           <div className="col-md-4">
             <Autocomplete
               options={RESOURCE_TYPES}
-              getOptionLabel={(option) => option.title || ''}
+              getOptionLabel={getTypeTitle}
               value={RESOURCE_TYPES.find((t) => t.name === (resource.resource_type?.name || resource.resource_type)) || null}
               onChange={(_, newValue) => {
                 if (newValue) {
@@ -210,8 +217,8 @@ function CognitiveResourceOverviewTab({ resource = {}, onChange, ui = {} }) {
                 const Icon = TYPE_ICON_MAP[option.name] || LabelOutlinedIcon;
                 return (
                   <li {...props} key={option.name} style={{ ...props.style, display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Icon sx={{ fontSize: 16, color: '#6B7280' }} />
-                    {option.title}
+                    <Icon sx={{ fontSize: 16, color: 'var(--sommatic-text-secondary, #6B7280)' }} />
+                    {getTypeTitle(option)}
                   </li>
                 );
               }}
@@ -221,11 +228,11 @@ function CognitiveResourceOverviewTab({ resource = {}, onChange, ui = {} }) {
                 return (
                   <TextField
                     {...params}
-                    label={ui?.typeLabel || 'Resource Type'}
+                    label={ui?.typeLabel || common.resourceType}
                     slotProps={{
                       input: {
                         ...params.InputProps,
-                        startAdornment: Icon ? <Icon sx={{ fontSize: 16, color: '#6B7280', mr: 0.5 }} /> : null,
+                        startAdornment: Icon ? <Icon sx={{ fontSize: 16, color: 'var(--sommatic-text-secondary, #6B7280)', mr: 0.5 }} /> : null,
                       },
                     }}
                   />
@@ -235,7 +242,7 @@ function CognitiveResourceOverviewTab({ resource = {}, onChange, ui = {} }) {
           </div>
           <div className="col-md-4">
             <TextField
-              label={ui?.versionLabel || 'Version'}
+              label={ui?.versionLabel || common.version}
               value={resource.version || ''}
               onChange={(e) => handleFieldChange('version', e.target.value)}
               size="small"
@@ -244,7 +251,7 @@ function CognitiveResourceOverviewTab({ resource = {}, onChange, ui = {} }) {
           </div>
           <div className="col-md-4">
             <TextField
-              label={ui?.languageLabel || 'Language'}
+              label={ui?.languageLabel || common.language}
               value={resource.language || ''}
               onChange={(e) => handleFieldChange('language', e.target.value)}
               size="small"
@@ -256,7 +263,7 @@ function CognitiveResourceOverviewTab({ resource = {}, onChange, ui = {} }) {
       </SectionCard>
 
       <SectionCard>
-        <SectionTitle>{ui?.tagsTitle || 'Tags'}</SectionTitle>
+        <SectionTitle>{ui?.tagsTitle || common.tags}</SectionTitle>
         <TagInput>
           {(resource.tags || []).map((tag) => (
             <Chip
@@ -269,7 +276,7 @@ function CognitiveResourceOverviewTab({ resource = {}, onChange, ui = {} }) {
           ))}
           <input
             type="text"
-            placeholder={ui?.addTagPlaceholder || 'Type a tag and press Enter'}
+            placeholder={ui?.addTagPlaceholder || common.addTagPlaceholder}
             onKeyDown={handleTagKeyDown}
             style={{
               border: 'none',

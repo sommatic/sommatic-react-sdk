@@ -7,13 +7,14 @@ import { AccountTree as AccountTreeIcon } from '@mui/icons-material';
 import { Terminal as TerminalIcon } from '@mui/icons-material';
 import { ArrowForward as ArrowForwardIcon } from '@mui/icons-material';
 import { selectBubbleHelpers } from './bubbleHelperSuggestions';
+import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
 
 // What the Command Center can do — grounded in the read/exec command catalog.
 const CAPABILITIES = [
-  { icon: SearchIcon, title: 'Look up', desc: 'Scope, tasks, page data & context' },
-  { icon: AdsClickIcon, title: 'Execute', desc: 'Open apps, navigate, fill & submit forms' },
-  { icon: AccountTreeIcon, title: 'Automate', desc: 'Run workflows with live progress' },
-  { icon: TerminalIcon, title: 'Commands', desc: 'Type / for direct commands' },
+  { key: 'lookUp', icon: SearchIcon },
+  { key: 'execute', icon: AdsClickIcon },
+  { key: 'automate', icon: AccountTreeIcon },
+  { key: 'commands', icon: TerminalIcon },
 ];
 
 // The parent <section> supplies p-3 (1.5rem / 24px) on all sides. We cancel it
@@ -62,7 +63,7 @@ const HeroTitle = styled.p`
   margin-top: 0.4rem;
   font-size: 1rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--sommatic-text-primary, #1f2937);
   line-height: 1.25;
 `;
 
@@ -71,7 +72,7 @@ const HeroSubtitle = styled.p`
   max-width: 280px;
   font-size: 0.78rem;
   font-weight: 400;
-  color: #6b7280;
+  color: var(--sommatic-text-secondary, #6b7280);
   line-height: 1.45;
 `;
 
@@ -86,7 +87,7 @@ const SectionLabel = styled.span`
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: #9ca3af;
+  color: var(--sommatic-text-tertiary, #9ca3af);
   padding-left: 0.15rem;
 `;
 
@@ -127,14 +128,14 @@ const CardBody = styled.span`
 const CardTitle = styled.span`
   font-size: 0.8rem;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--sommatic-text-primary, #1f2937);
   line-height: 1.25;
 `;
 
 const CardDesc = styled.span`
   font-size: 0.72rem;
   font-weight: 400;
-  color: #6b7280;
+  color: var(--sommatic-text-secondary, #6b7280);
   line-height: 1.3;
 `;
 
@@ -144,7 +145,7 @@ const CapabilityPanel = styled.div`
   display: flex;
   flex-direction: column;
   padding: 0.1rem 0.75rem;
-  background: rgba(255, 255, 255, 0.42);
+  background: color-mix(in srgb, var(--sommatic-bg-surface, #fff) 42%, transparent);
   border: 1px solid rgba(124, 58, 237, 0.1);
   border-radius: 14px;
 `;
@@ -171,14 +172,14 @@ const PromptCard = styled.button`
   cursor: pointer;
   font: inherit;
   text-align: left;
-  background: rgba(255, 255, 255, 0.62);
+  background: color-mix(in srgb, var(--sommatic-bg-surface, #fff) 62%, transparent);
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border: 1px solid color-mix(in srgb, var(--sommatic-bg-surface, #fff) 60%, transparent);
   border-radius: 14px;
   box-shadow:
     0 5px 18px rgba(58, 46, 79, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    inset 0 1px 0 color-mix(in srgb, var(--sommatic-bg-surface, #fff) 55%, transparent);
   transition:
     transform 0.15s ease,
     background-color 0.15s ease,
@@ -187,11 +188,11 @@ const PromptCard = styled.button`
 
   &:hover {
     transform: translateY(-1px);
-    background: rgba(255, 255, 255, 0.82);
-    border-color: rgba(255, 255, 255, 0.85);
+    background: color-mix(in srgb, var(--sommatic-bg-surface, #fff) 82%, transparent);
+    border-color: color-mix(in srgb, var(--sommatic-bg-surface, #fff) 85%, transparent);
     box-shadow:
       0 5px 18px rgba(58, 46, 79, 0.1),
-      inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      inset 0 1px 0 color-mix(in srgb, var(--sommatic-bg-surface, #fff) 55%, transparent);
   }
 
   &:hover .prompt-arrow {
@@ -209,7 +210,7 @@ const PromptText = styled.span`
   flex: 1;
   font-size: 0.8rem;
   font-weight: 500;
-  color: #1f2937;
+  color: var(--sommatic-text-primary, #1f2937);
   line-height: 1.3;
   word-break: break-word;
 `;
@@ -226,7 +227,10 @@ const PromptArrow = styled.span.attrs({ className: 'prompt-arrow' })`
 `;
 
 function BubbleHelpers({ pathname, onSuggestionClick }) {
-  const suggestions = useMemo(() => selectBubbleHelpers(pathname, 3), [pathname]);
+  const { labels } = useSommaticLabels('commandCenter');
+  const copy = labels.welcome;
+
+  const suggestions = useMemo(() => selectBubbleHelpers(pathname, 3, labels.suggestions), [pathname, labels.suggestions]);
 
   return (
     <HelpersContainer>
@@ -234,25 +238,24 @@ function BubbleHelpers({ pathname, onSuggestionClick }) {
         <HeroIcon>
           <LensBlurIcon fontSize="small" />
         </HeroIcon>
-        <HeroTitle>Operate everything in one place</HeroTitle>
-        <HeroSubtitle>
-          Ask in plain language to look up, execute, and automate across the platform.
-        </HeroSubtitle>
+        <HeroTitle>{copy.heroTitle}</HeroTitle>
+        <HeroSubtitle>{copy.heroSubtitle}</HeroSubtitle>
       </Hero>
 
       <Section>
-        <SectionLabel>What you can do</SectionLabel>
+        <SectionLabel>{copy.capabilitiesHeading}</SectionLabel>
         <CapabilityPanel>
           {CAPABILITIES.map((cap) => {
             const Icon = cap.icon;
+            const capabilityCopy = copy.capabilities[cap.key];
             return (
-              <CapabilityRow key={cap.title}>
+              <CapabilityRow key={cap.key}>
                 <CapabilityIcon>
                   <Icon style={{ fontSize: 18 }} />
                 </CapabilityIcon>
                 <CardBody>
-                  <CardTitle>{cap.title}</CardTitle>
-                  <CardDesc>{cap.desc}</CardDesc>
+                  <CardTitle>{capabilityCopy.title}</CardTitle>
+                  <CardDesc>{capabilityCopy.description}</CardDesc>
                 </CardBody>
               </CapabilityRow>
             );
@@ -262,7 +265,7 @@ function BubbleHelpers({ pathname, onSuggestionClick }) {
 
       {suggestions && suggestions.length > 0 && (
         <Section>
-          <SectionLabel>Try asking</SectionLabel>
+          <SectionLabel>{copy.suggestionsHeading}</SectionLabel>
           {suggestions.map((suggestion, idx) => {
             const Icon = suggestion.icon;
             return (

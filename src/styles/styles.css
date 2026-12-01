@@ -165,7 +165,8 @@ a {
   white-space: nowrap;
 }
 
-:root {
+/* Zero specificity: a host that defines its own Bootstrap variables (light or dark mode) wins over these defaults. */
+:where(:root) {
   --bs-blue: #0d6efd;
   --bs-indigo: #6610f2;
   --bs-purple: #6f42c1;
@@ -332,4 +333,29 @@ a {
 
 .sommatic .shadow-xs {
   box-shadow: 0px 0px 35px 0px rgba(154, 161, 171, 0.15) !important;
+}
+
+/* Theme-aware colours. Components paint with var(--sommatic-<role>, <classic light value>): the --sommatic-* names
+   exist only in the host's dark mode (data-bs-theme="dark", set by @link-loom/react-shell), where they take the
+   host's Link Loom tokens. In light, and in hosts without a dark mode, every component keeps its classic colour. */
+[data-bs-theme="dark"] {
+  --sommatic-text-primary: var(--ll-text-primary);
+  --sommatic-text-secondary: var(--ll-text-secondary);
+  --sommatic-text-tertiary: var(--ll-text-tertiary);
+  --sommatic-text-disabled: var(--ll-text-disabled);
+  --sommatic-bg-page: var(--ll-bg-page);
+  --sommatic-bg-surface: var(--ll-bg-surface);
+  --sommatic-bg-muted: var(--ll-bg-muted);
+  --sommatic-bg-hover: var(--ll-bg-hover);
+  --sommatic-border: var(--ll-border);
+  --sommatic-border-strong: var(--ll-border-strong);
+  --sommatic-link: var(--ll-link);
+}
+
+.sommatic-bg-surface {
+  background-color: var(--sommatic-bg-surface, #fff) !important;
+}
+
+.sommatic-bg-muted {
+  background-color: var(--sommatic-bg-muted, #f8f9fa) !important;
 }

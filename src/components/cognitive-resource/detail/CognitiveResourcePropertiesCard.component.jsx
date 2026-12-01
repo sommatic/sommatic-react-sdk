@@ -19,20 +19,21 @@ import {
 import * as MuiIcons from '@mui/icons-material';
 
 import KnowledgeResourceTypeBadge from '../KnowledgeResourceTypeBadge.component.jsx';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 const StyledCard = styled(Card)(() => ({
   borderRadius: '12px',
   height: '100%',
   boxShadow: 'none',
-  border: '1px solid #E5E7EB',
+  border: '1px solid var(--sommatic-border, #E5E7EB)',
 }));
 
 const StyledAddTagButton = styled(IconButton)(() => ({
   padding: '2px',
-  border: '1px dashed #D1D5DB',
+  border: '1px dashed var(--sommatic-border-strong, #D1D5DB)',
   '&:hover': {
-    backgroundColor: 'rgba(0, 0, 0, 0.05)',
-    borderColor: '#9CA3AF',
+    backgroundColor: 'var(--sommatic-bg-hover, rgba(0, 0, 0, 0.05))',
+    borderColor: 'var(--sommatic-text-tertiary, #9CA3AF)',
   },
 }));
 
@@ -41,12 +42,12 @@ const StyledPopoverContent = styled('div')(() => ({
   display: 'flex',
   gap: '8px',
   alignItems: 'center',
-  backgroundColor: '#FFFFFF',
-  border: '1px solid #E5E7EB',
+  backgroundColor: 'var(--sommatic-bg-surface, #FFFFFF)',
+  border: '1px solid var(--sommatic-border, #E5E7EB)',
   borderRadius: '8px',
 }));
 
-function getStatusChipProps(status) {
+function getStatusChipProps(status, statusLabels = {}) {
   const s = status?.name?.toLowerCase() || 'draft';
   const chipStyle = {
     height: 24,
@@ -57,7 +58,7 @@ function getStatusChipProps(status) {
 
   if (s === 'deployed' || s === 'active') {
     return {
-      label: 'Active',
+      label: statusLabels.active,
       icon: <CheckCircleIcon style={{ fontSize: 14, color: '#299E9C' }} />,
       sx: { ...chipStyle, bgcolor: '#CCFBF1', color: '#299E9C' },
     };
@@ -65,20 +66,23 @@ function getStatusChipProps(status) {
 
   if (s === 'paused' || s === 'inactive') {
     return {
-      label: 'Paused',
+      label: statusLabels.paused,
       icon: <PauseCircleIcon style={{ fontSize: 14, color: '#9F1239' }} />,
       sx: { ...chipStyle, bgcolor: '#FFE4E6', color: '#9F1239' },
     };
   }
 
   return {
-    label: 'Draft',
-    icon: <DraftsIcon style={{ fontSize: 14, color: '#374151' }} />,
-    sx: { ...chipStyle, bgcolor: '#F3F4F6', color: '#374151' },
+    label: statusLabels.draft,
+    icon: <DraftsIcon style={{ fontSize: 14, color: 'var(--sommatic-text-primary, #374151)' }} />,
+    sx: { ...chipStyle, bgcolor: 'var(--sommatic-bg-muted, #F3F4F6)', color: 'var(--sommatic-text-primary, #374151)' },
   };
 }
 
 function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
+  const { intlLocale, labels } = useSommaticLabels('cognitiveResource');
+  const copy = labels.propertiesCard || {};
+
   if (!resource) {
     return null;
   }
@@ -87,14 +91,14 @@ function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
   const [tagAnchorEl, setTagAnchorEl] = useState(null);
   const openTagPopover = Boolean(tagAnchorEl);
 
-  const chipProps = getStatusChipProps(resource.status);
+  const chipProps = getStatusChipProps(resource.status, labels.statuses);
   const governance = resource.governance || {};
   const tags = resource.tags || [];
 
   const updatedAt = resource.modified?.timestamp
-    ? new Date(+resource.modified.timestamp).toLocaleString()
+    ? new Date(+resource.modified.timestamp).toLocaleString(intlLocale)
     : resource.updated_at
-      ? new Date(resource.updated_at).toLocaleString()
+      ? new Date(resource.updated_at).toLocaleString(intlLocale)
       : '—';
 
   const handleTagClick = (event) => setTagAnchorEl(event.currentTarget);
@@ -134,10 +138,10 @@ function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
   return (
     <StyledCard>
       <CardContent>
-        <h5 className="fw-bold mb-3">{ui?.propertiesTitle || 'Properties'}</h5>
+        <h5 className="fw-bold mb-3">{ui?.propertiesTitle || copy.title}</h5>
         <section className="row g-3 align-items-center">
           <article className="col-md-2 col-sm-6 mt-0">
-            <h6 className="text-muted small mb-1">Status</h6>
+            <h6 className="text-muted small mb-1">{copy.status}</h6>
             <Chip
               label={chipProps.label}
               size="small"
@@ -147,24 +151,24 @@ function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
           </article>
 
           <article className="col-md-2 col-sm-6 mt-0">
-            <h6 className="text-muted small mb-1">Type</h6>
+            <h6 className="text-muted small mb-1">{copy.type}</h6>
             <KnowledgeResourceTypeBadge type={resource.resource_type} ui={ui} />
           </article>
 
           <article className="col-md-2 col-sm-6 mt-0">
-            <h6 className="text-muted small mb-1">Last Updated</h6>
-            <time className="small fw-medium text-dark d-block">{updatedAt}</time>
+            <h6 className="text-muted small mb-1">{copy.lastUpdated}</h6>
+            <time className="small fw-medium text-body d-block">{updatedAt}</time>
           </article>
 
           <article className="col-md-2 col-sm-6 mt-0">
-            <h6 className="text-muted small mb-1">Owner</h6>
-            <p className="small fw-medium text-dark m-0">
-              {governance.owner_user_id || governance.owner_team_id || 'Admin'}
+            <h6 className="text-muted small mb-1">{copy.owner}</h6>
+            <p className="small fw-medium text-body m-0">
+              {governance.owner_user_id || governance.owner_team_id || copy.ownerFallback}
             </p>
           </article>
 
           <article className="col-md-2 col-sm-6 mt-0">
-            <h6 className="text-muted small mb-1">Project</h6>
+            <h6 className="text-muted small mb-1">{copy.project}</h6>
             {(() => {
               const projectSnap = resource.context?.project;
               const emojiName = projectSnap?.ui?.emoji?.icon;
@@ -173,18 +177,18 @@ function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
               return (
                 <div className="d-flex align-items-center gap-1">
                   {ResolvedIcon ? (
-                    <ResolvedIcon style={{ fontSize: 14, color: projectSnap?.ui?.emoji?.color || '#6B7280' }} />
+                    <ResolvedIcon style={{ fontSize: 14, color: projectSnap?.ui?.emoji?.color || 'var(--sommatic-text-secondary, #6B7280)' }} />
                   ) : (
-                    <FolderIcon style={{ fontSize: 14, color: '#9CA3AF' }} />
+                    <FolderIcon style={{ fontSize: 14, color: 'var(--sommatic-text-tertiary, #9CA3AF)' }} />
                   )}
-                  <p className="small fw-medium text-dark m-0">{label}</p>
+                  <p className="small fw-medium text-body m-0">{label}</p>
                 </div>
               );
             })()}
           </article>
 
           <article className="col-md-4 col-sm-6 mt-0">
-            <h6 className="text-muted small mb-1">Tags</h6>
+            <h6 className="text-muted small mb-1">{labels.common?.tags}</h6>
             <div className="d-flex align-items-center flex-wrap gap-1">
               {tags.map((tag) => (
                 <Chip
@@ -196,14 +200,14 @@ function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
                     height: 24,
                     fontSize: '12px',
                     borderRadius: '12px',
-                    bgcolor: '#F9FAFB',
-                    color: '#4B5563',
-                    border: '1px solid #E5E7EB',
+                    bgcolor: 'var(--sommatic-bg-muted, #F9FAFB)',
+                    color: 'var(--sommatic-text-secondary, #4B5563)',
+                    border: '1px solid var(--sommatic-border, #E5E7EB)',
                   }}
                 />
               ))}
-              <StyledAddTagButton size="small" onClick={handleTagClick} title="Add tag">
-                <AddIcon style={{ fontSize: 16, color: '#9CA3AF' }} />
+              <StyledAddTagButton size="small" onClick={handleTagClick} title={copy.addTag}>
+                <AddIcon style={{ fontSize: 16, color: 'var(--sommatic-text-tertiary, #9CA3AF)' }} />
               </StyledAddTagButton>
             </div>
           </article>
@@ -222,17 +226,17 @@ function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
             size="small"
             value={newTag}
             onChange={(e) => setNewTag(e.target.value)}
-            placeholder="New tag..."
+            placeholder={copy.newTagPlaceholder}
             autoFocus
             onKeyDown={(e) => {
               if (e.key === 'Enter') handleAddTag();
             }}
             sx={{
               width: '200px',
-              input: { color: '#374151', fontSize: '13px' },
+              input: { color: 'var(--sommatic-text-primary, #374151)', fontSize: '13px' },
               '& .MuiOutlinedInput-root': {
-                '& fieldset': { borderColor: '#D1D5DB' },
-                '&:hover fieldset': { borderColor: '#9CA3AF' },
+                '& fieldset': { borderColor: 'var(--sommatic-border-strong, #D1D5DB)' },
+                '&:hover fieldset': { borderColor: 'var(--sommatic-text-tertiary, #9CA3AF)' },
               },
             }}
           />
@@ -246,7 +250,7 @@ function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
               textTransform: 'none',
             }}
           >
-            Add
+            {labels.common?.add}
           </Button>
         </StyledPopoverContent>
       </Popover>

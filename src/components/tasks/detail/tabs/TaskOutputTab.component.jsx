@@ -3,6 +3,7 @@ import { Box, Button, Typography, Alert } from '@mui/material';
 import { OpenInNew as OpenInNewIcon } from '@mui/icons-material';
 import TaskOutputForm from '../../output/TaskOutputForm.component.jsx';
 import { HITL_APP_SLUG } from '../../../../constants/hitl-approval-types.js';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
 export default function TaskOutputTab({
   task,
@@ -10,6 +11,8 @@ export default function TaskOutputTab({
   onOpenApp,
   CodeEditor,
 }) {
+  const { labels, format } = useSommaticLabels('tasks');
+  const copy = labels.detail.output;
   const [outputs, setOutputs] = useState(task?.outputs || {});
   const isCompleted = task?.status?.name === 'completed';
   const isRejected = task?.status?.name === 'rejected';
@@ -47,7 +50,7 @@ export default function TaskOutputTab({
       {hasAppBinding && !isCompleted && !isRejected && (
         <Box>
           <Alert severity="info" sx={{ fontSize: '0.8rem', mb: 1 }}>
-            This task has an associated app for output collection.
+            {copy.appBindingNotice}
           </Alert>
           <Button
             variant="contained"
@@ -55,7 +58,7 @@ export default function TaskOutputTab({
             onClick={handleOpenApp}
             sx={{ textTransform: 'none' }}
           >
-            Open App: {task.execution.app_slug}
+            {format(copy.openApp, { slug: task.execution.app_slug })}
           </Button>
         </Box>
       )}
@@ -74,7 +77,7 @@ export default function TaskOutputTab({
       {isRejected && task?.outputs?.reason && (
         <Alert severity="error" sx={{ fontSize: '0.8rem' }}>
           <Typography variant="caption" sx={{ fontWeight: 600 }}>
-            Rejection reason:
+            {copy.rejectionReason}
           </Typography>{' '}
           {task.outputs.reason}
         </Alert>

@@ -9,6 +9,7 @@ import {
 } from '@mui/material';
 import { Add as AddIcon } from '@mui/icons-material';
 import { Close as CloseIcon } from '@mui/icons-material';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 // Preset kinds shown as autocomplete suggestions. The field is free-solo, so a
 // custom kind (e.g. "error", "email_context") is accepted and shown as typed —
@@ -30,6 +31,9 @@ export default function EvidenceBlockBuilder({
   onEvidenceChange,
   CodeEditor,
 }) {
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.form.evidenceBuilder;
+
   const handleBlockChange = useCallback(
     (index, key, value) => {
       const updated = [...evidence];
@@ -67,7 +71,7 @@ export default function EvidenceBlockBuilder({
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
       <Typography variant="caption" color="text.secondary">
-        Evidence Blocks
+        {copy.title}
       </Typography>
 
       {evidence.map((block, idx) => (
@@ -88,7 +92,7 @@ export default function EvidenceBlockBuilder({
                 if (reason === 'input') handleBlockChange(idx, 'kind', v || '');
               }}
               renderInput={(params) => (
-                <TextField {...params} placeholder="Kind (e.g. error, email_context)" />
+                <TextField {...params} placeholder={copy.kindPlaceholder} />
               )}
               sx={{ minWidth: 220, '& .MuiInputBase-input': { fontSize: '0.8rem' } }}
             />
@@ -97,7 +101,7 @@ export default function EvidenceBlockBuilder({
             </IconButton>
           </Box>
           <Typography variant="caption" color="text.secondary" sx={{ mt: 0.25 }}>
-            Value
+            {copy.value}
           </Typography>
           {CodeEditor ? (
             <CodeEditor
@@ -134,7 +138,7 @@ export default function EvidenceBlockBuilder({
         }}
       >
         <AddIcon sx={{ fontSize: 16 }} />
-        <Typography variant="caption">Add evidence block</Typography>
+        <Typography variant="caption">{copy.addBlock}</Typography>
       </Box>
     </Box>
   );

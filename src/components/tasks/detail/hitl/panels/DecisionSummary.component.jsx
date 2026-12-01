@@ -4,22 +4,20 @@ import { CheckCircleOutline as CheckCircleOutlineIcon } from '@mui/icons-materia
 import { CancelOutlined as CancelOutlinedIcon } from '@mui/icons-material';
 import { EditOutlined as EditOutlinedIcon } from '@mui/icons-material';
 import { THEME_COLORS } from '../theme.js';
+import { useSommaticLabels } from '../../../../../i18n/SommaticLocale.context.jsx';
 
 const DECISION_CONFIG = {
   approved: {
-    label: 'Approved',
     color: THEME_COLORS.successDark,
     softBg: 'rgba(48, 187, 183, 0.10)',
     icon: CheckCircleOutlineIcon,
   },
   rejected: {
-    label: 'Rejected',
     color: THEME_COLORS.errorDark,
     softBg: 'rgba(251, 113, 133, 0.12)',
     icon: CancelOutlinedIcon,
   },
   edited: {
-    label: 'Edited',
     color: THEME_COLORS.brandPrimary,
     softBg: 'rgba(58, 46, 79, 0.08)',
     icon: EditOutlinedIcon,
@@ -27,6 +25,8 @@ const DECISION_CONFIG = {
 };
 
 export default function DecisionSummary({ task }) {
+  const { labels, format } = useSommaticLabels('tasks');
+  const copy = labels.detail.hitl;
   const outputs = task?.payload?.outputs || task?.outputs || {};
   const decision = outputs.decision;
 
@@ -34,7 +34,8 @@ export default function DecisionSummary({ task }) {
     return null;
   }
 
-  const config = DECISION_CONFIG[decision] || DECISION_CONFIG.approved;
+  const decisionKey = DECISION_CONFIG[decision] ? decision : 'approved';
+  const config = DECISION_CONFIG[decisionKey];
   const DecisionIcon = config.icon;
 
   return (
@@ -54,11 +55,11 @@ export default function DecisionSummary({ task }) {
         <Typography
           sx={{ fontSize: '0.82rem', fontWeight: 600, color: config.color, flex: 1 }}
         >
-          {config.label}
+          {copy.decisions[decisionKey]}
         </Typography>
         {outputs.approver && (
           <Typography sx={{ fontSize: '0.75rem', color: THEME_COLORS.textSecondary }}>
-            by {outputs.approver}
+            {format(copy.decidedBy, { name: outputs.approver })}
           </Typography>
         )}
       </Box>
@@ -68,7 +69,7 @@ export default function DecisionSummary({ task }) {
           <Typography
             sx={{ fontSize: '0.72rem', color: THEME_COLORS.textSecondary, mb: 0.25 }}
           >
-            Comment
+            {copy.comment}
           </Typography>
           <Typography
             sx={{
@@ -88,7 +89,7 @@ export default function DecisionSummary({ task }) {
           <Typography
             sx={{ fontSize: '0.72rem', color: THEME_COLORS.textSecondary, mb: 0.5 }}
           >
-            Selected
+            {copy.selected}
           </Typography>
           <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
             {outputs.selected.map((item, index) => (
@@ -109,7 +110,7 @@ export default function DecisionSummary({ task }) {
           <Typography
             sx={{ fontSize: '0.72rem', color: THEME_COLORS.textSecondary, mb: 0.25 }}
           >
-            Edited content
+            {copy.editedContent}
           </Typography>
           <Box
             component="pre"

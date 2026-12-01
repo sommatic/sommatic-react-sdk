@@ -25,6 +25,7 @@ import { PlayArrow as PlayArrowIcon } from '@mui/icons-material';
 import { PlayCircle as PlayCircleIcon } from '@mui/icons-material';
 import { CheckCircle as CheckCircleIcon } from '@mui/icons-material';
 import { Cancel as CancelIcon } from '@mui/icons-material';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 // ─── Theme tokens ─────────────────────────────────────────────────────────────
 
@@ -34,16 +35,16 @@ const T = {
   error: '#FB7185',
   warning: '#F59E0B',
   purple: '#8B5CF6',
-  textPrimary: '#1F2937',
-  textSecondary: '#6B7280',
-  textTertiary: '#9CA3AF',
-  surfaceGray: '#F9FAFB',
-  border: '#E5E7EB',
+  textPrimary: 'var(--sommatic-text-primary, #1F2937)',
+  textSecondary: 'var(--sommatic-text-secondary, #6B7280)',
+  textTertiary: 'var(--sommatic-text-tertiary, #9CA3AF)',
+  surfaceGray: 'var(--sommatic-bg-muted, #F9FAFB)',
+  border: 'var(--sommatic-border, #E5E7EB)',
 };
 
 // ─── SLA countdown ────────────────────────────────────────────────────────────
 
-function formatSlaCountdown(dueAt) {
+function formatSlaCountdown(dueAt, copy, format) {
   if (!dueAt) return null;
 
   const now = Date.now();
@@ -56,43 +57,46 @@ function formatSlaCountdown(dueAt) {
 
   // Overdue
   if (diff < 0) {
-    const text = hours > 24 ? `Overdue by ${Math.floor(hours / 24)}d` : `Overdue by ${hours}h ${minutes}m`;
+    const text =
+      hours > 24
+        ? format(copy.overdueByDays, { days: Math.floor(hours / 24) })
+        : format(copy.overdueByHours, { hours, minutes });
     return { text, severity: 'error' };
   }
 
   // < 2h remaining → red danger
   if (diff < 2 * 3600000) {
-    return { text: `Due in ${hours}h ${minutes}m`, severity: 'error' };
+    return { text: format(copy.dueInHours, { hours, minutes }), severity: 'error' };
   }
 
   // 2h – 12h remaining → yellow warning
   if (diff < 12 * 3600000) {
-    return { text: `Due in ${hours}h ${minutes}m`, severity: 'warning' };
+    return { text: format(copy.dueInHours, { hours, minutes }), severity: 'warning' };
   }
 
   // > 12h remaining → green success
   if (hours >= 24) {
-    return { text: `Due in ${Math.floor(hours / 24)}d`, severity: 'success' };
+    return { text: format(copy.dueInDays, { days: Math.floor(hours / 24) }), severity: 'success' };
   }
 
-  return { text: `Due in ${hours}h ${minutes}m`, severity: 'success' };
+  return { text: format(copy.dueInHours, { hours, minutes }), severity: 'success' };
 }
 
 // ─── Transition config — icons match TaskManagerList ─────────────────────────
 
 const TRANSITION_CONFIG = {
   queued: [
-    { name: 'assign', label: 'Assign', icon: PersonAddAlt1Icon, color: T.textPrimary },
-    { name: 'claim', label: 'Claim', icon: PlayArrowIcon, color: T.textPrimary },
+    { name: 'assign', icon: PersonAddAlt1Icon, color: T.textPrimary },
+    { name: 'claim', icon: PlayArrowIcon, color: T.textPrimary },
   ],
-  assigned: [{ name: 'claim', label: 'Claim', icon: PlayArrowIcon, color: T.textPrimary }],
+  assigned: [{ name: 'claim', icon: PlayArrowIcon, color: T.textPrimary }],
   claimed: [
-    { name: 'start', label: 'Start', icon: PlayCircleIcon, color: T.textPrimary },
-    { name: 'reject', label: 'Reject', icon: CancelIcon, color: T.error },
+    { name: 'start', icon: PlayCircleIcon, color: T.textPrimary },
+    { name: 'reject', icon: CancelIcon, color: T.error },
   ],
   in_progress: [
-    { name: 'complete', label: 'Complete', icon: CheckCircleIcon, color: T.success },
-    { name: 'reject', label: 'Reject', icon: CancelIcon, color: T.error },
+    { name: 'complete', icon: CheckCircleIcon, color: T.success },
+    { name: 'reject', icon: CancelIcon, color: T.error },
   ],
 };
 
@@ -131,10 +135,13 @@ function slaSeverityStyle(severity) {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export default function TaskDetailHeader({ task, onTransition, onToggleEdit }) {
+  const { labels, intlLocale, format } = useSommaticLabels('tasks');
+  const copy = labels.detail.header;
   const [menuAnchor, setMenuAnchor] = useState(null);
 
   const statusName = task?.status?.name || 'queued';
-  const slaInfo = useMemo(() => formatSlaCountdown(task?.sla?.due_at), [task?.sla?.due_at]);
+  const statusTitle = copy.statuses[task?.status?.name] || task?.status?.title;
+  const slaInfo = useMemo(() => formatSlaCountdown(task?.sla?.due_at, copy, format), [task?.sla?.due_at, copy, format]);
   // HITL tasks must be resolved via the embedded Approval Gate, not via the
   // generic transitions menu — hide complete/reject for them.
   const hasHitl = !!task?.payload?.hitl;
@@ -145,7 +152,7 @@ export default function TaskDetailHeader({ task, onTransition, onToggleEdit }) {
   const assigneeName = resolveAssigneeName(task?.assignee);
 
   const fullDueDate = task?.sla?.due_at
-    ? new Date(Number(task.sla.due_at)).toLocaleString(undefined, {
+    ? new Date(Number(task.sla.due_at)).toLocaleString(intlLocale, {
         weekday: 'short',
         year: 'numeric',
         month: 'short',
@@ -157,7 +164,7 @@ export default function TaskDetailHeader({ task, onTransition, onToggleEdit }) {
 
   // Created — local time, from the entity timestamp (Unix ms string).
   const createdDate = task?.created?.timestamp
-    ? new Date(Number(task.created.timestamp)).toLocaleString(undefined, {
+    ? new Date(Number(task.created.timestamp)).toLocaleString(intlLocale, {
         year: 'numeric',
         month: 'short',
         day: 'numeric',
@@ -197,12 +204,12 @@ export default function TaskDetailHeader({ task, onTransition, onToggleEdit }) {
             pr: 1,
           }}
         >
-          {task?.title || 'Untitled Task'}
+          {task?.title || copy.untitledTask}
         </Typography>
 
         {transitions.length > 0 && (
           <>
-            <Tooltip title="Actions">
+            <Tooltip title={copy.actions}>
               <IconButton
                 size="small"
                 onClick={handleMenuOpen}
@@ -244,7 +251,7 @@ export default function TaskDetailHeader({ task, onTransition, onToggleEdit }) {
                       <IconComp sx={{ fontSize: 18, color: transition.color }} />
                     </ListItemIcon>
                     <ListItemText
-                      primary={transition.label}
+                      primary={copy.transitions[transition.name]}
                       primaryTypographyProps={{ fontSize: '0.85rem', fontWeight: 500, color: transition.color }}
                     />
                   </MenuItem>
@@ -258,10 +265,10 @@ export default function TaskDetailHeader({ task, onTransition, onToggleEdit }) {
       {/* ── Field rows ── */}
 
       {/* Status */}
-      <FieldRow label="Status" icon={<InfoOutlinedIcon sx={{ fontSize: 14, color: T.brandPrimary }} />}>
+      <FieldRow label={copy.status} icon={<InfoOutlinedIcon sx={{ fontSize: 14, color: T.brandPrimary }} />}>
         {task?.status?.title ? (
           <Chip
-            label={task.status.title}
+            label={statusTitle}
             size="small"
             sx={{
               ...chipTint(task.status.color, T.success),
@@ -277,7 +284,7 @@ export default function TaskDetailHeader({ task, onTransition, onToggleEdit }) {
 
       {/* Assignee */}
       <FieldRow
-        label="Assignee"
+        label={copy.assignee}
         icon={
           task?.assignee?.assignee_type === 'user' ? (
             <PersonIcon sx={{ fontSize: 14, color: T.brandPrimary }} />
@@ -302,7 +309,7 @@ export default function TaskDetailHeader({ task, onTransition, onToggleEdit }) {
       </FieldRow>
 
       {/* Project */}
-      <FieldRow label="Project" icon={<FolderOutlinedIcon sx={{ fontSize: 14, color: T.brandPrimary }} />}>
+      <FieldRow label={copy.project} icon={<FolderOutlinedIcon sx={{ fontSize: 14, color: T.brandPrimary }} />}>
         {projectLabel ? (
           <Chip
             label={projectLabel}
@@ -316,9 +323,9 @@ export default function TaskDetailHeader({ task, onTransition, onToggleEdit }) {
       </FieldRow>
 
       {/* Due Date — chip only with tooltip for full date */}
-      <FieldRow label="Due Date" icon={<CalendarTodayIcon sx={{ fontSize: 14, color: T.brandPrimary }} />}>
+      <FieldRow label={copy.dueDate} icon={<CalendarTodayIcon sx={{ fontSize: 14, color: T.brandPrimary }} />}>
         {slaInfo ? (
-          <Tooltip title={fullDueDate || 'No due date'} placement="top" arrow>
+          <Tooltip title={fullDueDate || copy.noDueDate} placement="top" arrow>
             <Chip
               size="small"
               icon={(() => {
@@ -341,12 +348,12 @@ export default function TaskDetailHeader({ task, onTransition, onToggleEdit }) {
             />
           </Tooltip>
         ) : (
-          <span style={{ color: T.textTertiary, fontSize: '0.82rem' }}>No due date</span>
+          <span style={{ color: T.textTertiary, fontSize: '0.82rem' }}>{copy.noDueDate}</span>
         )}
       </FieldRow>
 
       {/* Created — local time */}
-      <FieldRow label="Created" icon={<EventOutlinedIcon sx={{ fontSize: 14, color: T.brandPrimary }} />}>
+      <FieldRow label={copy.created} icon={<EventOutlinedIcon sx={{ fontSize: 14, color: T.brandPrimary }} />}>
         {createdDate ? (
           <span style={{ color: T.textPrimary, fontSize: '0.82rem' }}>{createdDate}</span>
         ) : (
@@ -355,7 +362,7 @@ export default function TaskDetailHeader({ task, onTransition, onToggleEdit }) {
       </FieldRow>
 
       {/* Tags (Type + Priority) */}
-      <FieldRow label="Tags" icon={<LabelIcon sx={{ fontSize: 14, color: T.brandPrimary }} />}>
+      <FieldRow label={copy.tags} icon={<LabelIcon sx={{ fontSize: 14, color: T.brandPrimary }} />}>
         <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
           {task?.type?.title && (
             <Chip

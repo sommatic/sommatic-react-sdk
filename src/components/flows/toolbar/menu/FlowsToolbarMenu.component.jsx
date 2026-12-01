@@ -1,5 +1,6 @@
 import React from "react";
 import { Menu, MenuItem, ListItemText, Divider } from "@mui/material";
+import { useSommaticLabels } from "../../../../i18n/SommaticLocale.context.jsx";
 
 function FlowsToolbarMenuComponent({
   anchorEl,
@@ -14,7 +15,8 @@ function FlowsToolbarMenuComponent({
   onArchive,
 }) {
   // Hooks
-  // ...
+  const { labels } = useSommaticLabels("flows");
+  const copy = labels.toolbarMenu;
 
   // Models
   // ...
@@ -63,33 +65,33 @@ function FlowsToolbarMenuComponent({
       }}
     >
       <MenuItem onClick={() => handleAction(onDuplicate)}>
-        <ListItemText>Duplicate</ListItemText>
+        <ListItemText>{copy.duplicate}</ListItemText>
       </MenuItem>
 
       <MenuItem onClick={() => handleAction(onDownload)}>
-        <ListItemText>Download</ListItemText>
+        <ListItemText>{copy.download}</ListItemText>
       </MenuItem>
 
       <MenuItem onClick={() => handleAction(onRename)}>
-        <ListItemText>Rename</ListItemText>
+        <ListItemText>{copy.rename}</ListItemText>
       </MenuItem>
 
       <MenuItem onClick={() => handleAction(onImportFile)}>
-        <ListItemText>Import from File...</ListItemText>
+        <ListItemText>{copy.importFile}</ListItemText>
       </MenuItem>
 
       <MenuItem onClick={() => handleAction(onPushGit)} disabled>
-        <ListItemText sx={{ color: "#777" }}>Push to Git</ListItemText>
+        <ListItemText sx={{ color: "#777" }}>{copy.pushGit}</ListItemText>
       </MenuItem>
 
       <MenuItem onClick={() => handleAction(onSettings)}>
-        <ListItemText>Settings</ListItemText>
+        <ListItemText>{copy.settings}</ListItemText>
       </MenuItem>
 
       <Divider sx={{ borderColor: "rgba(255,255,255,0.1)" }} />
 
       <MenuItem onClick={() => handleAction(onArchive)}>
-        <ListItemText sx={{ color: "#FF6F5C" }}>Archive</ListItemText>
+        <ListItemText sx={{ color: "#FF6F5C" }}>{copy.archive}</ListItemText>
       </MenuItem>
     </Menu>
   );

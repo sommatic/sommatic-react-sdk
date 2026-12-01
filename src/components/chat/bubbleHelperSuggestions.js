@@ -12,112 +12,115 @@ import { AddTask as AddTaskIcon } from '@mui/icons-material';
 import { Apps as AppsIcon } from '@mui/icons-material';
 import { Person as PersonIcon } from '@mui/icons-material';
 import { AccountTree as AccountTreeIcon } from '@mui/icons-material';
+import { commandCenterLabels } from '../../i18n/dictionaries/command-center.labels.js';
 
 const BUBBLE_HELPER_GROUPS = [
   {
     routePatterns: ['dashboard'],
     suggestions: [
-      { text: "What's on this page?", icon: SearchIcon },
-      { text: 'Do I have any pending tasks?', icon: TaskAltIcon },
-      { text: 'Show me a summary of my current scope', icon: ExploreIcon },
-      { text: 'Navigate to project management', icon: NearMeIcon },
-      { text: 'What capabilities does the Command Center have?', icon: BoltIcon },
+      { key: 'whatsOnPage', icon: SearchIcon },
+      { key: 'pendingTasks', icon: TaskAltIcon },
+      { key: 'scopeSummary', icon: ExploreIcon },
+      { key: 'goToProjects', icon: NearMeIcon },
+      { key: 'commandCenterCapabilities', icon: BoltIcon },
     ],
   },
   {
     routePatterns: ['project/management', 'project'],
     suggestions: [
-      { text: 'List all the data available on this page', icon: ViewListIcon },
-      { text: 'What actions can I take here?', icon: BoltIcon },
-      { text: 'Help me find a specific project', icon: SearchIcon },
-      { text: 'Show me the page outline', icon: DescriptionIcon },
-      { text: 'What surfaces are available on this page?', icon: WidgetsIcon },
+      { key: 'listPageData', icon: ViewListIcon },
+      { key: 'actionsHere', icon: BoltIcon },
+      { key: 'findProject', icon: SearchIcon },
+      { key: 'pageOutline', icon: DescriptionIcon },
+      { key: 'pageSurfaces', icon: WidgetsIcon },
     ],
   },
   {
     routePatterns: ['workflow-orchestration', 'flow-design'],
     suggestions: [
-      { text: 'Describe the workflows visible here', icon: AccountTreeIcon },
-      { text: 'What capabilities are available?', icon: BoltIcon },
-      { text: 'Show me the control plane overview', icon: ExploreIcon },
-      { text: 'What actions can I perform on this page?', icon: WidgetsIcon },
-      { text: 'Navigate to the operators list', icon: NearMeIcon },
+      { key: 'describeWorkflows', icon: AccountTreeIcon },
+      { key: 'availableCapabilities', icon: BoltIcon },
+      { key: 'controlPlaneOverview', icon: ExploreIcon },
+      { key: 'pageActions', icon: WidgetsIcon },
+      { key: 'goToOperators', icon: NearMeIcon },
     ],
   },
   {
     routePatterns: ['identity/organization', 'identity/users'],
     suggestions: [
-      { text: 'What data is on this page?', icon: SearchIcon },
-      { text: 'List the forms and fields I can interact with', icon: ViewListIcon },
-      { text: 'Help me fill out this form', icon: EditNoteIcon },
-      { text: 'Show me available surfaces', icon: WidgetsIcon },
-      { text: 'What actions can I take here?', icon: BoltIcon },
+      { key: 'pageData', icon: SearchIcon },
+      { key: 'formsAndFields', icon: ViewListIcon },
+      { key: 'fillForm', icon: EditNoteIcon },
+      { key: 'availableSurfaces', icon: WidgetsIcon },
+      { key: 'actionsHere', icon: BoltIcon },
     ],
   },
   {
     routePatterns: ['work-management', 'task'],
     suggestions: [
-      { text: 'Show me my task inbox', icon: TaskAltIcon },
-      { text: 'Do I have any tasks to claim?', icon: SearchIcon },
-      { text: 'What are the details of my current task?', icon: DescriptionIcon },
-      { text: 'Help me complete this task', icon: EditNoteIcon },
-      { text: 'Create a new task', icon: AddTaskIcon },
+      { key: 'taskInbox', icon: TaskAltIcon },
+      { key: 'tasksToClaim', icon: SearchIcon },
+      { key: 'currentTaskDetails', icon: DescriptionIcon },
+      { key: 'completeTask', icon: EditNoteIcon },
+      { key: 'createTask', icon: AddTaskIcon },
     ],
   },
   {
     routePatterns: ['cognitive-infrastructure'],
     suggestions: [
-      { text: 'What cognitive tools are configured?', icon: SmartToyIcon },
-      { text: 'List the available agent profiles', icon: ViewListIcon },
-      { text: 'What capabilities does the Command Center have?', icon: BoltIcon },
-      { text: 'Show me the prompt templates', icon: DescriptionIcon },
-      { text: 'Navigate to the LLM providers', icon: NearMeIcon },
+      { key: 'cognitiveTools', icon: SmartToyIcon },
+      { key: 'agentProfiles', icon: ViewListIcon },
+      { key: 'commandCenterCapabilities', icon: BoltIcon },
+      { key: 'promptTemplates', icon: DescriptionIcon },
+      { key: 'goToLlmProviders', icon: NearMeIcon },
     ],
   },
   {
     routePatterns: ['chat', 'conversation'],
     suggestions: [
-      { text: 'What can the Command Center do?', icon: BoltIcon },
-      { text: 'Show me my available capabilities', icon: ExploreIcon },
-      { text: 'Navigate to the dashboard', icon: NearMeIcon },
-      { text: 'Do I have any pending tasks?', icon: TaskAltIcon },
-      { text: 'What is on this page?', icon: SearchIcon },
+      { key: 'commandCenterAbilities', icon: BoltIcon },
+      { key: 'myCapabilities', icon: ExploreIcon },
+      { key: 'goToDashboard', icon: NearMeIcon },
+      { key: 'pendingTasks', icon: TaskAltIcon },
+      { key: 'whatIsOnPage', icon: SearchIcon },
     ],
   },
   {
     routePatterns: ['account', 'profile'],
     suggestions: [
-      { text: 'What information is on this page?', icon: PersonIcon },
-      { text: 'Help me update my profile fields', icon: EditNoteIcon },
-      { text: 'What forms can I interact with here?', icon: WidgetsIcon },
-      { text: 'Navigate to the dashboard', icon: NearMeIcon },
-      { text: 'Show me the page outline', icon: DescriptionIcon },
+      { key: 'pageInformation', icon: PersonIcon },
+      { key: 'updateProfile', icon: EditNoteIcon },
+      { key: 'interactiveForms', icon: WidgetsIcon },
+      { key: 'goToDashboard', icon: NearMeIcon },
+      { key: 'pageOutline', icon: DescriptionIcon },
     ],
   },
   {
     routePatterns: ['app-engine'],
     suggestions: [
-      { text: 'What apps are available here?', icon: AppsIcon },
-      { text: 'Show me the page outline', icon: DescriptionIcon },
-      { text: 'What actions can I take on this page?', icon: BoltIcon },
-      { text: 'List the surfaces I can interact with', icon: WidgetsIcon },
-      { text: 'Navigate to the dashboard', icon: NearMeIcon },
+      { key: 'availableApps', icon: AppsIcon },
+      { key: 'pageOutline', icon: DescriptionIcon },
+      { key: 'pageActionsHere', icon: BoltIcon },
+      { key: 'interactiveSurfaces', icon: WidgetsIcon },
+      { key: 'goToDashboard', icon: NearMeIcon },
     ],
   },
 ];
 
 const FALLBACK_SUGGESTIONS = [
-  { text: "What's on this page?", icon: SearchIcon },
-  { text: 'What can I do here?', icon: BoltIcon },
-  { text: 'Show me my pending tasks', icon: TaskAltIcon },
-  { text: 'What capabilities does the Command Center have?', icon: ExploreIcon },
-  { text: 'Navigate to the dashboard', icon: NearMeIcon },
-  { text: 'Describe the current scope', icon: DescriptionIcon },
+  { key: 'whatsOnPage', icon: SearchIcon },
+  { key: 'whatCanIDo', icon: BoltIcon },
+  { key: 'myPendingTasks', icon: TaskAltIcon },
+  { key: 'commandCenterCapabilities', icon: ExploreIcon },
+  { key: 'goToDashboard', icon: NearMeIcon },
+  { key: 'describeScope', icon: DescriptionIcon },
 ];
 
-export function selectBubbleHelpers(pathname, count = 4) {
+export function selectBubbleHelpers(pathname, count = 4, suggestionLabels = commandCenterLabels.en.suggestions) {
+  const resolveText = (item) => ({ ...item, text: suggestionLabels?.[item.key] || commandCenterLabels.en.suggestions[item.key] });
+
   if (!pathname) {
-    return FALLBACK_SUGGESTIONS.slice(0, count);
+    return FALLBACK_SUGGESTIONS.slice(0, count).map(resolveText);
   }
 
   const lowerPath = pathname.toLowerCase();
@@ -126,8 +129,9 @@ export function selectBubbleHelpers(pathname, count = 4) {
     group.routePatterns.some((pattern) => lowerPath.includes(pattern.toLowerCase())),
   );
 
-  let pool =
-    matchingGroups.length > 0 ? matchingGroups.flatMap((group) => group.suggestions) : [...FALLBACK_SUGGESTIONS];
+  let pool = (
+    matchingGroups.length > 0 ? matchingGroups.flatMap((group) => group.suggestions) : [...FALLBACK_SUGGESTIONS]
+  ).map(resolveText);
 
   const seen = new Set();
   pool = pool.filter((item) => {

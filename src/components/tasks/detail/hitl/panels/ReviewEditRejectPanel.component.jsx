@@ -1,8 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { Box, Button, TextField, Typography } from '@mui/material';
 import { THEME_COLORS as T } from '../theme.js';
+import { useSommaticLabels } from '../../../../../i18n/SommaticLocale.context.jsx';
 
 export default function ReviewEditRejectPanel({ hitl, onSubmit, isSubmitting, canSubmit = true }) {
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.detail.hitl;
   const content = hitl?.content || {};
   const editable = content.editable !== false;
 
@@ -16,8 +19,8 @@ export default function ReviewEditRejectPanel({ hitl, onSubmit, isSubmitting, ca
   const [body, setBody] = useState(originalBody);
   const [comment, setComment] = useState('');
 
-  const title = hitl?.title || 'Review content';
-  const description = hitl?.description || 'Approve, edit, or reject the generated content.';
+  const title = hitl?.title || copy.reviewTitle;
+  const description = hitl?.description || copy.reviewDescription;
   const hasEdits = body !== originalBody;
 
   const handleSubmit = (decision) => {
@@ -65,7 +68,7 @@ export default function ReviewEditRejectPanel({ hitl, onSubmit, isSubmitting, ca
         />
       ) : (
         <Typography sx={{ fontSize: '0.82rem', color: T.textSecondary, fontStyle: 'italic' }}>
-          No content provided in HITL payload.
+          {copy.noContent}
         </Typography>
       )}
 
@@ -74,7 +77,7 @@ export default function ReviewEditRejectPanel({ hitl, onSubmit, isSubmitting, ca
         multiline
         rows={2}
         size="small"
-        label="Comment (optional)"
+        label={copy.commentOptional}
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         disabled={isSubmitting}
@@ -103,7 +106,7 @@ export default function ReviewEditRejectPanel({ hitl, onSubmit, isSubmitting, ca
       >
         {!canSubmit && (
           <Typography sx={{ fontSize: '0.72rem', color: T.textSecondary }}>
-            Fill required outputs to continue
+            {copy.fillRequiredOutputs}
           </Typography>
         )}
         <Button
@@ -119,7 +122,7 @@ export default function ReviewEditRejectPanel({ hitl, onSubmit, isSubmitting, ca
             '&:hover': { borderColor: T.errorDark, backgroundColor: 'rgba(159,18,57,0.04)' },
           }}
         >
-          Reject
+          {copy.reject}
         </Button>
         {editable && hasEdits && (
           <Button
@@ -138,7 +141,7 @@ export default function ReviewEditRejectPanel({ hitl, onSubmit, isSubmitting, ca
               },
             }}
           >
-            Submit edits
+            {copy.submitEdits}
           </Button>
         )}
         <Button
@@ -154,7 +157,7 @@ export default function ReviewEditRejectPanel({ hitl, onSubmit, isSubmitting, ca
             '&:hover': { backgroundColor: T.success, boxShadow: 'none' },
           }}
         >
-          Approve original
+          {copy.approveOriginal}
         </Button>
       </Box>
     </Box>

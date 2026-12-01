@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Box, Button, Chip, TextField, Typography } from '@mui/material';
 import { THEME_COLORS as T } from '../theme.js';
+import { useSommaticLabels } from '../../../../../i18n/SommaticLocale.context.jsx';
 
 const RISK_COLORS = {
   low: T.successDark,
@@ -10,11 +11,13 @@ const RISK_COLORS = {
 };
 
 export default function ToolApprovalPanel({ hitl, onSubmit, isSubmitting, canSubmit = true }) {
+  const { labels, format } = useSommaticLabels('tasks');
+  const copy = labels.detail.hitl;
   const [comment, setComment] = useState('');
 
   const tool = hitl?.tool || {};
-  const title = hitl?.title || `Allow tool: ${tool.name || 'unknown'}?`;
-  const description = hitl?.description || 'An agent requests permission to call this tool.';
+  const title = hitl?.title || format(copy.toolTitle, { name: tool.name || copy.unknown });
+  const description = hitl?.description || copy.toolDescription;
   const riskLevel = tool.risk_level || 'medium';
   const riskColor = RISK_COLORS[riskLevel] || RISK_COLORS.medium;
 
@@ -39,7 +42,7 @@ export default function ToolApprovalPanel({ hitl, onSubmit, isSubmitting, canSub
 
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
         <Chip
-          label={tool.name || 'unknown'}
+          label={tool.name || copy.unknown}
           size="small"
           sx={{
             fontSize: '0.75rem',
@@ -50,7 +53,7 @@ export default function ToolApprovalPanel({ hitl, onSubmit, isSubmitting, canSub
           }}
         />
         <Chip
-          label={riskLevel}
+          label={copy.riskLevels[riskLevel] || riskLevel}
           size="small"
           sx={{
             fontSize: '0.7rem',
@@ -88,7 +91,7 @@ export default function ToolApprovalPanel({ hitl, onSubmit, isSubmitting, canSub
         multiline
         rows={2}
         size="small"
-        label="Comment (optional)"
+        label={copy.commentOptional}
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         disabled={isSubmitting}
@@ -116,7 +119,7 @@ export default function ToolApprovalPanel({ hitl, onSubmit, isSubmitting, canSub
       >
         {!canSubmit && (
           <Typography sx={{ fontSize: '0.72rem', color: T.textSecondary }}>
-            Fill required outputs to continue
+            {copy.fillRequiredOutputs}
           </Typography>
         )}
         <Button
@@ -132,7 +135,7 @@ export default function ToolApprovalPanel({ hitl, onSubmit, isSubmitting, canSub
             '&:hover': { borderColor: T.errorDark, backgroundColor: 'rgba(159,18,57,0.04)' },
           }}
         >
-          Deny
+          {copy.deny}
         </Button>
         <Button
           variant="contained"
@@ -147,7 +150,7 @@ export default function ToolApprovalPanel({ hitl, onSubmit, isSubmitting, canSub
             '&:hover': { backgroundColor: T.success, boxShadow: 'none' },
           }}
         >
-          Allow
+          {copy.allow}
         </Button>
       </Box>
     </Box>

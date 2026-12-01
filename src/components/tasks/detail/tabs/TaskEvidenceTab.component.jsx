@@ -24,15 +24,16 @@ import { Timeline as TimelineIcon } from '@mui/icons-material';
 import { Checklist as ChecklistIcon } from '@mui/icons-material';
 import { InfoOutlined as InfoOutlinedIcon } from '@mui/icons-material';
 import { Visibility as VisibilityIcon } from '@mui/icons-material';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
 const KIND_CONFIG = {
-  summary: { icon: SummarizeIcon, label: 'Summary', color: '#1976d2' },
-  task_context: { icon: InfoOutlinedIcon, label: 'Task Context', color: '#7b1fa2' },
-  financial_summary: { icon: AttachMoneyIcon, label: 'Financial Summary', color: '#2e7d32' },
-  entity_snapshot: { icon: StorageIcon, label: 'Entity Snapshot', color: '#455a64' },
-  activity_timeline: { icon: TimelineIcon, label: 'Activity Timeline', color: '#0288d1' },
-  recommended_next_steps: { icon: ChecklistIcon, label: 'Recommended Steps', color: '#f57c00' },
-  viewport_overview: { icon: VisibilityIcon, label: 'Viewport Overview', color: '#546e7a' },
+  summary: { icon: SummarizeIcon, color: '#1976d2' },
+  task_context: { icon: InfoOutlinedIcon, color: '#7b1fa2' },
+  financial_summary: { icon: AttachMoneyIcon, color: '#2e7d32' },
+  entity_snapshot: { icon: StorageIcon, color: '#455a64' },
+  activity_timeline: { icon: TimelineIcon, color: '#0288d1' },
+  recommended_next_steps: { icon: ChecklistIcon, color: '#f57c00' },
+  viewport_overview: { icon: VisibilityIcon, color: '#546e7a' },
 };
 
 function SummaryCard({ payload }) {
@@ -44,6 +45,8 @@ function SummaryCard({ payload }) {
 }
 
 function FinancialSummaryCard({ payload }) {
+  const { intlLocale } = useSommaticLabels('tasks');
+
   if (!payload) {
     return null;
   }
@@ -57,7 +60,7 @@ function FinancialSummaryCard({ payload }) {
               {key.replace(/_/g, ' ')}
             </TableCell>
             <TableCell sx={{ fontSize: '0.8rem', fontWeight: 500, py: 0.5, px: 1 }}>
-              {typeof value === 'number' ? value.toLocaleString() : String(value)}
+              {typeof value === 'number' ? value.toLocaleString(intlLocale) : String(value)}
             </TableCell>
           </TableRow>
         ))}
@@ -102,6 +105,7 @@ function EntitySnapshotCard({ payload }) {
 }
 
 function ActivityTimelineCard({ payload }) {
+  const { intlLocale } = useSommaticLabels('tasks');
   const events = payload?.last_events || [];
 
   return (
@@ -123,7 +127,7 @@ function ActivityTimelineCard({ payload }) {
             secondary={
               <>
                 {event.actor?.name || event.actor?.type || ''}
-                {event.timestamp && ` · ${new Date(Number(event.timestamp)).toLocaleString()}`}
+                {event.timestamp && ` · ${new Date(Number(event.timestamp)).toLocaleString(intlLocale)}`}
               </>
             }
             primaryTypographyProps={{ fontSize: '0.8rem' }}
@@ -173,8 +177,11 @@ function DefaultCard({ payload }) {
 }
 
 function EvidenceCard({ block }) {
+  const { labels } = useSommaticLabels('tasks');
+  const kindLabels = labels.detail.evidence.kinds;
   const [expanded, setExpanded] = useState(true);
-  const config = KIND_CONFIG[block.kind] || { icon: InfoOutlinedIcon, label: block.kind, color: '#757575' };
+  const config = KIND_CONFIG[block.kind] || { icon: InfoOutlinedIcon, color: '#757575' };
+  const kindLabel = kindLabels[block.kind] || block.kind;
   const IconComponent = config.icon;
 
   const renderContent = () => {
@@ -208,12 +215,12 @@ function EvidenceCard({ block }) {
           px: 1.5,
           py: 0.75,
           cursor: 'pointer',
-          '&:hover': { backgroundColor: '#f5f7f9' },
+          '&:hover': { backgroundColor: 'var(--sommatic-bg-hover, #f5f7f9)' },
         }}
       >
         <IconComponent sx={{ fontSize: 16, color: config.color }} />
         <Typography variant="caption" sx={{ fontWeight: 600, flex: 1 }}>
-          {config.label}
+          {kindLabel}
         </Typography>
         <IconButton size="small" sx={{ p: 0 }}>
           {expanded ? <ExpandLessIcon sx={{ fontSize: 16 }} /> : <ExpandMoreIcon sx={{ fontSize: 16 }} />}
@@ -229,13 +236,15 @@ function EvidenceCard({ block }) {
 }
 
 export default function TaskEvidenceTab({ task }) {
+  const { labels } = useSommaticLabels('tasks');
+  const copy = labels.detail.evidence;
   const evidence = task?.payload?.evidence || [];
 
   if (evidence.length === 0) {
     return (
       <Box sx={{ py: 2, textAlign: 'center' }}>
         <Typography variant="body2" color="text.secondary">
-          No evidence blocks attached to this task.
+          {copy.empty}
         </Typography>
       </Box>
     );

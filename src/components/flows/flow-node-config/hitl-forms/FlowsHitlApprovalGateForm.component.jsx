@@ -9,6 +9,7 @@ import {
   Typography,
 } from '@mui/material';
 import { APPROVAL_TYPES, HITL_EXTRAS_TEMPLATES } from '../../../../constants/hitl-approval-types.js';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 import HitlDynamicFields from '../../../tasks/create/HitlDynamicFields.component.jsx';
 
 const labelSx = { color: '#9E9E9E', fontSize: '0.78rem', mb: 0.5, display: 'block' };
@@ -34,6 +35,9 @@ const ColorDot = ({ color }) => (
 );
 
 export default function FlowsHitlApprovalGateForm({ config = {}, onChange }) {
+  const { labels } = useSommaticLabels('flows');
+  const copy = labels.nodeConfig.approvalGateForm;
+
   const approvalTypeName = config.approval_type?.name || '';
 
   const setField = (field, value) => onChange({ ...config, [field]: value });
@@ -53,7 +57,7 @@ export default function FlowsHitlApprovalGateForm({ config = {}, onChange }) {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, p: 2 }}>
       <Box>
-        <Typography sx={labelSx}>Approval Type *</Typography>
+        <Typography sx={labelSx}>{copy.approvalType}</Typography>
         <FormControl fullWidth size="small" sx={inputSx}>
           <Select
             value={approvalTypeName}
@@ -61,7 +65,7 @@ export default function FlowsHitlApprovalGateForm({ config = {}, onChange }) {
             displayEmpty
           >
             <MenuItem value="" disabled>
-              <em>Select approval type</em>
+              <em>{copy.selectApprovalType}</em>
             </MenuItem>
             {APPROVAL_TYPES.map((a) => (
               <MenuItem key={a.name} value={a.name}>
@@ -76,19 +80,19 @@ export default function FlowsHitlApprovalGateForm({ config = {}, onChange }) {
       </Box>
 
       <Box>
-        <Typography sx={labelSx}>Title *</Typography>
+        <Typography sx={labelSx}>{copy.title}</Typography>
         <TextField
           fullWidth
           size="small"
           value={config.title || ''}
           onChange={(e) => setField('title', e.target.value)}
           sx={inputSx}
-          placeholder="Approve deletion of customer X?"
+          placeholder={copy.titlePlaceholder}
         />
       </Box>
 
       <Box>
-        <Typography sx={labelSx}>Description</Typography>
+        <Typography sx={labelSx}>{copy.description}</Typography>
         <TextField
           fullWidth
           multiline
@@ -97,7 +101,7 @@ export default function FlowsHitlApprovalGateForm({ config = {}, onChange }) {
           value={config.description || ''}
           onChange={(e) => setField('description', e.target.value)}
           sx={inputSx}
-          placeholder="Context shown to the approver inside the task detail."
+          placeholder={copy.descriptionPlaceholder}
         />
       </Box>
 
@@ -109,7 +113,7 @@ export default function FlowsHitlApprovalGateForm({ config = {}, onChange }) {
           p: 2,
         }}
       >
-        <Typography sx={{ ...labelSx, fontWeight: 600 }}>Subtype configuration</Typography>
+        <Typography sx={{ ...labelSx, fontWeight: 600 }}>{copy.subtypeConfiguration}</Typography>
         {approvalTypeName ? (
           <HitlDynamicFields
             approvalTypeName={approvalTypeName}
@@ -119,7 +123,7 @@ export default function FlowsHitlApprovalGateForm({ config = {}, onChange }) {
           />
         ) : (
           <Typography sx={{ color: '#9E9E9E', fontSize: '0.78rem', fontStyle: 'italic' }}>
-            Select an approval type to configure subtype-specific fields.
+            {copy.selectTypeHint}
           </Typography>
         )}
       </Box>

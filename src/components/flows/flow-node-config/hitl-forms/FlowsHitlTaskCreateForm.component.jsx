@@ -10,6 +10,7 @@ import {
 } from '@mui/material';
 import { Person as PersonIcon, Business as BusinessIcon } from '@mui/icons-material';
 import { useAuth } from '@veripass/react-sdk';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 import WorkManagementTaskService from '../../../../services/work-management/task/task.service.js';
 import IdentityUserManagementService from '../../../../services/identity/user/user-management.service.js';
 
@@ -43,6 +44,8 @@ const ColorDot = ({ color }) => (
 
 export default function FlowsHitlTaskCreateForm({ config = {}, onChange }) {
   const { user } = useAuth();
+  const { labels } = useSommaticLabels('flows');
+  const copy = labels.nodeConfig.taskCreateForm;
 
   const [taskTypes, setTaskTypes] = useState([]);
   const [taskPriorities, setTaskPriorities] = useState([]);
@@ -132,13 +135,13 @@ export default function FlowsHitlTaskCreateForm({ config = {}, onChange }) {
       }}
     >
       <Box>
-        <Typography sx={labelSx}>Organization ID</Typography>
+        <Typography sx={labelSx}>{copy.organizationId}</Typography>
         <TextField
           fullWidth
           size="small"
           value={config.organization_id || ''}
           onChange={(e) => setField('organization_id', e.target.value)}
-          placeholder="Leave empty to use auth.organization_id"
+          placeholder={copy.organizationIdPlaceholder}
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
@@ -151,7 +154,7 @@ export default function FlowsHitlTaskCreateForm({ config = {}, onChange }) {
       </Box>
 
       <Box>
-        <Typography sx={labelSx}>Task Title *</Typography>
+        <Typography sx={labelSx}>{copy.taskTitle}</Typography>
         <TextField
           fullWidth
           size="small"
@@ -162,7 +165,7 @@ export default function FlowsHitlTaskCreateForm({ config = {}, onChange }) {
       </Box>
 
       <Box>
-        <Typography sx={labelSx}>Description</Typography>
+        <Typography sx={labelSx}>{copy.description}</Typography>
         <TextField
           fullWidth
           multiline
@@ -170,13 +173,13 @@ export default function FlowsHitlTaskCreateForm({ config = {}, onChange }) {
           maxRows={10}
           value={config.description || ''}
           onChange={(e) => setField('description', e.target.value)}
-          placeholder="Detailed instructions for the assignee"
+          placeholder={copy.descriptionPlaceholder}
           sx={inputSx}
         />
       </Box>
 
       <Box>
-        <Typography sx={labelSx}>Task Type *</Typography>
+        <Typography sx={labelSx}>{copy.taskType}</Typography>
         <Autocomplete
           fullWidth
           size="small"
@@ -196,7 +199,7 @@ export default function FlowsHitlTaskCreateForm({ config = {}, onChange }) {
           renderInput={(params) => (
             <TextField
               {...params}
-              placeholder="Select task type"
+              placeholder={copy.selectTaskType}
               InputProps={{
                 ...params.InputProps,
                 startAdornment: (
@@ -217,7 +220,7 @@ export default function FlowsHitlTaskCreateForm({ config = {}, onChange }) {
       </Box>
 
       <Box>
-        <Typography sx={labelSx}>Priority *</Typography>
+        <Typography sx={labelSx}>{copy.priority}</Typography>
         <Autocomplete
           fullWidth
           size="small"
@@ -237,7 +240,7 @@ export default function FlowsHitlTaskCreateForm({ config = {}, onChange }) {
           renderInput={(params) => (
             <TextField
               {...params}
-              placeholder="Select priority"
+              placeholder={copy.selectPriority}
               InputProps={{
                 ...params.InputProps,
                 startAdornment: (
@@ -258,7 +261,7 @@ export default function FlowsHitlTaskCreateForm({ config = {}, onChange }) {
       </Box>
 
       <Box>
-        <Typography sx={labelSx}>Assignee *</Typography>
+        <Typography sx={labelSx}>{copy.assignee}</Typography>
         <FormControlLabel
           sx={{ mb: 0.5, '& .MuiFormControlLabel-label': { color: '#E0E0E0', fontSize: '0.82rem' } }}
           control={
@@ -269,7 +272,7 @@ export default function FlowsHitlTaskCreateForm({ config = {}, onChange }) {
               sx={{ color: '#9E9E9E', '&.Mui-checked': { color: '#FF6F5C' } }}
             />
           }
-          label="Assign to me"
+          label={copy.assignToMe}
         />
         <Autocomplete
           fullWidth
@@ -315,7 +318,7 @@ export default function FlowsHitlTaskCreateForm({ config = {}, onChange }) {
           renderInput={(params) => (
             <TextField
               {...params}
-              placeholder={assignToMe ? 'Using current user' : 'Search users...'}
+              placeholder={assignToMe ? copy.usingCurrentUser : copy.searchUsers}
               InputProps={{
                 ...params.InputProps,
                 startAdornment: (
@@ -334,7 +337,7 @@ export default function FlowsHitlTaskCreateForm({ config = {}, onChange }) {
       </Box>
 
       <Box>
-        <Typography sx={labelSx}>Due date (ISO 8601)</Typography>
+        <Typography sx={labelSx}>{copy.dueDate}</Typography>
         <TextField
           fullWidth
           size="small"
@@ -355,7 +358,7 @@ export default function FlowsHitlTaskCreateForm({ config = {}, onChange }) {
             sx={{ color: '#9E9E9E', '&.Mui-checked': { color: '#FF6F5C' } }}
           />
         }
-        label="Enable reminders"
+        label={copy.enableReminders}
       />
 
       <FormControlLabel
@@ -368,7 +371,7 @@ export default function FlowsHitlTaskCreateForm({ config = {}, onChange }) {
             sx={{ color: '#9E9E9E', '&.Mui-checked': { color: '#FF6F5C' } }}
           />
         }
-        label="Has Human Approval (requires downstream Human Approval Gate node)"
+        label={copy.hasHumanApproval}
       />
     </Box>
   );

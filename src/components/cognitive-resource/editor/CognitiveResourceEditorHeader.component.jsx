@@ -4,6 +4,7 @@ import { SaveOutlined as SaveOutlinedIcon } from '@mui/icons-material';
 import { PublishOutlined as PublishOutlinedIcon } from '@mui/icons-material';
 import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
 import styled from 'styled-components';
+import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 import KnowledgeResourceTypeBadge from '../KnowledgeResourceTypeBadge.component.jsx';
 import KnowledgeResourceStatusBadge from '../KnowledgeResourceStatusBadge.component.jsx';
@@ -13,8 +14,8 @@ const HeaderContainer = styled.header`
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  border-bottom: 1px solid #e5e7eb;
-  background: #ffffff;
+  border-bottom: 1px solid var(--sommatic-border, #e5e7eb);
+  background: var(--sommatic-bg-surface, #ffffff);
   min-height: 56px;
 `;
 
@@ -37,7 +38,7 @@ const ResourceName = styled.h5`
   margin: 0;
   font-weight: 600;
   font-size: 1rem;
-  color: #1f2937;
+  color: var(--sommatic-text-primary, #1f2937);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -52,11 +53,14 @@ function CognitiveResourceEditorHeader({
   onBack,
   ui = {},
 }) {
+  const { labels } = useSommaticLabels('cognitiveResource');
+  const common = labels.common || {};
+
   if (!resource) {
     return null;
   }
 
-  const resourceName = resource.name || ui?.defaultName || 'Untitled Resource';
+  const resourceName = resource.name || ui?.defaultName || common.untitledResource;
 
   return (
     <HeaderContainer>
@@ -67,14 +71,14 @@ function CognitiveResourceEditorHeader({
             onClick={onBack}
             size="small"
             sx={{
-              color: '#6B7280',
+              color: 'var(--sommatic-text-secondary, #6B7280)',
               textTransform: 'none',
               fontWeight: 500,
               fontSize: '0.85rem',
               minWidth: 'auto',
             }}
           >
-            {ui?.backLabel || 'Back'}
+            {ui?.backLabel || common.back}
           </Button>
         )}
 
@@ -85,7 +89,7 @@ function CognitiveResourceEditorHeader({
 
         {isDirty && (
           <Chip
-            label={ui?.unsavedLabel || 'Unsaved changes'}
+            label={ui?.unsavedLabel || labels.editorHeader?.unsaved}
             size="small"
             sx={{
               backgroundColor: '#FEF3C7',
@@ -118,7 +122,7 @@ function CognitiveResourceEditorHeader({
               },
             }}
           >
-            {isSaving ? (ui?.savingLabel || 'Saving...') : (ui?.saveLabel || 'Save')}
+            {isSaving ? ui?.savingLabel || common.saving : ui?.saveLabel || common.save}
           </Button>
         )}
 
@@ -139,7 +143,7 @@ function CognitiveResourceEditorHeader({
               },
             }}
           >
-            {ui?.publishLabel || 'Publish'}
+            {ui?.publishLabel || common.publish}
           </Button>
         )}
       </HeaderRight>

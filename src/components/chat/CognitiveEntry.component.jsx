@@ -34,11 +34,12 @@ import {
 } from '@services';
 
 import { fetchMultipleEntities, updateEntityRecord } from '@services/utils/entityServiceAdapter';
+import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
 
 import './styles.css';
 
 const StyledInsertDriveFileIcon = styled(InsertDriveFileIcon)`
-  color: #6b7280;
+  color: var(--sommatic-text-secondary, #6b7280);
 `;
 
 // Add ("+") menu — subtle, delicate border + soft shadow, rounded, compact text.
@@ -47,7 +48,7 @@ const StyledAddMenu = styled(Menu)`
     margin-top: 8px;
     min-width: 244px;
     border-radius: 14px;
-    border: 1px solid rgba(0, 0, 0, 0.07);
+    border: 1px solid var(--sommatic-border, rgba(0, 0, 0, 0.07));
     box-shadow:
       0 10px 30px rgba(17, 17, 26, 0.08),
       0 3px 10px rgba(17, 17, 26, 0.05);
@@ -63,11 +64,11 @@ const StyledAddMenu = styled(Menu)`
     padding: 8px 10px;
     gap: 10px;
     font-size: 0.85rem;
-    color: #1f2937;
+    color: var(--sommatic-text-primary, #1f2937);
   }
 
   & .MuiMenuItem-root:hover {
-    background-color: rgba(0, 0, 0, 0.04);
+    background-color: var(--sommatic-bg-hover, rgba(0, 0, 0, 0.04));
   }
 `;
 
@@ -78,7 +79,7 @@ const AddMenuIconWrap = styled.span`
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  color: rgba(0, 0, 0, 0.5);
+  color: var(--sommatic-text-secondary, rgba(0, 0, 0, 0.5));
 `;
 
 const AddMenuLabel = styled.span`
@@ -90,7 +91,7 @@ const AddMenuShortcut = styled.span`
   margin-left: auto;
   flex-shrink: 0;
   font-size: 0.72rem;
-  color: #9ca3af;
+  color: var(--sommatic-text-tertiary, #9ca3af);
   letter-spacing: 0.03em;
   white-space: nowrap;
 `;
@@ -101,7 +102,7 @@ const SlashGlyph = styled.span`
   justify-content: center;
   width: 19px;
   height: 19px;
-  border: 1.5px solid rgba(0, 0, 0, 0.35);
+  border: 1.5px solid color-mix(in srgb, currentColor 70%, transparent);
   border-radius: 6px;
   font-size: 0.72rem;
   font-weight: 700;
@@ -130,6 +131,7 @@ const StyledCopyIconButton = styled(IconButton)`
 const StyledAutoSelectFormControlLabel = styled(FormControlLabel)`
   margin-right: 8px;
   margin-left: 0;
+  ${({ $muted }) => ($muted ? 'color: var(--sommatic-text-secondary, rgba(0, 0, 0, 0.5)) !important;' : '')}
 
   & .MuiFormControlLabel-label {
     font-size: 0.8rem;
@@ -139,6 +141,7 @@ const StyledAutoSelectFormControlLabel = styled(FormControlLabel)`
 const StyledModelButton = styled(Button)`
   text-transform: none;
   font-size: 0.8rem;
+  color: var(--sommatic-text-secondary, rgba(0, 0, 0, 0.5)) !important;
 `;
 
 const StyledMenuDivider = styled(Divider)`
@@ -165,7 +168,7 @@ const StyledModelMenu = styled(Menu)`
   }
 `;
 
-const AttachmentPreviewContainer = styled.section.attrs({ 'aria-label': 'Attachments' })`
+const AttachmentPreviewContainer = styled.section`
   gap: 8px;
   overflow-x: auto;
   padding: 8px 16px;
@@ -175,8 +178,8 @@ const AttachmentPreviewContainer = styled.section.attrs({ 'aria-label': 'Attachm
 const AttachmentCard = styled.figure`
   margin: 0;
   border-radius: 8px;
-  border: 1px solid #e0e0e0;
-  background-color: #f5f5f5;
+  border: 1px solid var(--sommatic-border, #e0e0e0);
+  background-color: var(--sommatic-bg-muted, #f5f5f5);
   padding: 4px;
   min-width: 120px;
   max-width: 200px;
@@ -232,7 +235,7 @@ const AttachmentCard = styled.figure`
       }
       span.ftype {
         font-size: 0.65rem;
-        color: #666;
+        color: var(--sommatic-text-secondary, #666);
         text-transform: uppercase;
       }
     }
@@ -247,19 +250,19 @@ const AttachmentCard = styled.figure`
     display: flex;
     align-items: center;
     justify-content: center;
-    background: white;
+    background: var(--sommatic-bg-surface, white);
     border-radius: 50%;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
     cursor: pointer;
     z-index: 10;
 
     &:hover {
-      background: #eee;
+      background: var(--sommatic-bg-hover, #eee);
     }
 
     svg {
       font-size: 14px;
-      color: #333;
+      color: var(--sommatic-text-primary, #333);
     }
   }
 `;
@@ -282,6 +285,8 @@ function CognitiveEntryComponent({
 }) {
   // Hooks
   const { user: authUser } = useAuth();
+  const { labels, format } = useSommaticLabels('chat');
+  const copy = labels.cognitiveEntry;
 
   // Models
   const [query, setQuery] = useState('');
@@ -432,7 +437,7 @@ function CognitiveEntryComponent({
       abortControllerRef.current.abort();
       abortControllerRef.current = null;
     }
-    itemOnAction?.('cognitive-entry::on-inference-error', { message: 'Generation stopped by user' });
+    itemOnAction?.('cognitive-entry::on-inference-error', { message: copy.generationStoppedByUser });
   };
 
   const handleAddMenuClick = (event) => {
@@ -476,7 +481,7 @@ function CognitiveEntryComponent({
         URL.revokeObjectURL(localPreview);
       }
       setAttachments((prevAttachments) => prevAttachments.filter((item) => item.id !== attachmentId));
-      alert(`The file "${file.name}" could not be uploaded. Please try again.`);
+      alert(format(copy.uploadFailed, { name: file.name }));
       return;
     }
 
@@ -673,7 +678,7 @@ function CognitiveEntryComponent({
       itemOnAction?.('cognitive-entry::on-inference-success', inferenceResponse);
     } catch (error) {
       if (error.name === 'CanceledError' || error.message === 'canceled') {
-        itemOnAction?.('cognitive-entry::on-inference-error', { message: 'Generation stopped' });
+        itemOnAction?.('cognitive-entry::on-inference-error', { message: copy.generationStopped });
       } else if (
         (error.response && error.response.status === 413) ||
         (error.message && error.message.toLowerCase().includes('payload too large')) ||
@@ -681,11 +686,11 @@ function CognitiveEntryComponent({
       ) {
         console.error('Payload too large:', error);
         itemOnAction?.('cognitive-entry::on-inference-error', {
-          message: 'The file is too large to be processed by the server. Try sending it compressed or choose a smaller file.',
+          message: copy.fileTooLarge,
         });
       } else {
         console.error(error);
-        itemOnAction?.('cognitive-entry::on-inference-error', { message: 'An unexpected error occurred' });
+        itemOnAction?.('cognitive-entry::on-inference-error', { message: copy.unexpectedError });
       }
     } finally {
       abortControllerRef.current = null;
@@ -762,7 +767,7 @@ function CognitiveEntryComponent({
       },
       onError: (errorPayload) => {
         if (errorPayload?.message === 'Generation stopped by user') {
-          itemOnAction?.('cognitive-entry::on-inference-error', { message: 'Generation stopped' });
+          itemOnAction?.('cognitive-entry::on-inference-error', { message: copy.generationStopped });
         } else {
           itemOnAction?.('cognitive-entry::on-inference-error', errorPayload);
         }
@@ -926,7 +931,7 @@ function CognitiveEntryComponent({
         <input className="d-none" type="file" multiple ref={attachInputRef} onChange={handleFileSelect} />
 
         {attachments.length > 0 && (
-          <AttachmentPreviewContainer className="d-flex">
+          <AttachmentPreviewContainer className="d-flex" aria-label={copy.attachments}>
             {attachments.map((file, index) => (
               <AttachmentCard
                 key={index}
@@ -957,7 +962,7 @@ function CognitiveEntryComponent({
                         {file.name}
                       </span>
                       <span className="ftype">
-                        {file.isUploading ? 'Uploading…' : file.name.split('.').pop()}
+                        {file.isUploading ? copy.uploading : file.name.split('.').pop()}
                       </span>
                     </div>
                   </>
@@ -1000,10 +1005,10 @@ function CognitiveEntryComponent({
 
         <section className="d-flex grow justify-content-between px-2 pb-2">
           <article>
-            <IconButton aria-label="Add files" onClick={handleAddMenuClick}>
+            <IconButton aria-label={copy.addFiles} onClick={handleAddMenuClick}>
               <AddIcon />
             </IconButton>
-            <StyledCopyIconButton aria-label="Copy content" onClick={handleCopyMenuClick} size="small">
+            <StyledCopyIconButton aria-label={copy.copyContent} onClick={handleCopyMenuClick} size="small">
               <ContentCopyIcon fontSize="small" />
             </StyledCopyIconButton>
 
@@ -1019,8 +1024,8 @@ function CognitiveEntryComponent({
                 },
               }}
             >
-              <MenuItem onClick={handleCopyMarkdown}>Copy Markdown</MenuItem>
-              <MenuItem onClick={handleCopyPlainText}>Copy Plain Text</MenuItem>
+              <MenuItem onClick={handleCopyMarkdown}>{copy.copyMarkdown}</MenuItem>
+              <MenuItem onClick={handleCopyPlainText}>{copy.copyPlainText}</MenuItem>
             </StyledCopyMenu>
             <StyledAddMenu
               id="add-menu"
@@ -1036,7 +1041,7 @@ function CognitiveEntryComponent({
                 <AddMenuIconWrap>
                   <AttachFileRoundedIcon fontSize="small" />
                 </AddMenuIconWrap>
-                <AddMenuLabel>Add files or photos</AddMenuLabel>
+                <AddMenuLabel>{copy.addFilesOrPhotos}</AddMenuLabel>
                 <AddMenuShortcut>⌘U</AddMenuShortcut>
               </MenuItem>
               {slashCommandsEnabled && (
@@ -1044,7 +1049,7 @@ function CognitiveEntryComponent({
                   <AddMenuIconWrap>
                     <SlashGlyph>/</SlashGlyph>
                   </AddMenuIconWrap>
-                  <AddMenuLabel>Slash commands</AddMenuLabel>
+                  <AddMenuLabel>{copy.slashCommands}</AddMenuLabel>
                   <AddMenuShortcut>/</AddMenuShortcut>
                 </MenuItem>
               )}
@@ -1080,9 +1085,10 @@ function CognitiveEntryComponent({
                       size="small"
                     />
                   }
-                  label="Auto-select"
+                  label={copy.autoSelect}
                   labelPlacement="start"
-                  className="my-auto text-black-50"
+                  className="my-auto"
+                  $muted
                 />
               ) : (
                 <>
@@ -1094,7 +1100,7 @@ function CognitiveEntryComponent({
                     size="small"
                     onClick={handleModelMenuClick}
                     endIcon={<KeyboardArrowDownIcon />}
-                    className="my-auto text-black-50"
+                    className="my-auto"
                   >
                     {modelSelected?.name || modelSelected?.model_identifier || ''}
                   </StyledModelButton>
@@ -1153,7 +1159,7 @@ function CognitiveEntryComponent({
                             size="small"
                           />
                         }
-                        label="Auto-select"
+                        label={copy.autoSelect}
                         labelPlacement="start"
                         className="m-0 w-100 d-flex justify-content-between"
                       />
@@ -1180,7 +1186,7 @@ function CognitiveEntryComponent({
                           }
                         }}
                       >
-                        {provider.name || provider.model_identifier || 'Provider'}
+                        {provider.name || provider.model_identifier || copy.providerFallback}
                       </MenuItem>
                     ))}
                   </StyledModelMenu>
@@ -1190,7 +1196,7 @@ function CognitiveEntryComponent({
             <section>
               <StyledFab
                 size="small"
-                aria-label={!canSendMessage ? 'stop' : 'send'}
+                aria-label={!canSendMessage ? copy.stop : copy.send}
                 onClick={(event) => {
                   if (!canSendMessage) {
                     event.preventDefault();

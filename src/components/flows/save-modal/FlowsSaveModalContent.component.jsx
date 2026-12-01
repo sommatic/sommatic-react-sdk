@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { TextField, Button, Box, Typography } from "@mui/material";
+import { useSommaticLabels } from "../../../i18n/SommaticLocale.context.jsx";
 
 function FlowsSaveModalContentComponent({ title, onClose, onConfirm, initialName = "", initialDescription = "" }) {
   // Hooks
-  // ...
+  const { labels } = useSommaticLabels("flows");
+  const copy = labels.saveModal;
 
   // UI states
   const [name, setName] = useState(initialName);
@@ -35,8 +37,8 @@ function FlowsSaveModalContentComponent({ title, onClose, onConfirm, initialName
 
       <Box className="mb-3">
         <TextField
-          label="Name"
-          placeholder="Enter name"
+          label={copy.nameLabel}
+          placeholder={copy.namePlaceholder}
           fullWidth
           variant="outlined"
           value={name}
@@ -50,8 +52,8 @@ function FlowsSaveModalContentComponent({ title, onClose, onConfirm, initialName
         />
 
         <TextField
-          label="Description"
-          placeholder="Enter description"
+          label={copy.descriptionLabel}
+          placeholder={copy.descriptionPlaceholder}
           fullWidth
           variant="outlined"
           multiline
@@ -64,7 +66,7 @@ function FlowsSaveModalContentComponent({ title, onClose, onConfirm, initialName
 
       <div className="d-flex justify-content-end gap-2 mt-4">
         <Button variant="text" onClick={onClose} sx={{ color: "#FFFFFF", textTransform: "none" }}>
-          Cancel
+          {copy.cancel}
         </Button>
         <Button
           type="submit"
@@ -77,7 +79,7 @@ function FlowsSaveModalContentComponent({ title, onClose, onConfirm, initialName
             textTransform: "none",
           }}
         >
-          Save
+          {copy.save}
         </Button>
       </div>
     </Box>

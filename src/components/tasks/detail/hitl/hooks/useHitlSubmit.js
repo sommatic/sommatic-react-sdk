@@ -1,8 +1,11 @@
 import { useState, useCallback } from 'react';
 import WorkManagementTaskService from '../../../../../services/work-management/task/task.service.js';
 import { openSnackbar } from '@link-loom/react-sdk';
+import { useSommaticLabels } from '../../../../../i18n/SommaticLocale.context.jsx';
 
 export default function useHitlSubmit({ taskId, onComplete, currentUser, taskIsClaimed }) {
+  const { labels, format } = useSommaticLabels('tasks');
+  const copy = labels.detail.hitl;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
@@ -33,25 +36,22 @@ export default function useHitlSubmit({ taskId, onComplete, currentUser, taskIsC
         });
 
         if (!response?.success) {
-          const message = response?.message || 'Unknown error';
+          const message = response?.message || copy.unknownError;
           setError(message);
-          openSnackbar(`Decision failed: ${message}`, 'error');
+          openSnackbar(format(copy.decisionFailed, { message }), 'error');
           return;
         }
 
-        openSnackbar(
-          `Task ${transitionName === 'reject' ? 'rejected' : 'completed'} successfully`,
-          'success',
-        );
+        openSnackbar(transitionName === 'reject' ? copy.taskRejected : copy.taskCompleted, 'success');
         onComplete?.(response.result);
       } catch (err) {
         setError(err.message);
-        openSnackbar(`Error: ${err.message}`, 'error');
+        openSnackbar(format(copy.error, { message: err.message }), 'error');
       } finally {
         setIsSubmitting(false);
       }
     },
-    [taskId, onComplete, currentUser, taskIsClaimed],
+    [taskId, onComplete, currentUser, taskIsClaimed, copy, format],
   );
 
   return { submitDecision, isSubmitting, error };

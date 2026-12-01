@@ -8,8 +8,8 @@ export const ConsoleDock = styled.div`
   height: ${(props) => (props.$maximized ? '60vh' : '280px')};
   display: flex;
   flex-direction: column;
-  background-color: #ffffff;
-  border-top: 1px solid #e5e7eb;
+  background-color: var(--sommatic-bg-surface, #ffffff);
+  border-top: 1px solid var(--sommatic-border, #e5e7eb);
   box-shadow: 0 -4px 12px rgba(17, 24, 39, 0.08);
   z-index: 20;
   font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
@@ -20,8 +20,8 @@ export const ConsoleToolbar = styled.div`
   align-items: center;
   gap: 8px;
   padding: 4px 10px;
-  border-bottom: 1px solid #e5e7eb;
-  background-color: #f9fafb;
+  border-bottom: 1px solid var(--sommatic-border, #e5e7eb);
+  background-color: var(--sommatic-bg-muted, #f9fafb);
   flex-shrink: 0;
 `;
 
@@ -30,20 +30,20 @@ export const ConsoleTitle = styled.span`
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #6b7280;
+  color: var(--sommatic-text-secondary, #6b7280);
   white-space: nowrap;
 `;
 
 export const SearchInput = styled.input`
   flex: 1;
   max-width: 320px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--sommatic-border, #e5e7eb);
   border-radius: 6px;
   padding: 3px 10px;
   font-size: 12px;
   font-family: inherit;
-  color: #374151;
-  background-color: #ffffff;
+  color: var(--sommatic-text-primary, #374151);
+  background-color: var(--sommatic-bg-surface, #ffffff);
   outline: none;
 
   &:focus {
@@ -51,7 +51,7 @@ export const SearchInput = styled.input`
   }
 
   &::placeholder {
-    color: #9ca3af;
+    color: var(--sommatic-text-tertiary, #9ca3af);
   }
 `;
 
@@ -72,7 +72,7 @@ export const ItemRow = styled.div`
   cursor: ${(props) => (props.$expandable ? 'pointer' : 'default')};
 
   &:hover {
-    background-color: #f9fafb;
+    background-color: var(--sommatic-bg-hover, #f9fafb);
   }
 `;
 
@@ -105,8 +105,8 @@ export const EventNameChip = styled.span`
   text-align: center;
   font-size: 10px;
   font-weight: 600;
-  color: ${(props) => props.$color || '#374151'};
-  background-color: ${(props) => props.$bg || '#f3f4f6'};
+  color: ${(props) => props.$color || 'var(--sommatic-text-primary, #374151)'};
+  background-color: ${(props) => props.$bg || 'var(--sommatic-bg-muted, #f3f4f6)'};
   border-radius: 4px;
   padding: 1px 4px;
   white-space: nowrap;
@@ -119,7 +119,7 @@ export const ItemTimestamp = styled.span`
   width: 84px;
   font-size: 10px;
   font-variant-numeric: tabular-nums;
-  color: #9ca3af;
+  color: var(--sommatic-text-tertiary, #9ca3af);
   white-space: nowrap;
 `;
 
@@ -127,7 +127,7 @@ export const ItemNodeSlug = styled.span`
   flex-shrink: 0;
   width: 180px;
   font-size: 10px;
-  color: #6b7280;
+  color: var(--sommatic-text-secondary, #6b7280);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -138,7 +138,7 @@ export const ItemNodeName = styled.span`
   width: 200px;
   font-size: 11px;
   font-weight: 600;
-  color: #374151;
+  color: var(--sommatic-text-primary, #374151);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -146,7 +146,7 @@ export const ItemNodeName = styled.span`
 
 export const ItemPreview = styled.span`
   flex: 1;
-  color: #4b5563;
+  color: var(--sommatic-text-secondary, #4b5563);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -164,15 +164,15 @@ export const ItemErrorPreview = styled.span`
 export const PayloadBlock = styled.pre`
   margin: 2px 0 6px 26px;
   padding: 8px 10px;
-  background-color: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background-color: var(--sommatic-bg-muted, #f9fafb);
+  border: 1px solid var(--sommatic-border, #e5e7eb);
   border-radius: 6px;
   font-size: 11px;
   max-height: 240px;
   overflow: auto;
   white-space: pre-wrap;
   word-break: break-word;
-  color: #374151;
+  color: var(--sommatic-text-primary, #374151);
 `;
 
 export const ReplLine = styled.div`
@@ -187,22 +187,22 @@ export const ReplLine = styled.div`
     if (props.$kind === 'error') return '#9f1239';
     if (props.$kind === 'warn') return '#b45309';
     if (props.$kind === 'result') return '#0f766e';
-    return '#374151';
+    return 'var(--sommatic-text-primary, #374151)';
   }};
 `;
 
 export const ReplPrompt = styled.span`
   flex-shrink: 0;
   font-weight: 700;
-  color: ${(props) => (props.$kind === 'command' ? '#6d28d9' : '#9ca3af')};
+  color: ${(props) => (props.$kind === 'command' ? '#6d28d9' : 'var(--sommatic-text-tertiary, #9ca3af)')};
 `;
 
 export const CommandArea = styled.div`
   flex-shrink: 0;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--sommatic-border, #e5e7eb);
   display: flex;
   align-items: stretch;
-  background-color: #ffffff;
+  background-color: var(--sommatic-bg-surface, #ffffff);
 `;
 
 export const CommandPrompt = styled.div`
@@ -225,7 +225,7 @@ export const EmptyState = styled.div`
   align-items: center;
   justify-content: center;
   height: 100%;
-  color: #9ca3af;
+  color: var(--sommatic-text-tertiary, #9ca3af);
   font-size: 12px;
   text-align: center;
   padding: 0 24px;

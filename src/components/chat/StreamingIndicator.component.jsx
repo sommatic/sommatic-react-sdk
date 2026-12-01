@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { LensBlur as LensBlurIcon } from '@mui/icons-material';
 import styled, { keyframes } from 'styled-components';
+import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
 
 // Command Center brand mark: spins while pulsing bigger/smaller so it reads as
 // "alive/processing" rather than a flat rotation. rotate + scale share one
@@ -34,7 +35,7 @@ const Mark = styled.span`
 
 const Label = styled.span`
   font-size: 0.68rem;
-  color: rgba(0, 0, 0, 0.5);
+  color: var(--sommatic-text-tertiary, rgba(0, 0, 0, 0.5));
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 `;
@@ -47,17 +48,20 @@ function resolveStart(raw) {
   return ms && !Number.isNaN(ms) ? ms : Date.now();
 }
 
-function formatElapsed(ms) {
+function formatElapsed(ms, copy, format) {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));
   if (totalSeconds < 60) {
-    return `${totalSeconds}s`;
+    return format(copy.elapsedSeconds, { seconds: totalSeconds });
   }
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
-  return `${minutes}m ${seconds}s`;
+  return format(copy.elapsedMinutes, { minutes, seconds });
 }
 
 function StreamingIndicator({ startedAt }) {
+  const { labels, format } = useSommaticLabels('chat');
+  const copy = labels.streamingIndicator;
+
   const startRef = useRef(null);
   if (startRef.current === null) {
     startRef.current = resolveStart(startedAt);
@@ -75,7 +79,7 @@ function StreamingIndicator({ startedAt }) {
       <Mark>
         <LensBlurIcon sx={{ fontSize: 21 }} />
       </Mark>
-      <Label>Processing · {formatElapsed(now - startRef.current)}</Label>
+      <Label>{format(copy.processing, { elapsed: formatElapsed(now - startRef.current, copy, format) })}</Label>
     </Row>
   );
 }

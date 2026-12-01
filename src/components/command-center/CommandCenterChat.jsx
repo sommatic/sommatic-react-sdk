@@ -7,6 +7,7 @@ import { LensBlur as LensBlurIcon } from '@mui/icons-material';
 import { DeleteOutline as DeleteOutlineIcon } from '@mui/icons-material';
 import { PowerSettingsNew as PowerSettingsNewIcon } from '@mui/icons-material';
 import CognitiveEntryManagerComponent from '@components/chat/CognitiveEntryManager.component';
+import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
 import styled, { keyframes } from 'styled-components';
 
 export const drawerWidth = 400;
@@ -17,8 +18,8 @@ const THEME = {
   errorDark: '#9F1239',
   warning: '#F59E0B',
   warningDark: '#92400E',
-  textSecondary: '#6B7280',
-  bodyText: '#4B5563',
+  textSecondary: 'var(--sommatic-text-secondary, #6B7280)',
+  bodyText: 'var(--sommatic-text-secondary, #4B5563)',
   linkColor: '#0d6efd',
 };
 
@@ -111,6 +112,9 @@ const CommandCenterChat = ({
   onPrefillConsumed,
   conversationBasePath = '/client/chat/conversation',
 }) => {
+  const { labels } = useSommaticLabels('commandCenter');
+  const copy = labels.chat;
+
   const [isFooterVisible, setIsFooterVisible] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState(null);
   const [activeDialog, setActiveDialog] = useState(null);
@@ -118,6 +122,7 @@ const CommandCenterChat = ({
 
   const hasConversation = Boolean(activeConversationId);
   const isDeleteDialog = activeDialog === 'delete';
+  const dialogCopy = isDeleteDialog ? copy.deleteDialog : copy.inactivateDialog;
 
   const conversationUrl = (relative) => {
     const path = `${conversationBasePath}/${activeConversationId}`;
@@ -236,26 +241,26 @@ const CommandCenterChat = ({
                 <LensBlurIcon fontSize="small" />
               </BrandMark>
             )}
-            <HeaderTitle>Command Center</HeaderTitle>
+            <HeaderTitle>{copy.title}</HeaderTitle>
           </div>
 
           <div className="d-flex align-items-center" style={{ flexShrink: 0 }}>
             {hasConversation && (
               <>
-                <Tooltip title="New chat" arrow>
-                  <IconButton size="small" aria-label="new chat" onClick={onNewChat}>
+                <Tooltip title={copy.newChat} arrow>
+                  <IconButton size="small" aria-label={copy.newChatAria} onClick={onNewChat}>
                     <AddIcon fontSize="small" />
                   </IconButton>
                 </Tooltip>
-                <Tooltip title="Options" arrow>
-                  <IconButton size="small" aria-label="conversation options" onClick={openMenu}>
+                <Tooltip title={copy.options} arrow>
+                  <IconButton size="small" aria-label={copy.optionsAria} onClick={openMenu}>
                     <MoreVertIcon fontSize="small" />
                   </IconButton>
                 </Tooltip>
               </>
             )}
-            <Tooltip title="Close center" arrow>
-              <IconButton onClick={onClose} size="small" aria-label="close">
+            <Tooltip title={copy.close} arrow>
+              <IconButton onClick={onClose} size="small" aria-label={copy.closeAria}>
                 <CloseIcon fontSize="small" />
               </IconButton>
             </Tooltip>
@@ -273,15 +278,15 @@ const CommandCenterChat = ({
         >
           <Box className="d-flex align-items-stretch" sx={{ px: 0.5 }}>
             <Button onClick={handleCopyId} sx={segmentButtonSx}>
-              Copy id
+              {copy.copyId}
             </Button>
             <Divider orientation="vertical" flexItem />
             <Button onClick={handleCopyLink} sx={segmentButtonSx}>
-              Copy link
+              {copy.copyLink}
             </Button>
             <Divider orientation="vertical" flexItem />
             <Button onClick={handleNewTab} sx={segmentButtonSx}>
-              New tab
+              {copy.newTab}
             </Button>
           </Box>
 
@@ -291,13 +296,13 @@ const CommandCenterChat = ({
             <ListItemIcon sx={{ color: 'text.secondary', minWidth: 32 }}>
               <PowerSettingsNewIcon fontSize="small" />
             </ListItemIcon>
-            <ListItemText primaryTypographyProps={{ fontSize: '0.85rem' }} primary="Inactivate" />
+            <ListItemText primaryTypographyProps={{ fontSize: '0.85rem' }} primary={copy.inactivate} />
           </MenuItem>
           <MenuItem onClick={() => openDialog('delete')} sx={{ color: THEME.errorDark }}>
             <ListItemIcon sx={{ color: THEME.errorDark, minWidth: 32 }}>
               <DeleteOutlineIcon fontSize="small" />
             </ListItemIcon>
-            <ListItemText primaryTypographyProps={{ fontSize: '0.85rem' }} primary="Delete" />
+            <ListItemText primaryTypographyProps={{ fontSize: '0.85rem' }} primary={copy.delete} />
           </MenuItem>
         </Menu>
 
@@ -312,11 +317,11 @@ const CommandCenterChat = ({
           <div style={{ padding: '20px 24px 20px' }}>
             <div className="d-flex justify-content-between align-items-start" style={{ marginBottom: 8, gap: 12 }}>
               <h3 style={{ fontWeight: 700, fontSize: 18, margin: 0 }}>
-                {isDeleteDialog ? 'Delete Conversation' : 'Inactivate Conversation'}
+                {dialogCopy.title}
               </h3>
               <IconButton
                 size="small"
-                aria-label="close"
+                aria-label={copy.closeAria}
                 onClick={closeDialog}
                 disabled={busy}
                 sx={{ color: 'text.secondary', mt: '-4px', mr: '-8px' }}
@@ -325,8 +330,9 @@ const CommandCenterChat = ({
               </IconButton>
             </div>
             <p style={{ fontSize: 14, color: THEME.bodyText, margin: 0 }}>
-              Are you sure you want to {isDeleteDialog ? 'delete' : 'inactivate'}{' '}
-              <strong>{conversationTitle || 'this conversation'}</strong>? This action cannot be undone.
+              {dialogCopy.confirmPrefix}
+              <strong>{conversationTitle || copy.conversationFallback}</strong>
+              {dialogCopy.confirmSuffix}
             </p>
             <div className="d-flex justify-content-between align-items-center" style={{ marginTop: 24 }}>
               <Button
@@ -334,7 +340,7 @@ const CommandCenterChat = ({
                 disabled={busy}
                 sx={{ color: THEME.textSecondary, textTransform: 'none', fontWeight: 500, borderRadius: '8px' }}
               >
-                Cancel
+                {copy.cancel}
               </Button>
               {isDeleteDialog ? (
                 <Button
@@ -351,7 +357,7 @@ const CommandCenterChat = ({
                     '&:hover': { backgroundColor: '#7d0e2d' },
                   }}
                 >
-                  Delete
+                  {copy.delete}
                 </Button>
               ) : (
                 <Button
@@ -367,7 +373,7 @@ const CommandCenterChat = ({
                     '&:hover': { backgroundColor: `${THEME.warning}26` },
                   }}
                 >
-                  Inactivate
+                  {copy.inactivate}
                 </Button>
               )}
             </div>

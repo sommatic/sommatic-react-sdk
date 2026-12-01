@@ -2,8 +2,12 @@ import React from 'react';
 import { Typography } from '@mui/material';
 
 import { CodeEditor } from '@link-loom/react-sdk';
+import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
 function NodeConfigRightPanelComponent({ data = {}, onChange }) {
+  const { labels } = useSommaticLabels('flows');
+  const copy = labels.nodeConfig.rightPanel;
+
   return (
     <div
       className="col-lg-3 d-none d-lg-flex flex-column border-start"
@@ -14,7 +18,7 @@ function NodeConfigRightPanelComponent({ data = {}, onChange }) {
         style={{ height: '48px', borderColor: 'rgba(255, 255, 255, 0.1) !important' }}
       >
         <Typography variant="caption" sx={{ letterSpacing: 1, color: '#9E9E9E', fontWeight: 700 }}>
-          OUTPUT CONTRACT
+          {copy.outputContract}
         </Typography>
       </div>
 
