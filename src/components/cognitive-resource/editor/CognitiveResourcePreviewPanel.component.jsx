@@ -17,8 +17,6 @@ const MarkdownPreview = styled.section`
 `;
 
 const PanelContainer = styled.section`
-  background: var(--sommatic-bg-muted, #f9fafb);
-  border-left: 1px solid var(--sommatic-border, #e5e7eb);
   padding: 16px;
 `;
 

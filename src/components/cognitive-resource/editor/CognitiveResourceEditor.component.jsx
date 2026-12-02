@@ -3,6 +3,7 @@ import { Tabs, Tab } from '@mui/material';
 import styled from 'styled-components';
 import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
+import ResizableSidePanel from '../../shared/resizable-panel/ResizableSidePanel.component.jsx';
 import CognitiveResourceEditorHeader from './CognitiveResourceEditorHeader.component.jsx';
 import CognitiveResourceContextPanel from './CognitiveResourceContextPanel.component.jsx';
 import CognitiveResourcePreviewPanel from './CognitiveResourcePreviewPanel.component.jsx';
@@ -40,6 +41,20 @@ const TabBar = styled.section`
 
 const VALID_TABS = ['overview', 'content', 'governance', 'usage', 'bindings'];
 
+// The editor's side columns: widths and collapse state are remembered per browser.
+const SIDE_PANELS = {
+  navigation: {
+    limits: { min: 180, max: 360, initial: 220, storageKey: 'sommatic.knowledgeEditor.navigationWidth' },
+    collapsedKey: 'sommatic.knowledgeEditor.navigationCollapsed',
+  },
+  details: {
+    limits: { min: 240, max: 520, initial: 300, storageKey: 'sommatic.knowledgeEditor.detailsWidth' },
+    collapsedKey: 'sommatic.knowledgeEditor.detailsCollapsed',
+  },
+};
+
+const fill = (template = '', panel = '') => template.replace('{panel}', panel);
+
 function CognitiveResourceEditor({
   ui = {},
   apiKey = '',
@@ -52,6 +67,14 @@ function CognitiveResourceEditor({
 }) {
   const { labels } = useSommaticLabels('cognitiveResource');
   const tabLabels = labels.tabs || {};
+  const sideLabels = labels.sidePanels || {};
+  const navigationTitle = ui?.navigationLabel || labels.contextPanel?.navigation;
+  const detailsTitle = ui?.detailsLabel || sideLabels.details;
+  const panelLabelsOf = (title) => ({
+    collapse: fill(sideLabels.hide, title),
+    expand: fill(sideLabels.show, title),
+    resize: fill(sideLabels.resize, title),
+  });
 
   const [resource, setResource] = useState(entitySelected || {});
   const [bindings, setBindings] = useState(entitySelected?.bindings || []);
@@ -239,65 +262,73 @@ function CognitiveResourceEditor({
 
       <EditorBody>
         <div className="d-flex h-100">
-          <div className="row g-0 h-100 w-100">
-            {/* Left context panel */}
-            <div className="col-lg-2 col-md-3 d-none d-md-block h-100">
-              <ScrollPane $noPadding>
-                <CognitiveResourceContextPanel
-                  resource={resource}
-                  bindings={bindings}
-                  activeTab={activeTab}
-                  onTabChange={handleTabChange}
-                  ui={ui}
-                />
-              </ScrollPane>
-            </div>
+          <div className="d-none d-md-flex h-100">
+            <ResizableSidePanel
+              side="left"
+              title={navigationTitle}
+              limits={SIDE_PANELS.navigation.limits}
+              collapsedKey={SIDE_PANELS.navigation.collapsedKey}
+              labels={panelLabelsOf(navigationTitle)}
+            >
+              <CognitiveResourceContextPanel
+                resource={resource}
+                bindings={bindings}
+                activeTab={activeTab}
+                onTabChange={handleTabChange}
+                ui={ui}
+              />
+            </ResizableSidePanel>
+          </div>
 
-            {/* Center editing surface */}
-            <div className="col-lg-7 col-md-6 col-12 h-100">
-              <ScrollPane>
-                {/* Mobile tab bar — visible only on small screens */}
-                <section className="d-block d-md-none mb-3">
-                  <Tabs
-                    value={activeTab}
-                    onChange={(_, val) => handleTabChange(val)}
-                    variant="scrollable"
-                    scrollButtons="auto"
-                    sx={{
+          {/* Center editing surface */}
+          <div className="flex-grow-1 h-100" style={{ minWidth: 0 }}>
+            <ScrollPane>
+              {/* Mobile tab bar — visible only on small screens */}
+              <section className="d-block d-md-none mb-3">
+                <Tabs
+                  value={activeTab}
+                  onChange={(_, val) => handleTabChange(val)}
+                  variant="scrollable"
+                  scrollButtons="auto"
+                  sx={{
+                    minHeight: 36,
+                    '& .MuiTab-root': {
+                      textTransform: 'none',
+                      fontSize: '0.8rem',
                       minHeight: 36,
-                      '& .MuiTab-root': {
-                        textTransform: 'none',
-                        fontSize: '0.8rem',
-                        minHeight: 36,
-                        padding: '6px 12px',
-                      },
-                      '& .Mui-selected': {
-                        color: '#3A2E4F',
-                      },
-                      '& .MuiTabs-indicator': {
-                        backgroundColor: '#3A2E4F',
-                      },
-                    }}
-                  >
-                    <Tab label={ui?.contentTabLabel || tabLabels.content} value="content" />
-                    <Tab label={ui?.overviewTabLabel || tabLabels.overview} value="overview" />
-                    <Tab label={ui?.governanceTabLabel || tabLabels.governance} value="governance" />
-                    <Tab label={ui?.usageTabLabel || tabLabels.usage} value="usage" />
-                    <Tab label={ui?.bindingsTabLabel || tabLabels.bindings} value="bindings" />
-                  </Tabs>
-                </section>
+                      padding: '6px 12px',
+                    },
+                    '& .Mui-selected': {
+                      color: '#3A2E4F',
+                    },
+                    '& .MuiTabs-indicator': {
+                      backgroundColor: '#3A2E4F',
+                    },
+                  }}
+                >
+                  <Tab label={ui?.contentTabLabel || tabLabels.content} value="content" />
+                  <Tab label={ui?.overviewTabLabel || tabLabels.overview} value="overview" />
+                  <Tab label={ui?.governanceTabLabel || tabLabels.governance} value="governance" />
+                  <Tab label={ui?.usageTabLabel || tabLabels.usage} value="usage" />
+                  <Tab label={ui?.bindingsTabLabel || tabLabels.bindings} value="bindings" />
+                </Tabs>
+              </section>
 
-                {renderTab()}
-              </ScrollPane>
-            </div>
+              {renderTab()}
+            </ScrollPane>
+          </div>
 
-            {/* Right preview + validation panel */}
-            <div className="col-lg-3 col-md-3 d-none d-md-block h-100">
-              <ScrollPane $noPadding>
-                <CognitiveResourcePreviewPanel resource={resource} ui={ui} />
-                <CognitiveResourceValidationPanel resource={resource} bindings={bindings} ui={ui} />
-              </ScrollPane>
-            </div>
+          <div className="d-none d-md-flex h-100">
+            <ResizableSidePanel
+              side="right"
+              title={detailsTitle}
+              limits={SIDE_PANELS.details.limits}
+              collapsedKey={SIDE_PANELS.details.collapsedKey}
+              labels={panelLabelsOf(detailsTitle)}
+            >
+              <CognitiveResourcePreviewPanel resource={resource} ui={ui} />
+              <CognitiveResourceValidationPanel resource={resource} bindings={bindings} ui={ui} />
+            </ResizableSidePanel>
           </div>
         </div>
       </EditorBody>

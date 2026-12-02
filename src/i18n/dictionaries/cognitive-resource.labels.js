@@ -124,6 +124,12 @@ export const cognitiveResourceLabels = {
       navigation: 'Navigation',
       summary: 'Summary',
     },
+    sidePanels: {
+      details: 'Details',
+      hide: 'Hide {panel}',
+      show: 'Show {panel}',
+      resize: 'Resize {panel}',
+    },
     previewPanel: {
       title: 'Preview',
       noContent: 'No content yet',
@@ -405,6 +411,12 @@ export const cognitiveResourceLabels = {
       navigation: 'Navegación',
       summary: 'Resumen',
     },
+    sidePanels: {
+      details: 'Detalles',
+      hide: 'Ocultar {panel}',
+      show: 'Mostrar {panel}',
+      resize: 'Cambiar el ancho de {panel}',
+    },
     previewPanel: {
       title: 'Vista previa',
       noContent: 'Aún no hay contenido',
@@ -685,6 +697,12 @@ export const cognitiveResourceLabels = {
     contextPanel: {
       navigation: '导航',
       summary: '摘要',
+    },
+    sidePanels: {
+      details: '详情',
+      hide: '隐藏{panel}',
+      show: '显示{panel}',
+      resize: '调整{panel}宽度',
     },
     previewPanel: {
       title: '预览',

@@ -169,6 +169,7 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
   const [viewMode, setViewMode] = useState('builder');
   const [expandedCategories, setExpandedCategories] = useState({});
   const [expandedSubDescriptions, setExpandedSubDescriptions] = useState({});
+  const [expandedCategoryDescriptions, setExpandedCategoryDescriptions] = useState({});
   const [modalEditor, setModalEditor] = useState(null);
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -201,6 +202,18 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
       [index]: !prev[index],
     }));
   }, []);
+
+  // Showing a category's description also opens the category, so the editor appears right below its header.
+  const toggleCategoryDescription = useCallback(
+    (catIndex) => {
+      const nextShown = !expandedCategoryDescriptions[catIndex];
+      setExpandedCategoryDescriptions((prev) => ({ ...prev, [catIndex]: nextShown }));
+      if (nextShown) {
+        setExpandedCategories((prev) => ({ ...prev, [catIndex]: true }));
+      }
+    },
+    [expandedCategoryDescriptions]
+  );
 
   const toggleSubDescription = useCallback((catIndex, subIndex) => {
     const key = `${catIndex}-${subIndex}`;
@@ -452,20 +465,44 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
                     sx={{ height: 20, fontSize: '0.65rem' }}
                   />
                 </section>
-                <IconButton
-                  size="small"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setDeleteConfirm({
-                      type: 'category',
-                      catIndex,
-                      name: category.name || format(common.categoryFallback, { index: catIndex + 1 }),
-                    });
-                  }}
-                  title={copy.removeCategory}
-                >
-                  <DeleteOutlineIcon sx={{ fontSize: 16, color: '#FB7185' }} />
-                </IconButton>
+                <section className="d-flex align-items-center" onClick={(e) => e.stopPropagation()}>
+                  <Tooltip title={expandedCategoryDescriptions[catIndex] ? copy.hideDescription : copy.addDescription} arrow>
+                    <IconButton
+                      size="small"
+                      onClick={() => toggleCategoryDescription(catIndex)}
+                      sx={{
+                        padding: '2px',
+                        color: category.description ? '#3A2E4F' : 'var(--sommatic-text-disabled, #C4C9D1)',
+                      }}
+                    >
+                      <NotesOutlinedIcon sx={{ fontSize: 14 }} />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title={copy.expandEditor} arrow>
+                    <IconButton
+                      size="small"
+                      onClick={() => openDescriptionModal(catIndex)}
+                      sx={{ padding: '2px', color: 'var(--sommatic-text-secondary, #6B7280)' }}
+                    >
+                      <OpenInFullIcon sx={{ fontSize: 12 }} />
+                    </IconButton>
+                  </Tooltip>
+                  <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
+                  <IconButton
+                    size="small"
+                    onClick={() =>
+                      setDeleteConfirm({
+                        type: 'category',
+                        catIndex,
+                        name: category.name || format(common.categoryFallback, { index: catIndex + 1 }),
+                      })
+                    }
+                    title={copy.removeCategory}
+                    sx={{ padding: '2px' }}
+                  >
+                    <DeleteOutlineIcon sx={{ fontSize: 14, color: '#FB7185' }} />
+                  </IconButton>
+                </section>
               </CategoryHeader>
 
               <Collapse in={expandedCategories[catIndex]}>
@@ -483,51 +520,65 @@ function TaxonomyResourceEditor({ content = {}, onChange, ui = {} }) {
                         FormHelperTextProps={{ sx: { fontSize: '0.7rem', color: 'var(--sommatic-text-tertiary, #9CA3AF)' } }}
                       />
                     </div>
-                    <div className="col-12">
-                      <div className="d-flex justify-content-between align-items-center mb-1">
-                        <span style={{ fontSize: '0.7rem', color: 'var(--sommatic-text-tertiary, #9CA3AF)' }}>{common.description}</span>
-                        <Tooltip title={copy.expandEditor} arrow>
-                          <IconButton
-                            size="small"
-                            onClick={() => openDescriptionModal(catIndex)}
-                            sx={{ padding: '2px', color: 'var(--sommatic-text-secondary, #6B7280)' }}
-                          >
-                            <OpenInFullIcon sx={{ fontSize: 14 }} />
-                          </IconButton>
-                        </Tooltip>
-                      </div>
-                      <section style={{ border: '1px solid var(--sommatic-border, #E5E7EB)', borderRadius: 6, padding: '4px 8px', minHeight: 60 }}>
-                        <TextEditor
-                          key={`cat-desc-${catIndex}`}
-                          id={`cat-desc-${catIndex}`}
-                          modelraw={encodeURIComponent(markdownToHtml(category.description || ''))}
-                          outputFormat="markdown"
-                          syncMode="uncontrolled"
-                          onModelChange={({ model }) => {
-                            const newValue = decodeURIComponent(model);
-                            if (newValue !== (category.description || '')) {
-                              handleCategoryChange(catIndex, 'description', newValue);
-                            }
+                    {!expandedCategoryDescriptions[catIndex] && !category.description && (
+                      <div className="col-12">
+                        <button
+                          className="btn w-100 d-flex align-items-center justify-content-center"
+                          style={{
+                            color: '#3A2E4F',
+                            border: '1px dashed var(--sommatic-border-strong, #D1D5DB)',
+                            borderRadius: 8,
+                            fontSize: '0.875rem',
+                            padding: '14px 12px',
+                            gap: 6,
                           }}
-                          minRows={2}
-                          maxRows={10}
-                          toolbarOptions={[
-                            'heading',
-                            'bold',
-                            'italic',
-                            'underline',
-                            'strike',
-                            'code',
-                            'list',
-                            'blockquote',
-                            'codeBlock',
-                          ]}
-                        />
-                      </section>
-                      <span style={{ fontSize: '0.7rem', color: 'var(--sommatic-text-tertiary, #9CA3AF)', display: 'block', marginTop: 4 }}>
-                        {copy.descriptionHint}
-                      </span>
-                    </div>
+                          onClick={() => toggleCategoryDescription(catIndex)}
+                        >
+                          <AddIcon sx={{ fontSize: 18 }} /> {copy.addDescription}
+                        </button>
+                        <span style={{ fontSize: '0.7rem', color: 'var(--sommatic-text-tertiary, #9CA3AF)', display: 'block', marginTop: 4 }}>
+                          {copy.descriptionHint}
+                        </span>
+                      </div>
+                    )}
+                    {expandedCategoryDescriptions[catIndex] && (
+                      <div className="col-12">
+                        <span className="d-block mb-1" style={{ fontSize: '0.7rem', color: 'var(--sommatic-text-tertiary, #9CA3AF)' }}>
+                          {common.description}
+                        </span>
+                        <section style={{ border: '1px solid var(--sommatic-border, #E5E7EB)', borderRadius: 6, padding: '4px 8px', minHeight: 60 }}>
+                          <TextEditor
+                            key={`cat-desc-${catIndex}`}
+                            id={`cat-desc-${catIndex}`}
+                            modelraw={encodeURIComponent(markdownToHtml(category.description || ''))}
+                            outputFormat="markdown"
+                            syncMode="uncontrolled"
+                            onModelChange={({ model }) => {
+                              const newValue = decodeURIComponent(model);
+                              if (newValue !== (category.description || '')) {
+                                handleCategoryChange(catIndex, 'description', newValue);
+                              }
+                            }}
+                            minRows={2}
+                            maxRows={10}
+                            toolbarOptions={[
+                              'heading',
+                              'bold',
+                              'italic',
+                              'underline',
+                              'strike',
+                              'code',
+                              'list',
+                              'blockquote',
+                              'codeBlock',
+                            ]}
+                          />
+                        </section>
+                        <span style={{ fontSize: '0.7rem', color: 'var(--sommatic-text-tertiary, #9CA3AF)', display: 'block', marginTop: 4 }}>
+                          {copy.descriptionHint}
+                        </span>
+                      </div>
+                    )}
                   </div>
 
                   <div className="d-flex justify-content-between align-items-center mt-3 mb-1">

@@ -6,10 +6,8 @@ import styled from 'styled-components';
 import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
 
 const PanelContainer = styled.section`
-  background: var(--sommatic-bg-muted, #f9fafb);
-  border-left: 1px solid var(--sommatic-border, #e5e7eb);
   padding: 16px;
-  margin-top: 12px;
+  border-top: 1px solid var(--sommatic-border, #e5e7eb);
 `;
 
 const PanelTitle = styled.h6`
@@ -46,7 +44,7 @@ const AllClearCard = styled.article`
   gap: 8px;
   padding: 12px;
   border-radius: 8px;
-  background: #F0FDF4;
+  background: #f0fdf4;
   color: #166534;
   font-size: 0.8rem;
   font-weight: 500;
