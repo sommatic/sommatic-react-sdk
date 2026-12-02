@@ -25,11 +25,10 @@ const TYPE_ICON_MAP = {
   document: InsertDriveFileOutlinedIcon,
   dataset: StorageOutlinedIcon,
   reference: LinkOutlinedIcon,
-  prompt: LabelOutlinedIcon,
 };
 
 const RESOURCE_TYPE_ORDER = [
-  'text', 'taxonomy', 'document', 'list', 'prompt', 'policy', 'manual', 'dataset', 'reference',
+  'text', 'taxonomy', 'document', 'list', 'policy', 'manual', 'dataset', 'reference',
 ];
 import styled from 'styled-components';
 import { Container } from '@link-loom/react-sdk';

@@ -23,7 +23,6 @@ const TYPE_ICON_MAP = {
   document: InsertDriveFileOutlinedIcon,
   dataset: StorageOutlinedIcon,
   reference: LinkOutlinedIcon,
-  prompt: LabelOutlinedIcon,
 };
 
 const RESOURCE_TYPES = [
@@ -31,7 +30,6 @@ const RESOURCE_TYPES = [
   { id: 4, name: 'taxonomy', title: 'Taxonomy' },
   { id: 2, name: 'document', title: 'Document' },
   { id: 3, name: 'list', title: 'List' },
-  { id: 5, name: 'prompt', title: 'Prompt' },
   { id: 6, name: 'policy', title: 'Policy' },
   { id: 7, name: 'manual', title: 'Manual' },
   { id: 8, name: 'dataset', title: 'Dataset' },
