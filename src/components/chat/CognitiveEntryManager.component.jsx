@@ -9,6 +9,7 @@ import StreamingIndicator from './StreamingIndicator.component';
 import ThoughtProcess from './ThoughtProcess.component';
 import CognitiveEntryComponent from './CognitiveEntry.component';
 import AppOutputCard from './AppOutputCard.component';
+import { synthesisSourceOf } from './appOutputSynthesis.utils.js';
 import AppEscalatedCard from '../command-center/AppEscalatedCard.component';
 import BubbleHelpers from './BubbleHelpers.component';
 import { useCommandCenter } from '../../features/command-center/hooks/useCommandCenter.hook';
@@ -674,17 +675,18 @@ const CognitiveEntryManagerComponent = ({
       // LLM-bound summary. They belong in the app's input, not the agent context,
       // and would otherwise bloat the synthesis call. The app embed still receives
       // them via the handoff descriptor.
+      const { source: synthesisSource, instruction: synthesisInstruction } = synthesisSourceOf(appSlug, outputPayload);
       const summarySource = (() => {
-        if (!outputPayload || typeof outputPayload !== 'object') return outputPayload;
+        if (!synthesisSource || typeof synthesisSource !== 'object') return synthesisSource;
         try {
-          const clone = JSON.parse(JSON.stringify(outputPayload));
+          const clone = JSON.parse(JSON.stringify(synthesisSource));
           for (const key of ['app_handoff_descriptor', '_chain']) {
             const ip = clone?.[key]?.input_payload;
             if (ip && typeof ip === 'object') delete ip.document_text;
           }
           return clone;
         } catch {
-          return outputPayload;
+          return synthesisSource;
         }
       })();
 
@@ -728,7 +730,7 @@ const CognitiveEntryManagerComponent = ({
             conversation_id: currentConversation.id,
             llm_provider_id: currentProviderId,
             message: {
-              text: `Data received from app [${appSlug}]:\n${truncated}\n\nAcknowledge this data briefly. The user may ask questions about it later. Respond in the same language as the user's most recent message.`,
+              text: `Data received from app [${appSlug}]:\n${truncated}\n\n${synthesisInstruction}`,
             },
           },
           {
