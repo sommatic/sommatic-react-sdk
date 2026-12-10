@@ -62,6 +62,7 @@ const CommandCenterTrigger = ({ isOpen, toggleSidebar, footerSelector = '.footer
       $isFooterVisible={isFooterVisible}
       size="small"
       aria-label={labels.trigger.ariaLabel}
+      title={labels.trigger.ariaLabel}
       onClick={() => toggleSidebar()}
     >
       <LensBlurIcon fontSize="small" />

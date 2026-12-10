@@ -605,6 +605,7 @@ export function FlowsSseConsole({ open, maximized = false, onToggleMaximize, onC
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={copy.filterPlaceholder}
+          aria-label={copy.filterEvents}
         />
         <span style={{ flex: 1 }} />
         <Tooltip title={copy.clear} arrow>
@@ -639,8 +640,8 @@ export function FlowsSseConsole({ open, maximized = false, onToggleMaximize, onC
         )}
       </ConsoleBody>
 
-      <CommandArea>
-        <CommandPrompt>❯</CommandPrompt>
+      <CommandArea role="group" aria-label={copy.commandLine} title={copy.commandLine}>
+        <CommandPrompt aria-hidden="true">❯</CommandPrompt>
         <CommandEditorWrap>
           <Editor
             height="64px"
@@ -667,6 +668,7 @@ export function FlowsSseConsole({ open, maximized = false, onToggleMaximize, onC
               quickSuggestions: { other: true, strings: true },
               scrollbar: { vertical: 'hidden', horizontal: 'hidden' },
               fixedOverflowWidgets: true,
+              ariaLabel: copy.commandLine,
             }}
           />
         </CommandEditorWrap>

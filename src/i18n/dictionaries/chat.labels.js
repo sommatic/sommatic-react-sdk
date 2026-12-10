@@ -56,6 +56,7 @@ export const chatLabels = {
       },
     },
     cognitiveEntry: {
+      inputLabel: 'Message the Command Center',
       attachments: 'Attachments',
       uploadFailed: 'The file "{name}" could not be uploaded. Please try again.',
       generationStoppedByUser: 'Generation stopped by user',
@@ -71,8 +72,8 @@ export const chatLabels = {
       slashCommands: 'Slash commands',
       autoSelect: 'Auto-select',
       providerFallback: 'Provider',
-      stop: 'stop',
-      send: 'send',
+      stop: 'Stop',
+      send: 'Send',
     },
     cognitiveEntryManager: {
       welcome: 'Welcome {name}.',
@@ -143,6 +144,7 @@ export const chatLabels = {
       },
     },
     cognitiveEntry: {
+      inputLabel: 'Escríbele al Command Center',
       attachments: 'Adjuntos',
       uploadFailed: 'No se pudo subir el archivo "{name}". Inténtalo de nuevo.',
       generationStoppedByUser: 'Generación detenida por el usuario',
@@ -159,8 +161,8 @@ export const chatLabels = {
       slashCommands: 'Comandos con barra',
       autoSelect: 'Selección automática',
       providerFallback: 'Proveedor',
-      stop: 'detener',
-      send: 'enviar',
+      stop: 'Detener',
+      send: 'Enviar',
     },
     cognitiveEntryManager: {
       welcome: 'Te damos la bienvenida, {name}.',
@@ -231,6 +233,7 @@ export const chatLabels = {
       },
     },
     cognitiveEntry: {
+      inputLabel: '给指挥中心发消息',
       attachments: '附件',
       uploadFailed: '无法上传文件“{name}”，请重试。',
       generationStoppedByUser: '用户已停止生成',

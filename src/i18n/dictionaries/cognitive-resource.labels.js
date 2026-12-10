@@ -433,8 +433,8 @@ export const cognitiveResourceLabels = {
       modesTitle: 'Modos de uso permitidos',
       flagsTitle: 'Capacidades',
       searchableDescription: 'Incluye este recurso en los resultados de búsqueda y descubrimiento',
-      bindableDescription: 'Permite vincular este recurso a flujos de trabajo, agentes y otros destinos',
-      executableRefDescription: 'Este recurso se puede usar como referencia ejecutable en flujos de trabajo',
+      bindableDescription: 'Permite vincular este recurso a workflows, agentes y otros destinos',
+      executableRefDescription: 'Este recurso se puede usar como referencia ejecutable en workflows',
       versionLockedDescription: 'Impide actualizar esta versión del recurso una vez publicada',
     },
     bindingsTab: {
@@ -444,7 +444,7 @@ export const cognitiveResourceLabels = {
       targetId: 'ID del destino',
       role: 'Rol',
       mode: 'Modo',
-      empty: 'No hay vínculos configurados. Agrega vínculos para conectar este recurso con flujos de trabajo, agentes u otros destinos.',
+      empty: 'No hay vínculos configurados. Agrega vínculos para conectar este recurso con workflows, agentes u otros destinos.',
       removeBinding: 'Quitar vínculo',
     },
     propertiesCard: {

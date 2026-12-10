@@ -988,6 +988,8 @@ function CognitiveEntryComponent({
               toolbarOptions={['bold', 'italic', 'strike', 'code', 'list']}
               autoFocus={autoFocus}
               onSubmit={handleSubmit}
+              ariaLabel={copy.inputLabel}
+              placeholder={copy.inputLabel}
             />
           </div>
         </section>
@@ -1197,6 +1199,7 @@ function CognitiveEntryComponent({
               <StyledFab
                 size="small"
                 aria-label={!canSendMessage ? copy.stop : copy.send}
+                title={!canSendMessage ? copy.stop : copy.send}
                 onClick={(event) => {
                   if (!canSendMessage) {
                     event.preventDefault();

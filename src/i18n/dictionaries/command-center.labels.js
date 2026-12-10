@@ -27,7 +27,7 @@ export const commandCenterLabels = {
       },
     },
     trigger: {
-      ariaLabel: 'AI Assistant',
+      ariaLabel: 'Command Center',
     },
     escalatedCard: {
       appFallback: 'App',
@@ -168,7 +168,7 @@ export const commandCenterLabels = {
       },
     },
     trigger: {
-      ariaLabel: 'Asistente de IA',
+      ariaLabel: 'Command Center',
     },
     escalatedCard: {
       appFallback: 'App',
@@ -184,7 +184,7 @@ export const commandCenterLabels = {
       capabilities: {
         lookUp: { title: 'Consultar', description: 'Alcance, tareas, datos de la página y contexto' },
         execute: { title: 'Ejecutar', description: 'Abrir apps, navegar, completar y enviar formularios' },
-        automate: { title: 'Automatizar', description: 'Ejecutar flujos de trabajo con progreso en tiempo real' },
+        automate: { title: 'Automatizar', description: 'Ejecutar workflows con progreso en tiempo real' },
         commands: { title: 'Comandos', description: 'Escribe / para usar comandos directos' },
       },
     },
@@ -200,7 +200,7 @@ export const commandCenterLabels = {
       findProject: 'Ayúdame a encontrar un proyecto concreto',
       pageOutline: 'Muéstrame el esquema de la página',
       pageSurfaces: '¿Qué superficies hay disponibles en esta página?',
-      describeWorkflows: 'Describe los flujos de trabajo visibles aquí',
+      describeWorkflows: 'Describe los workflows visibles aquí',
       availableCapabilities: '¿Qué capacidades hay disponibles?',
       controlPlaneOverview: 'Muéstrame un resumen del plano de control',
       pageActions: '¿Qué acciones puedo realizar en esta página?',
@@ -310,7 +310,7 @@ export const commandCenterLabels = {
       },
     },
     trigger: {
-      ariaLabel: 'AI 助手',
+      ariaLabel: '指挥中心',
     },
     escalatedCard: {
       appFallback: '应用',

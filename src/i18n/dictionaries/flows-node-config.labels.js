@@ -58,6 +58,8 @@ export const flowsNodeConfigLabels = {
     },
     sseConsole: {
       title: 'Debug Console',
+      filterEvents: 'Filter events',
+      commandLine: 'Command line',
       filterPlaceholder: 'Filter events (any field, deep)...',
       clear: 'Clear console',
       maximize: 'Maximize',
@@ -137,6 +139,8 @@ export const flowsNodeConfigLabels = {
     },
     sseConsole: {
       title: 'Consola de depuración',
+      filterEvents: 'Filtrar eventos',
+      commandLine: 'Línea de comandos',
       filterPlaceholder: 'Filtrar eventos (cualquier campo, en profundidad)...',
       clear: 'Limpiar consola',
       maximize: 'Maximizar',
@@ -216,6 +220,8 @@ export const flowsNodeConfigLabels = {
     },
     sseConsole: {
       title: '调试控制台',
+      filterEvents: '筛选事件',
+      commandLine: '命令行',
       filterPlaceholder: '筛选事件（任意字段，深度匹配）…',
       clear: '清空控制台',
       maximize: '最大化',
