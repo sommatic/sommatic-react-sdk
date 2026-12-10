@@ -39,7 +39,7 @@
     "react"
   ],
   "peerDependencies": {
-    "@link-loom/react-sdk": ">=1.1.76",
+    "@link-loom/react-sdk": ">=1.1.81",
     "@mui/x-date-pickers": "^8",
     "@veripass/react-sdk": ">=1.1.49",
     "luxon": "^3",
@@ -66,6 +66,9 @@
   },
   "dependencies": {
     "@cyntler/react-doc-viewer": "^1.14.1",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@emotion/react": "^11.13.3",
     "@emotion/styled": "^11.13.0",
     "@mediapipe/camera_utils": "^0.3.1675466862",
@@ -86,7 +89,7 @@
     "dayjs": "^1.11.13",
     "dotenv": "^16.4.5",
     "katex": "^0.16.28",
-    "luxon": "^3.7.2",
+    "luxon": "^3",
     "react-markdown": "^10.1.0",
     "react-router-dom": "^5 || ^6 || ^7",
     "react-select": "^5.8.0",

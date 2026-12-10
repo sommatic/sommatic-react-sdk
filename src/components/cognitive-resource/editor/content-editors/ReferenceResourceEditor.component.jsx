@@ -1,81 +1,51 @@
-import React, { useCallback } from 'react';
-import { CodeEditor } from '@link-loom/react-sdk';
-import { TextField, useTheme } from '@mui/material';
-import styled from 'styled-components';
+import React, { useMemo } from 'react';
 import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
-const EditorContainer = styled.section`
-  background: var(--sommatic-bg-surface, #ffffff);
-  border: 1px solid var(--sommatic-border, #e5e7eb);
-  border-radius: 8px;
-  padding: 16px;
-`;
+import ContentHeader from './shared/ContentHeader.component.jsx';
+import ReferenceSourceSection from './reference/ReferenceSourceSection.component.jsx';
+import ReferenceFactsSection from './reference/ReferenceFactsSection.component.jsx';
+import ReferenceExcerptsSection from './reference/ReferenceExcerptsSection.component.jsx';
+import referenceModel from './models/reference.model.js';
+import { Intro, Sections } from './reference/ReferenceEditor.styles.js';
 
-function ReferenceResourceEditor({ content = {}, onChange, ui = {} }) {
-  const theme = useTheme();
+// A reference: the source (by URL, with a preview of the page), the excerpts the AI quotes from it and its key facts.
+function ReferenceResourceEditor({ content = {}, onChange, modeToggle, ui = {} }) {
+  // -----------------------------------------------------
+  // 1. Hooks
+  // -----------------------------------------------------
   const { labels } = useSommaticLabels('cognitiveResource');
+  const copy = labels.referenceEditor || {};
 
-  const editorTheme = theme?.palette?.mode === 'dark' ? 'vs-dark' : 'vs-light';
+  // -----------------------------------------------------
+  // 2. Models / State
+  // -----------------------------------------------------
+  const reference = useMemo(() => referenceModel.normalize(content) || referenceModel.empty(), [content]);
+  const data = reference.structured_data;
 
-  const handleUrlChange = useCallback(
-    (value) => {
-      if (!onChange) {
-        return;
-      }
+  // -----------------------------------------------------
+  // 5. Component Functions
+  // -----------------------------------------------------
+  const updateData = (patch) => onChange?.({ ...reference, structured_data: { ...data, ...patch } });
 
-      onChange({
-        ...content,
-        url: value,
-      });
-    },
-    [content, onChange]
-  );
+  const updateUrl = (url) => onChange?.({ ...reference, url });
 
-  const handleJsonChange = useCallback(
-    (jsonString) => {
-      try {
-        const parsed = JSON.parse(jsonString);
-
-        onChange({
-          ...content,
-          format: 'json',
-          structured_data: parsed,
-        });
-      } catch {
-        // Invalid JSON
-      }
-    },
-    [content, onChange]
-  );
-
+  // -----------------------------------------------------
+  // 7. Render
+  // -----------------------------------------------------
   return (
-    <EditorContainer>
-      <h6 className="mb-3" style={{ color: 'var(--sommatic-text-primary, #374151)', fontWeight: 600 }}>
-        {ui?.title || labels.types?.reference}
-      </h6>
-
-      <div className="mb-3">
-        <TextField
-          label="URL"
-          value={content?.url || ''}
-          onChange={(e) => handleUrlChange(e.target.value)}
-          size="small"
-          fullWidth
-          placeholder="https://example.com/resource"
+    <section>
+      <ContentHeader title={ui?.title || labels.tabs?.content} modeToggle={modeToggle} />
+      <Intro>{copy.intro}</Intro>
+      <Sections>
+        <ReferenceSourceSection url={reference.url} data={data} onUrlChange={updateUrl} onDataChange={updateData} />
+        <ReferenceExcerptsSection
+          url={reference.url}
+          excerpts={data.excerpts}
+          onChange={(excerpts) => updateData({ excerpts })}
         />
-      </div>
-
-      <h6 className="mb-2" style={{ fontSize: '0.8rem', color: 'var(--sommatic-text-secondary, #6B7280)', fontWeight: 600 }}>
-        {labels.referenceEditor?.structuredData}
-      </h6>
-      <CodeEditor
-        language="json"
-        defaultValue={JSON.stringify(content?.structured_data || {}, null, 2)}
-        theme={editorTheme}
-        height="300px"
-        onChange={handleJsonChange}
-      />
-    </EditorContainer>
+        <ReferenceFactsSection facts={data.facts} onChange={(facts) => updateData({ facts })} />
+      </Sections>
+    </section>
   );
 }
 

@@ -1,57 +1,64 @@
-import React, { useCallback } from 'react';
-import { CodeEditor } from '@link-loom/react-sdk';
-import { useTheme } from '@mui/material';
-import styled from 'styled-components';
+import React, { useMemo } from 'react';
 import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
-const EditorContainer = styled.section`
-  background: var(--sommatic-bg-surface, #ffffff);
-  border: 1px solid var(--sommatic-border, #e5e7eb);
-  border-radius: 8px;
-  padding: 16px;
-`;
+import ContentHeader from './shared/ContentHeader.component.jsx';
+import DatasetSchemaSection from './dataset/DatasetSchemaSection.component.jsx';
+import DatasetDataSection from './dataset/DatasetDataSection.component.jsx';
+import DatasetCustomShapeNotice from './dataset/DatasetCustomShapeNotice.component.jsx';
+import datasetModel from './models/dataset.model.js';
+import { isTableShape } from './dataset/dataset.utils.js';
+import { Intro, Sections } from './dataset/DatasetEditor.styles.js';
 
-function DatasetResourceEditor({ content = {}, onChange, ui = {} }) {
-  const theme = useTheme();
+// A dataset: its schema (columns and what they mean), then its rows in the embedded Sheets app. Data of another
+// shape is never rewritten here; it is edited in the code view, or turned into a table on request.
+function DatasetResourceEditor({ content = {}, onChange, modeToggle, renderAppSurface, ui = {} }) {
+  // -----------------------------------------------------
+  // 1. Hooks
+  // -----------------------------------------------------
   const { labels } = useSommaticLabels('cognitiveResource');
+  const copy = labels.datasetEditor || {};
 
-  const editorTheme = theme?.palette?.mode === 'dark' ? 'vs-dark' : 'vs-light';
+  // -----------------------------------------------------
+  // 2. Models / State
+  // -----------------------------------------------------
+  const dataset = useMemo(() => datasetModel.normalize(content) || datasetModel.empty(), [content]);
+  const data = dataset.structured_data;
 
-  const handleJsonChange = useCallback(
-    (jsonString) => {
-      try {
-        const parsed = JSON.parse(jsonString);
+  // -----------------------------------------------------
+  // 5. Component Functions
+  // -----------------------------------------------------
+  const updateTable = (patch) => onChange?.({ ...dataset, structured_data: { ...data, ...patch } });
 
-        onChange({
-          ...content,
-          format: 'json',
-          structured_data: parsed,
-        });
-      } catch {
-        // Invalid JSON
-      }
-    },
-    [content, onChange]
-  );
+  const replaceData = (structuredData) => onChange?.({ ...dataset, structured_data: structuredData });
+
+  // -----------------------------------------------------
+  // 7. Render
+  // -----------------------------------------------------
+  const header = <ContentHeader title={ui?.title || labels.tabs?.content} modeToggle={modeToggle} />;
+
+  if (!isTableShape(data)) {
+    return (
+      <section>
+        {header}
+        <DatasetCustomShapeNotice data={data} onConvert={replaceData} />
+      </section>
+    );
+  }
 
   return (
-    <EditorContainer>
-      <h6 className="mb-3" style={{ color: 'var(--sommatic-text-primary, #374151)', fontWeight: 600 }}>
-        {ui?.title || labels.types?.dataset}
-      </h6>
-
-      <p style={{ fontSize: '0.8rem', color: 'var(--sommatic-text-secondary, #6B7280)', marginBottom: 12 }}>
-        {labels.datasetEditor?.hint}
-      </p>
-
-      <CodeEditor
-        language="json"
-        defaultValue={JSON.stringify(content?.structured_data || {}, null, 2)}
-        theme={editorTheme}
-        height="450px"
-        onChange={handleJsonChange}
-      />
-    </EditorContainer>
+    <section>
+      {header}
+      <Intro>{copy.intro}</Intro>
+      <Sections>
+        <DatasetDataSection
+          columns={data.columns}
+          rows={data.rows}
+          renderAppSurface={renderAppSurface}
+          onTableChange={updateTable}
+        />
+        <DatasetSchemaSection columns={data.columns} rows={data.rows} onChange={updateTable} />
+      </Sections>
+    </section>
   );
 }
 

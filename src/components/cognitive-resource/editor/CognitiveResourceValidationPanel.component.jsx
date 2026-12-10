@@ -4,6 +4,9 @@ import { CheckCircleOutline as CheckCircleOutlineIcon } from '@mui/icons-materia
 import { ErrorOutline as ErrorOutlineIcon } from '@mui/icons-material';
 import styled from 'styled-components';
 import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
+import { typeNameOf } from '../cognitiveResource.utils.js';
+import { isCustomListContent } from './content-editors/models/list.model.js';
+import { isCustomTaxonomyContent } from './content-editors/models/taxonomy.model.js';
 
 const PanelContainer = styled.section`
   padding: 16px;
@@ -72,20 +75,20 @@ function computeValidations(resource, bindings, copy) {
   }
 
   const content = resource.content || {};
-  const resourceType = resource.resource_type || '';
+  const resourceType = typeNameOf(resource.resource_type);
 
   if (['text', 'manual', 'policy'].includes(resourceType) && !content.text) {
     warnings.push({ severity: 'warning', message: copy.contentEmpty });
   }
 
-  if (['list'].includes(resourceType)) {
+  if (['list'].includes(resourceType) && !isCustomListContent(content)) {
     const items = content.structured_data?.items || [];
     if (items.length === 0) {
       warnings.push({ severity: 'warning', message: copy.noListItems });
     }
   }
 
-  if (['taxonomy'].includes(resourceType)) {
+  if (['taxonomy'].includes(resourceType) && !isCustomTaxonomyContent(content)) {
     const categories = content.structured_data?.categories || [];
     if (categories.length === 0) {
       warnings.push({ severity: 'warning', message: copy.noTaxonomyCategories });

@@ -13,6 +13,7 @@ import { MenuBookOutlined as MenuBookOutlinedIcon } from '@mui/icons-material';
 import { StorageOutlined as StorageOutlinedIcon } from '@mui/icons-material';
 import { LinkOutlined as LinkOutlinedIcon } from '@mui/icons-material';
 import { LabelOutlined as LabelOutlinedIcon } from '@mui/icons-material';
+import { textOf } from '../../cognitiveResource.utils.js';
 
 const TYPE_ICON_MAP = {
   text: DescriptionOutlinedIcon,
@@ -241,16 +242,17 @@ function CognitiveResourceOverviewTab({ resource = {}, onChange, ui = {} }) {
           <div className="col-md-4">
             <TextField
               label={ui?.versionLabel || common.version}
-              value={resource.version || ''}
-              onChange={(e) => handleFieldChange('version', e.target.value)}
+              value={textOf(resource.version)}
               size="small"
               fullWidth
+              disabled
+              helperText={labels.overviewTab?.versionHint}
             />
           </div>
           <div className="col-md-4">
             <TextField
               label={ui?.languageLabel || common.language}
-              value={resource.language || ''}
+              value={textOf(resource.language)}
               onChange={(e) => handleFieldChange('language', e.target.value)}
               size="small"
               fullWidth
@@ -263,7 +265,7 @@ function CognitiveResourceOverviewTab({ resource = {}, onChange, ui = {} }) {
       <SectionCard>
         <SectionTitle>{ui?.tagsTitle || common.tags}</SectionTitle>
         <TagInput>
-          {(resource.tags || []).map((tag) => (
+          {(Array.isArray(resource.tags) ? resource.tags : []).map((tag) => textOf(tag)).filter(Boolean).map((tag) => (
             <Chip
               key={tag}
               label={tag}

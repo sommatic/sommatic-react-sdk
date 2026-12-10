@@ -262,7 +262,7 @@ function CognitiveResourceQuickCreate({
       tags: formData.tags,
       status: { id: 10, name: 'draft', title: 'Draft' },
       content,
-      governance: {},
+      governance: { visibility_scope: 'organization' },
       capabilities: {
         allowed_usage_modes: [],
         is_searchable: true,

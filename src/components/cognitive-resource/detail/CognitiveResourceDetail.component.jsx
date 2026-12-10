@@ -29,7 +29,7 @@ function CognitiveResourceDetail({
           <CognitiveResourcePropertiesCard resource={resource} onEvent={onEvent} ui={ui} />
         </article>
         <article className="col-md-6">
-          <CognitiveResourceSummaryCard resource={resource} ui={ui} />
+          <CognitiveResourceSummaryCard resource={resource} onEvent={onEvent} ui={ui} />
         </article>
         <article className="col-md-6">
           <CognitiveResourceUsageCard resource={resource} ui={ui} />

@@ -1,198 +1,259 @@
-import React, { useState, useCallback } from 'react';
-import { CodeEditor } from '@link-loom/react-sdk';
-import { TextField, IconButton, Chip, useTheme } from '@mui/material';
-import { Add as AddIcon } from '@mui/icons-material';
-import { DeleteOutline as DeleteOutlineIcon } from '@mui/icons-material';
-import { ContentCopy as ContentCopyIcon } from '@mui/icons-material';
+import React, { useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
 import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
-const EditorContainer = styled.section`
-  background: var(--sommatic-bg-surface, #ffffff);
-  border: 1px solid var(--sommatic-border, #e5e7eb);
-  border-radius: 8px;
-  padding: 16px;
-`;
+import ContentHeader from './shared/ContentHeader.component.jsx';
+import CustomStructureNotice from './shared/CustomStructureNotice.component.jsx';
+import ListItemRow from './list/ListItemRow.component.jsx';
+import ListAddInput from './list/ListAddInput.component.jsx';
+import ContentSummary, { ContentIntro, countWord } from './shared/ContentSummary.component.jsx';
+import ContentToolbar from './shared/ContentToolbar.component.jsx';
+import DescriptionDialog from './shared/DescriptionDialog.component.jsx';
+import ConfirmDeleteDialog from './shared/ConfirmDeleteDialog.component.jsx';
+import { SortableList } from '../../../shared/sortable/index.js';
+import { isCustomListContent, listDuplicatesOf, listItemsOf, withListItems } from './models/list.model.js';
+import { blockAnchor, blockId } from '../../cognitiveResource.utils.js';
 
-const RowCard = styled.article`
-  background: var(--sommatic-bg-muted, #f9fafb);
-  border: 1px solid var(--sommatic-border, #e5e7eb);
-  border-radius: 6px;
-  padding: 12px;
-  margin-bottom: 8px;
+const Editor = styled.section`
   display: flex;
+  flex-direction: column;
   gap: 12px;
-  align-items: flex-start;
 `;
 
-const RowActions = styled.section`
+const Hint = styled.p`
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--sommatic-text-secondary, #4b5563);
+`;
+
+const Items = styled.section`
   display: flex;
-  gap: 4px;
-  align-items: center;
-  padding-top: 4px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--sommatic-border, #e5e7eb);
+  border-radius: 12px;
+  background: var(--sommatic-bg-surface, #ffffff);
 `;
 
-const EMPTY_ITEM = { key: '', value: '', description: '' };
+const Empty = styled.p`
+  margin: 0;
+  padding: 14px 12px;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--sommatic-text-tertiary, #9ca3af);
+`;
 
-function ListResourceEditor({ content = {}, onChange, ui = {} }) {
-  const theme = useTheme();
-  const { labels } = useSommaticLabels('cognitiveResource');
-  const common = labels.common || {};
+const searchable = (text) => (text || '').trim().toLocaleLowerCase();
+
+// While searching, an item shows when its value, key or description contains the query.
+const matchesQuery = (item, query) => [item.value, item.key, item.description].some((field) => searchable(field).includes(query));
+
+function ListResourceEditor({ content = {}, onChange, modeToggle, ui = {} }) {
+  // -----------------------------------------------------
+  // 1. Hooks
+  // -----------------------------------------------------
+  const { labels, format } = useSommaticLabels('cognitiveResource');
   const copy = labels.listEditor || {};
+  const common = labels.common || {};
 
-  const [viewMode, setViewMode] = useState('table');
-
-  const items = content?.structured_data?.items || [];
-  const editorTheme = theme?.palette?.mode === 'dark' ? 'vs-dark' : 'vs-light';
-
-  const updateItems = useCallback(
-    (nextItems) => {
-      if (!onChange) {
-        return;
-      }
-
-      onChange({
-        ...content,
-        format: 'json',
-        structured_data: {
-          ...content?.structured_data,
-          items: nextItems,
-        },
-      });
-    },
-    [content, onChange]
+  // -----------------------------------------------------
+  // 2. Models / State
+  // -----------------------------------------------------
+  const items = useMemo(() => listItemsOf(content), [content]);
+  const duplicates = useMemo(() => listDuplicatesOf(items), [items]);
+  const [query, setQuery] = useState('');
+  const searchQuery = searchable(query);
+  const isSearching = Boolean(searchQuery);
+  const visibleItems = useMemo(
+    () => (isSearching ? items.filter((item) => matchesQuery(item, searchQuery)) : items),
+    [items, isSearching, searchQuery],
   );
 
-  const handleItemChange = useCallback(
-    (index, field, value) => {
-      const nextItems = items.map((item, i) => (i === index ? { ...item, [field]: value } : item));
-      updateItems(nextItems);
-    },
-    [items, updateItems]
+  // -----------------------------------------------------
+  // 3. UI States
+  // -----------------------------------------------------
+  const [expanded, setExpanded] = useState({});
+  const [descriptionSession, setDescriptionSession] = useState(null);
+  const [descriptionRevisions, setDescriptionRevisions] = useState({});
+  const [pendingDelete, setPendingDelete] = useState(null);
+
+  // -----------------------------------------------------
+  // 4. Configs / Constants
+  // -----------------------------------------------------
+  const sessionCounter = useRef(0);
+  const addInputRef = useRef(null);
+  const withKeyCount = items.filter((item) => item.key.trim()).length;
+  const withDescriptionCount = items.filter((item) => item.description.trim()).length;
+  const repeatedCount = Object.keys(duplicates).length;
+  const anyExpanded = items.some((item) => expanded[item.id]);
+  const anyCollapsed = items.some((item) => !expanded[item.id]);
+  const dialogCopy = { ...copy, cancel: common.cancel };
+
+  // -----------------------------------------------------
+  // 5. Component Functions
+  // -----------------------------------------------------
+  const nameOf = (item) => item.value.trim() || format(common.itemFallback, { index: items.indexOf(item) + 1 });
+
+  const writeItems = (nextItems) => {
+    if (!onChange) {
+      return;
+    }
+    onChange(withListItems(content, nextItems));
+  };
+
+  const changeItem = (id, field, value) => {
+    writeItems(items.map((item) => (item.id === id ? { ...item, [field]: value } : item)));
+  };
+
+  const addValues = (values) => {
+    const added = values.map((value) => ({ id: blockId('it'), key: '', value, description: '' }));
+    writeItems([...items, ...added]);
+  };
+
+  const deleteItem = () => {
+    if (!pendingDelete) {
+      return;
+    }
+    writeItems(items.filter((item) => item.id !== pendingDelete.id));
+    setPendingDelete(null);
+  };
+
+  const toggleDetails = (id) => {
+    setExpanded((previous) => ({ ...previous, [id]: !previous[id] }));
+  };
+
+  const setAllExpanded = (isExpanded) => {
+    setExpanded(isExpanded ? Object.fromEntries(items.map((item) => [item.id, true])) : {});
+  };
+
+  const openDescription = (item) => {
+    sessionCounter.current += 1;
+    setDescriptionSession({
+      key: `${item.id}-${sessionCounter.current}`,
+      id: item.id,
+      name: nameOf(item),
+      initialValue: item.description,
+    });
+  };
+
+  const applyDescription = (value) => {
+    if (!descriptionSession) {
+      return;
+    }
+    const { id } = descriptionSession;
+    changeItem(id, 'description', value);
+    setDescriptionRevisions((previous) => ({ ...previous, [id]: (previous[id] || 0) + 1 }));
+    setExpanded((previous) => ({ ...previous, [id]: true }));
+    setDescriptionSession(null);
+  };
+
+  const renderItem = ({ item, handleProps, isDragging, isOverlay }) => (
+    <ListItemRow
+      item={item}
+      index={items.indexOf(item)}
+      anchorId={isOverlay ? undefined : blockAnchor(item.id)}
+      repeatsIndex={duplicates[item.id]}
+      expanded={Boolean(expanded[item.id])}
+      compact={isDragging || isOverlay}
+      descriptionRevision={descriptionRevisions[item.id] || 0}
+      handleProps={handleProps}
+      copy={copy}
+      sortableLabels={labels.sortable}
+      format={format}
+      onToggle={() => toggleDetails(item.id)}
+      onChange={(field, value) => changeItem(item.id, field, value)}
+      onCommit={() => addInputRef.current?.focus()}
+      onOpenDescription={() => openDescription(item)}
+      onDelete={() => setPendingDelete({ id: item.id, name: nameOf(item) })}
+    />
   );
 
-  const handleAddRow = useCallback(() => {
-    updateItems([...items, { ...EMPTY_ITEM }]);
-  }, [items, updateItems]);
-
-  const handleRemoveRow = useCallback(
-    (index) => {
-      updateItems(items.filter((_, i) => i !== index));
-    },
-    [items, updateItems]
-  );
-
-  const handleDuplicateRow = useCallback(
-    (index) => {
-      const duplicate = { ...items[index] };
-      const nextItems = [...items];
-      nextItems.splice(index + 1, 0, duplicate);
-      updateItems(nextItems);
-    },
-    [items, updateItems]
-  );
-
-  const handleJsonChange = useCallback(
-    (jsonString) => {
-      try {
-        const parsed = JSON.parse(jsonString);
-
-        onChange({
-          ...content,
-          format: 'json',
-          structured_data: parsed,
-        });
-      } catch {
-        // Invalid JSON, ignore
-      }
-    },
-    [content, onChange]
-  );
+  // -----------------------------------------------------
+  // 7. Render
+  // -----------------------------------------------------
+  if (isCustomListContent(content)) {
+    return (
+      <Editor>
+        <ContentHeader title={ui?.title || labels.tabs?.content} modeToggle={modeToggle} />
+        <CustomStructureNotice structuredData={content.structured_data} />
+      </Editor>
+    );
+  }
 
   return (
-    <EditorContainer>
-      <header className="d-flex justify-content-between align-items-center mb-3">
-        <h6 className="mb-0" style={{ color: 'var(--sommatic-text-primary, #374151)', fontWeight: 600 }}>
-          {ui?.title || copy.title}
-        </h6>
-        <section className="d-flex gap-2 align-items-center">
-          <Chip
-            label={copy.tableView}
-            size="small"
-            variant={viewMode === 'table' ? 'filled' : 'outlined'}
-            onClick={() => setViewMode('table')}
-            sx={{ cursor: 'pointer' }}
-          />
-          <Chip
-            label={common.structuredJson}
-            size="small"
-            variant={viewMode === 'json' ? 'filled' : 'outlined'}
-            onClick={() => setViewMode('json')}
-            sx={{ cursor: 'pointer' }}
-          />
-        </section>
-      </header>
+    <Editor>
+      <ContentHeader title={ui?.title || labels.tabs?.content} modeToggle={modeToggle} />
+      <ContentIntro>
+        <Hint>{copy.hint}</Hint>
+        <ContentSummary
+          entries={[
+            { key: 'items', count: items.length, label: countWord(items.length, copy.summary?.itemOne, copy.summary?.itemOther) },
+            { key: 'keys', count: withKeyCount, label: copy.summary?.withKey },
+            { key: 'descriptions', count: withDescriptionCount, label: copy.summary?.withDescription },
+            {
+              key: 'repeated',
+              count: repeatedCount,
+              label: countWord(repeatedCount, copy.summary?.repeatedOne, copy.summary?.repeatedOther),
+              tone: 'warning',
+              hideWhenZero: true,
+            },
+          ]}
+        />
+      </ContentIntro>
 
-      {viewMode === 'table' ? (
-        <section>
-          {items.map((item, index) => (
-            <RowCard key={index}>
-              <section className="flex-grow-1">
-                <div className="row g-2">
-                  <div className="col-md-4">
-                    <TextField
-                      label={copy.key}
-                      value={item.key || ''}
-                      onChange={(e) => handleItemChange(index, 'key', e.target.value)}
-                      size="small"
-                      fullWidth
-                    />
-                  </div>
-                  <div className="col-md-4">
-                    <TextField
-                      label={copy.value}
-                      value={item.value || ''}
-                      onChange={(e) => handleItemChange(index, 'value', e.target.value)}
-                      size="small"
-                      fullWidth
-                    />
-                  </div>
-                  <div className="col-md-4">
-                    <TextField
-                      label={common.description}
-                      value={item.description || ''}
-                      onChange={(e) => handleItemChange(index, 'description', e.target.value)}
-                      size="small"
-                      fullWidth
-                    />
-                  </div>
-                </div>
-              </section>
-              <RowActions>
-                <IconButton size="small" onClick={() => handleDuplicateRow(index)} title={copy.duplicate}>
-                  <ContentCopyIcon sx={{ fontSize: 16, color: 'var(--sommatic-text-secondary, #6B7280)' }} />
-                </IconButton>
-                <IconButton size="small" onClick={() => handleRemoveRow(index)} title={common.remove}>
-                  <DeleteOutlineIcon sx={{ fontSize: 16, color: '#FB7185' }} />
-                </IconButton>
-              </RowActions>
-            </RowCard>
-          ))}
-
-          <button className="btn btn-sm mt-2" style={{ color: '#3A2E4F', border: '1px dashed #3A2E4F' }} onClick={handleAddRow}>
-            <AddIcon sx={{ fontSize: 16, marginRight: 0.5 }} /> {copy.addRow}
-          </button>
-        </section>
-      ) : (
-        <CodeEditor
-          language="json"
-          defaultValue={JSON.stringify(content?.structured_data || { items: [] }, null, 2)}
-          theme={editorTheme}
-          height="400px"
-          onChange={handleJsonChange}
+      {items.length > 0 && (
+        <ContentToolbar
+          query={query}
+          onQueryChange={setQuery}
+          canExpand={anyCollapsed}
+          canCollapse={anyExpanded}
+          onExpandAll={() => setAllExpanded(true)}
+          onCollapseAll={() => setAllExpanded(false)}
+          copy={copy}
         />
       )}
-    </EditorContainer>
+
+      <Items aria-label={copy.itemsLabel}>
+        {items.length === 0 && <Empty>{copy.empty}</Empty>}
+        {isSearching && visibleItems.length === 0 && <Empty>{format(copy.noMatches, { query: query.trim() })}</Empty>}
+        <SortableList
+          items={visibleItems}
+          nameOf={nameOf}
+          onReorder={writeItems}
+          renderItem={renderItem}
+          labels={labels.sortable}
+          disabled={isSearching}
+        />
+      </Items>
+
+      <ListAddInput onAdd={addValues} copy={copy} inputRef={addInputRef} />
+
+      {descriptionSession && (
+        <DescriptionDialog
+          key={descriptionSession.key}
+          editorId="list-description-editor"
+          name={descriptionSession.name}
+          initialValue={descriptionSession.initialValue}
+          copy={dialogCopy}
+          format={format}
+          onApply={applyDescription}
+          onClose={() => setDescriptionSession(null)}
+        />
+      )}
+
+      {pendingDelete && (
+        <ConfirmDeleteDialog
+          title={copy.deleteTitle}
+          message={copy.deleteConfirm}
+          name={pendingDelete.name}
+          cancelLabel={common.cancel}
+          confirmLabel={copy.delete}
+          onCancel={() => setPendingDelete(null)}
+          onConfirm={deleteItem}
+        />
+      )}
+    </Editor>
   );
 }
 

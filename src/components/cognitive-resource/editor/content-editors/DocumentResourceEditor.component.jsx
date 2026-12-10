@@ -1,218 +1,133 @@
-import React, { useCallback, useRef } from 'react';
-import { TextField } from '@mui/material';
-import { InsertDriveFileOutlined as InsertDriveFileOutlinedIcon } from '@mui/icons-material';
-import { CloudUploadOutlined as CloudUploadOutlinedIcon } from '@mui/icons-material';
-import { DeleteOutline as DeleteOutlineIcon } from '@mui/icons-material';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import styled from 'styled-components';
+import { WarningAmberOutlined as WarningIcon } from '@mui/icons-material';
 import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
-const EditorContainer = styled.section`
-  background: var(--sommatic-bg-surface, #ffffff);
-  border: 1px solid var(--sommatic-border, #e5e7eb);
-  border-radius: 8px;
-  padding: 16px;
+import ContentHeader from './shared/ContentHeader.component.jsx';
+import AppSurfaceFrame from './shared/AppSurfaceFrame.component.jsx';
+import DocumentAiCard from './document/DocumentAiCard.component.jsx';
+import documentModel, { DOCUMENT_SECTION_IDS } from './models/document.model.js';
+import { blockAnchor } from '../../cognitiveResource.utils.js';
+import { fileRefFromDrive } from './document/document.utils.js';
+
+const Intro = styled.p`
+  margin: -8px 0 16px;
+  font-size: 0.8rem;
+  color: var(--sommatic-text-secondary, #6b7280);
 `;
 
-const DropZone = styled.section`
-  border: 2px dashed var(--sommatic-border-strong, #d1d5db);
-  border-radius: 8px;
-  padding: 40px 24px;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.2s;
-  background: var(--sommatic-bg-muted, #f9fafb);
-
-  &:hover {
-    border-color: #3a2e4f;
-    background: var(--sommatic-bg-hover, #faf5ff);
-  }
-`;
-
-const FileCard = styled.article`
+const Sections = styled.section`
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 16px;
-  padding: 16px;
-  background: var(--sommatic-bg-muted, #f9fafb);
-  border: 1px solid var(--sommatic-border, #e5e7eb);
-  border-radius: 8px;
-  margin-bottom: 16px;
 `;
 
-const FileIcon = styled.section`
-  width: 48px;
-  height: 48px;
+const FileSection = styled.section`
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #ede9fe;
-  border-radius: 8px;
+  flex-direction: column;
+  gap: 8px;
+  scroll-margin-top: 16px;
 `;
 
-function DocumentResourceEditor({ content = {}, onChange, ui = {} }) {
+const Notice = styled.p`
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ll-color-warning, #f59e0b) 12%, transparent);
+  color: var(--ll-color-warning-dark, #92400e);
+  font-size: 0.75rem;
+  line-height: 1.4;
+`;
+
+const DRIVE_SLUG = 'stoneos-drive';
+
+// A document is a file in the organization's storage. Drive, embedded in its attach mode and scoped to this
+// resource's folder, previews, uploads and replaces it; the editor only keeps the reference Drive answers with.
+function DocumentResourceEditor({ resource = {}, content = {}, onChange, modeToggle, renderAppSurface, ui = {} }) {
+  // -----------------------------------------------------
+  // 1. Hooks
+  // -----------------------------------------------------
   const { labels } = useSommaticLabels('cognitiveResource');
-  const common = labels.common || {};
   const copy = labels.documentEditor || {};
 
-  const fileInputRef = useRef(null);
-  const fileRef = content?.file_ref || {};
-  const hasFile = fileRef?.file_name || fileRef?.storage_url;
+  // -----------------------------------------------------
+  // 2. Models / State
+  // -----------------------------------------------------
+  const documentContent = useMemo(() => documentModel.normalize(content) || documentModel.empty(), [content]);
+  const fileRef = documentContent.file_ref;
+  // Drive opens once with the file it should show; it reopens only when the file changes from outside it.
+  const [driveSession, setDriveSession] = useState(() => ({ revision: 0, fileId: fileRef.storage_key }));
 
-  const handleFileSelect = useCallback(
-    (event) => {
-      const file = event.target.files?.[0];
-
-      if (!file || !onChange) {
-        return;
-      }
-
-      onChange({
-        ...content,
-        format: 'file-reference',
-        file_ref: {
-          ...fileRef,
-          file_name: file.name,
-          file_type: file.type,
-          file_size: file.size,
-        },
-      });
-    },
-    [content, fileRef, onChange]
+  // -----------------------------------------------------
+  // 4. Configs / Constants
+  // -----------------------------------------------------
+  const lastKnownKeyRef = useRef(fileRef.storage_key);
+  const outputHandlerRef = useRef(null);
+  const folderPath = `Sommatic/Knowledge/${resource.id}`;
+  const inputPayload = useMemo(
+    () => ({ mode: 'attach', space: 'organization-library', folder_path: folderPath, file_id: driveSession.fileId || undefined }),
+    [folderPath, driveSession],
   );
+  const showsLegacyUrl = Boolean(fileRef.storage_url && !fileRef.storage_key);
 
-  const handleMetadataChange = useCallback(
-    (field, value) => {
-      if (!onChange) {
-        return;
-      }
-
-      onChange({
-        ...content,
-        format: 'file-reference',
-        file_ref: {
-          ...fileRef,
-          [field]: value,
-        },
-      });
-    },
-    [content, fileRef, onChange]
-  );
-
-  const handleRemoveFile = useCallback(() => {
-    if (!onChange) {
+  // -----------------------------------------------------
+  // 5. Component Functions
+  // -----------------------------------------------------
+  outputHandlerRef.current = (payload) => {
+    const file = payload?.file;
+    if (!file?.id) {
       return;
     }
-
-    onChange({
-      ...content,
-      format: 'file-reference',
-      file_ref: {},
-    });
-  }, [content, onChange]);
-
-  const handleDrop = useCallback(
-    (event) => {
-      event.preventDefault();
-      const file = event.dataTransfer.files?.[0];
-
-      if (!file || !onChange) {
-        return;
-      }
-
-      onChange({
-        ...content,
-        format: 'file-reference',
-        file_ref: {
-          ...fileRef,
-          file_name: file.name,
-          file_type: file.type,
-          file_size: file.size,
-        },
-      });
-    },
-    [content, fileRef, onChange]
-  );
-
-  const formatFileSize = (bytes) => {
-    if (!bytes) {
-      return '';
-    }
-
-    if (bytes < 1024) {
-      return `${bytes} B`;
-    }
-
-    if (bytes < 1024 * 1024) {
-      return `${(bytes / 1024).toFixed(1)} KB`;
-    }
-
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    lastKnownKeyRef.current = file.id;
+    onChange?.({ ...documentContent, file_ref: fileRefFromDrive(file) });
   };
 
+  // Stable for the embedded app's whole session: Drive may answer several times while it stays open.
+  const handleDriveOutput = useCallback((payload) => outputHandlerRef.current(payload), []);
+
+  // -----------------------------------------------------
+  // 6. Lifecycle
+  // -----------------------------------------------------
+  useEffect(() => {
+    if (fileRef.storage_key === lastKnownKeyRef.current) {
+      return;
+    }
+    lastKnownKeyRef.current = fileRef.storage_key;
+    setDriveSession((current) => ({ revision: current.revision + 1, fileId: fileRef.storage_key }));
+  }, [fileRef.storage_key]);
+
+  // -----------------------------------------------------
+  // 7. Render
+  // -----------------------------------------------------
   return (
-    <EditorContainer>
-      <h6 className="mb-3" style={{ color: 'var(--sommatic-text-primary, #374151)', fontWeight: 600 }}>
-        {ui?.title || labels.types?.document}
-      </h6>
-
-      {hasFile ? (
-        <>
-          <FileCard>
-            <FileIcon>
-              <InsertDriveFileOutlinedIcon sx={{ fontSize: 24, color: '#3A2E4F' }} />
-            </FileIcon>
-            <section className="flex-grow-1">
-              <div style={{ fontWeight: 500, color: 'var(--sommatic-text-primary, #1F2937)' }}>{fileRef.file_name || copy.unnamedFile}</div>
-              <div style={{ fontSize: '0.8rem', color: 'var(--sommatic-text-secondary, #6B7280)' }}>
-                {fileRef.file_type || common.unknownType}
-                {fileRef.file_size ? ` \u00B7 ${formatFileSize(fileRef.file_size)}` : ''}
-              </div>
-            </section>
-            <button
-              className="btn btn-sm"
-              style={{ color: '#FB7185', border: '1px solid #FECDD3' }}
-              onClick={handleRemoveFile}
-            >
-              <DeleteOutlineIcon sx={{ fontSize: 16 }} /> {common.remove}
-            </button>
-          </FileCard>
-
-          <div className="row g-3">
-            <div className="col-md-6">
-              <TextField
-                label={copy.storageUrl}
-                value={fileRef.storage_url || ''}
-                onChange={(e) => handleMetadataChange('storage_url', e.target.value)}
-                size="small"
-                fullWidth
-                placeholder="https://storage.example.com/file"
-              />
-            </div>
-            <div className="col-md-6">
-              <TextField
-                label={copy.sourceMode}
-                value={content?.source?.sync_mode || 'manual'}
-                size="small"
-                fullWidth
-                disabled
-              />
-            </div>
-          </div>
-        </>
-      ) : (
-        <DropZone
-          onClick={() => fileInputRef.current?.click()}
-          onDrop={handleDrop}
-          onDragOver={(e) => e.preventDefault()}
-        >
-          <CloudUploadOutlinedIcon sx={{ fontSize: 40, color: 'var(--sommatic-text-tertiary, #9CA3AF)', marginBottom: 1 }} />
-          <p style={{ color: 'var(--sommatic-text-secondary, #6B7280)', margin: '8px 0 4px' }}>{copy.dropHint}</p>
-          <p style={{ color: 'var(--sommatic-text-tertiary, #9CA3AF)', fontSize: '0.8rem', margin: 0 }}>{copy.supportedFormats}</p>
-        </DropZone>
-      )}
-
-      <input ref={fileInputRef} type="file" style={{ display: 'none' }} onChange={handleFileSelect} />
-    </EditorContainer>
+    <section>
+      <ContentHeader title={ui?.title || labels.tabs?.content} modeToggle={modeToggle} />
+      <Intro>{copy.intro}</Intro>
+      <Sections>
+        <FileSection id={blockAnchor(DOCUMENT_SECTION_IDS.file)} aria-label={copy.fileSection}>
+          {showsLegacyUrl && (
+            <Notice>
+              <WarningIcon sx={{ fontSize: 14, mt: '1px' }} />
+              {copy.legacyUrl}
+            </Notice>
+          )}
+          <AppSurfaceFrame
+            key={driveSession.revision}
+            renderAppSurface={renderAppSurface}
+            appSlug={DRIVE_SLUG}
+            appName={copy.driveName}
+            launchMode="task"
+            routePath="/"
+            inputPayload={inputPayload}
+            onOutput={handleDriveOutput}
+          />
+        </FileSection>
+        <DocumentAiCard fileRef={fileRef} />
+      </Sections>
+    </section>
   );
 }
 

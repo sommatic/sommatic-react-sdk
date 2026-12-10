@@ -13,6 +13,7 @@ import {
   CheckCircle as CheckCircleIcon,
   PauseCircle as PauseCircleIcon,
   Drafts as DraftsIcon,
+  Archive as ArchiveIcon,
   Add as AddIcon,
   Folder as FolderIcon,
 } from '@mui/icons-material';
@@ -20,6 +21,7 @@ import * as MuiIcons from '@mui/icons-material';
 
 import KnowledgeResourceTypeBadge from '../KnowledgeResourceTypeBadge.component.jsx';
 import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
+import { STATUS_TONES, ownerNameOf, statusNameOf, textOf } from '../cognitiveResource.utils.js';
 
 const StyledCard = styled(Card)(() => ({
   borderRadius: '12px',
@@ -48,7 +50,7 @@ const StyledPopoverContent = styled('div')(() => ({
 }));
 
 function getStatusChipProps(status, statusLabels = {}) {
-  const s = status?.name?.toLowerCase() || 'draft';
+  const name = statusNameOf(status) || 'draft';
   const chipStyle = {
     height: 24,
     fontWeight: 600,
@@ -56,26 +58,38 @@ function getStatusChipProps(status, statusLabels = {}) {
     border: 'none',
   };
 
-  if (s === 'deployed' || s === 'active') {
+  if (name === 'deployed' || name === 'active') {
+    const tone = STATUS_TONES.active;
     return {
       label: statusLabels.active,
-      icon: <CheckCircleIcon style={{ fontSize: 14, color: '#299E9C' }} />,
-      sx: { ...chipStyle, bgcolor: '#CCFBF1', color: '#299E9C' },
+      icon: <CheckCircleIcon style={{ fontSize: 14, color: tone.color }} />,
+      sx: { ...chipStyle, bgcolor: tone.bg, color: tone.color },
     };
   }
 
-  if (s === 'paused' || s === 'inactive') {
+  if (name === 'paused' || name === 'inactive') {
+    const tone = STATUS_TONES.paused;
     return {
       label: statusLabels.paused,
-      icon: <PauseCircleIcon style={{ fontSize: 14, color: '#9F1239' }} />,
-      sx: { ...chipStyle, bgcolor: '#FFE4E6', color: '#9F1239' },
+      icon: <PauseCircleIcon style={{ fontSize: 14, color: tone.color }} />,
+      sx: { ...chipStyle, bgcolor: tone.bg, color: tone.color },
     };
   }
 
+  if (name === 'archived') {
+    const tone = STATUS_TONES.archived;
+    return {
+      label: statusLabels.archived,
+      icon: <ArchiveIcon style={{ fontSize: 14, color: tone.color }} />,
+      sx: { ...chipStyle, bgcolor: tone.bg, color: tone.color },
+    };
+  }
+
+  const tone = STATUS_TONES.draft;
   return {
     label: statusLabels.draft,
-    icon: <DraftsIcon style={{ fontSize: 14, color: 'var(--sommatic-text-primary, #374151)' }} />,
-    sx: { ...chipStyle, bgcolor: 'var(--sommatic-bg-muted, #F3F4F6)', color: 'var(--sommatic-text-primary, #374151)' },
+    icon: <DraftsIcon style={{ fontSize: 14, color: tone.color }} />,
+    sx: { ...chipStyle, bgcolor: tone.bg, color: tone.color },
   };
 }
 
@@ -83,17 +97,16 @@ function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
   const { intlLocale, labels } = useSommaticLabels('cognitiveResource');
   const copy = labels.propertiesCard || {};
 
-  if (!resource) {
-    return null;
-  }
-
   const [newTag, setNewTag] = useState('');
   const [tagAnchorEl, setTagAnchorEl] = useState(null);
   const openTagPopover = Boolean(tagAnchorEl);
 
+  if (!resource) {
+    return null;
+  }
+
   const chipProps = getStatusChipProps(resource.status, labels.statuses);
-  const governance = resource.governance || {};
-  const tags = resource.tags || [];
+  const tags = (Array.isArray(resource.tags) ? resource.tags : []).map((tag) => textOf(tag)).filter(Boolean);
 
   const updatedAt = resource.modified?.timestamp
     ? new Date(+resource.modified.timestamp).toLocaleString(intlLocale)
@@ -163,7 +176,7 @@ function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
           <article className="col-md-2 col-sm-6 mt-0">
             <h6 className="text-muted small mb-1">{copy.owner}</h6>
             <p className="small fw-medium text-body m-0">
-              {governance.owner_user_id || governance.owner_team_id || copy.ownerFallback}
+              {ownerNameOf(resource) || copy.ownerFallback}
             </p>
           </article>
 
@@ -173,7 +186,7 @@ function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
               const projectSnap = resource.context?.project;
               const emojiName = projectSnap?.ui?.emoji?.icon;
               const ResolvedIcon = emojiName && MuiIcons[emojiName] ? MuiIcons[emojiName] : null;
-              const label = projectSnap?.name || projectSnap?.slug || resource.project_id || '—';
+              const label = textOf(projectSnap?.name) || textOf(projectSnap?.slug) || textOf(resource.project_id) || '—';
               return (
                 <div className="d-flex align-items-center gap-1">
                   {ResolvedIcon ? (
@@ -187,7 +200,7 @@ function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
             })()}
           </article>
 
-          <article className="col-md-4 col-sm-6 mt-0">
+          <article className="col-12 mt-3">
             <h6 className="text-muted small mb-1">{labels.common?.tags}</h6>
             <div className="d-flex align-items-center flex-wrap gap-1">
               {tags.map((tag) => (

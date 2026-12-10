@@ -6,6 +6,7 @@ import { tasksFormLabels } from './tasks-form.labels.js';
 import { tasksDetailLabels } from './tasks-detail.labels.js';
 import { taskNotificationLabels } from './task-notification.labels.js';
 import { cognitiveResourceLabels } from './cognitive-resource.labels.js';
+import { cognitiveResourceEditorLabelsOf } from './cognitive-resource-editors/index.js';
 import { sharedLabels } from './shared.labels.js';
 import { SUPPORTED_LOCALES } from '../labels.helpers.js';
 
@@ -15,7 +16,7 @@ const buildLocale = (locale) => ({
   flows: { ...flowsLabels[locale], nodeConfig: flowsNodeConfigLabels[locale] },
   tasks: { form: tasksFormLabels[locale], detail: tasksDetailLabels[locale] },
   taskNotification: taskNotificationLabels[locale],
-  cognitiveResource: cognitiveResourceLabels[locale],
+  cognitiveResource: { ...cognitiveResourceLabels[locale], ...cognitiveResourceEditorLabelsOf(locale) },
   shared: sharedLabels[locale],
 });
 

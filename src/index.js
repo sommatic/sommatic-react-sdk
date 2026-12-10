@@ -268,4 +268,5 @@ import CognitiveResourceUsageCardBase from './components/cognitive-resource/deta
 export const CognitiveResourceUsageCard = withSommaticLocale(CognitiveResourceUsageCardBase, 'cognitiveResource');
 import CognitiveResourceBindingsCardBase from './components/cognitive-resource/detail/CognitiveResourceBindingsCard.component.jsx';
 export const CognitiveResourceBindingsCard = withSommaticLocale(CognitiveResourceBindingsCardBase, 'cognitiveResource');
+export { normalizeKnowledgeResourceContent, readImportedKnowledgeContent } from './components/cognitive-resource/knowledgeResourceContent.schemas.js';
 

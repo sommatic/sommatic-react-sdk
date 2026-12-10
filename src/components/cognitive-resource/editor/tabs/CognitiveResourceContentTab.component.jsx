@@ -1,16 +1,20 @@
-import React, { useCallback, useEffect } from 'react';
+import React, { useCallback, useState } from 'react';
 import styled from 'styled-components';
 import { useSommaticLabels } from '../../../../i18n/SommaticLocale.context.jsx';
 
-import RichTextResourceEditor from '../content-editors/RichTextResourceEditor.component.jsx';
-import ListResourceEditor from '../content-editors/ListResourceEditor.component.jsx';
-import TaxonomyResourceEditor from '../content-editors/TaxonomyResourceEditor.component.jsx';
-import DocumentResourceEditor from '../content-editors/DocumentResourceEditor.component.jsx';
-import ReferenceResourceEditor from '../content-editors/ReferenceResourceEditor.component.jsx';
-import DatasetResourceEditor from '../content-editors/DatasetResourceEditor.component.jsx';
+import { CONTENT_EDITORS } from '../content-editors/contentEditors.registry.js';
+import ContentModeToggle from '../content-editors/shared/ContentModeToggle.component.jsx';
+import ContentCodeView from '../content-editors/shared/ContentCodeView.component.jsx';
+import { textOf, typeNameOf } from '../../cognitiveResource.utils.js';
 
 const TabContainer = styled.section`
   padding: 24px 0;
+`;
+
+const VisualPane = styled.div`
+  &[hidden] {
+    display: none !important;
+  }
 `;
 
 const EmptyState = styled.article`
@@ -23,22 +27,14 @@ const EmptyState = styled.article`
   font-size: 0.85rem;
 `;
 
-const EDITOR_MAP = {
-  text: RichTextResourceEditor,
-  manual: RichTextResourceEditor,
-  policy: RichTextResourceEditor,
-  list: ListResourceEditor,
-  taxonomy: TaxonomyResourceEditor,
-  document: DocumentResourceEditor,
-  reference: ReferenceResourceEditor,
-  dataset: DatasetResourceEditor,
-};
-
-function CognitiveResourceContentTab({ resource = {}, onChange, ui = {} }) {
+function CognitiveResourceContentTab({ resource = {}, onChange, renderAppSurface, directory, ui = {} }) {
   const { labels, format } = useSommaticLabels('cognitiveResource');
   const copy = labels.contentTab || {};
-  const resourceType = resource.resource_type || '';
-  const EditorComponent = EDITOR_MAP[resourceType.name];
+  const typeName = typeNameOf(resource.resource_type);
+  const typeLabel = labels.types?.[typeName] || textOf(resource.resource_type?.title) || typeName;
+  const EditorComponent = CONTENT_EDITORS[typeName];
+
+  const [mode, setMode] = useState('visual');
 
   const handleContentChange = useCallback(
     (nextContent) => {
@@ -54,18 +50,40 @@ function CognitiveResourceContentTab({ resource = {}, onChange, ui = {} }) {
   if (!EditorComponent) {
     return (
       <TabContainer>
-        <EmptyState>
-          {resourceType
-            ? format(copy.noEditor, { type: labels.types?.[resourceType.name] || resourceType.title })
-            : ui?.noTypeMessage || copy.noType}
-        </EmptyState>
+        <EmptyState>{typeName ? format(copy.noEditor, { type: typeLabel }) : ui?.noTypeMessage || copy.noType}</EmptyState>
       </TabContainer>
     );
   }
 
+  const modeToggle = <ContentModeToggle mode={mode} onChange={setMode} />;
+
+  const isCodeMode = mode === 'code';
+
+  // The visual editor stays mounted while the code view is open, so an embedded app is not loaded again on the way
+  // back; it only resyncs when the code view changed the content.
   return (
     <TabContainer>
-      <EditorComponent content={resource.content || {}} onChange={handleContentChange} ui={ui} />
+      {isCodeMode && (
+        <ContentCodeView
+          type={typeName}
+          typeLabel={typeLabel}
+          content={resource.content || {}}
+          onChange={handleContentChange}
+          title={labels.tabs?.content}
+          modeToggle={modeToggle}
+        />
+      )}
+      <VisualPane hidden={isCodeMode}>
+        <EditorComponent
+          resource={resource}
+          content={resource.content || {}}
+          onChange={handleContentChange}
+          modeToggle={modeToggle}
+          renderAppSurface={renderAppSurface}
+          directory={directory}
+          ui={ui}
+        />
+      </VisualPane>
     </TabContainer>
   );
 }
