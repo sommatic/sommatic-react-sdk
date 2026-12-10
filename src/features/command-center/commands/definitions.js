@@ -503,7 +503,7 @@ export const getExecCommands = ({ navigate, icons, registry }) => [
         workflow_name: { type: 'string', description: "Name of the workflow the user referenced, used to resolve it within the organization when none is open on screen (e.g. 'recomendaciones mascotas')." },
         flow_definition_id: { type: 'string', description: "Definition (draft) to run in test mode. Read from the open workflow's page-context `run.flow_definition_id`." },
         flow_version_id: { type: 'string', description: 'Compiled version to run in prod mode. Takes priority over flow_definition_id.' },
-        input: { type: 'object', description: "Input payload for the run. Build it from the workflow's input fields / example, adapting the values to what the user asked for." },
+        input: { type: 'object', description: "Input payload for the run. Build it from the workflow's input fields / example, adapting the values to what the user asked for. Only the values to change are needed: they are put where the example keeps them, by the field's own name ('amount') or its path ('refund.amount'), and every other field keeps the example's value." },
       },
     },
     action: (args) => Exec.runWorkflow(args, registry),

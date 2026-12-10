@@ -1,4 +1,5 @@
 import WorkflowOrchestrationFlowDefinitionService from '../../../../services/workflow-orchestration/control-plane/flow-design/flow-definition/flow-definition.service';
+import { placeRunInput, triggerExampleOf } from './runInput.utils.js';
 
 const NAVIGATOR_APP_SLUG = 'sommatic-workflow-navigator';
 
@@ -77,7 +78,7 @@ export const action = async (args, registry) => {
       flow_definition_id = match.id || null;
       resolvedName = match.name || resolvedName;
       const triggerNode = (match.draft_nodes || []).find((node) => (node.operator_slug || '').includes('trigger'));
-      resolvedInputExample = triggerNode?.config?.payload_template || resolvedInputExample;
+      resolvedInputExample = triggerExampleOf(triggerNode) || resolvedInputExample;
     }
   }
 
@@ -85,12 +86,12 @@ export const action = async (args, registry) => {
     return { ok: false, error: { code: 'MISSING_FLOW_ID', message: 'No workflow could be resolved. Provide flow_definition_id, flow_version_id, or a workflow_name that matches one in your organization.' } };
   }
 
-  // Seed with the trigger's example payload, then let caller-supplied input
-  // override field-by-field. Merging (not replacing) keeps the trigger-expected
-  // keys the run needs — `source_url` (bound to the attachment below),
-  // `organization_id`, `assignee`, `correlation_id` — present even when the
-  // caller only passes a partial input like `{ final_date }`.
-  const runInput = { ...(resolvedInputExample || {}), ...(input || {}) };
+  // Seed with the trigger's example payload and put each caller value where the
+  // example keeps it ("amount 150" lands in `refund.amount`). Merging (not
+  // replacing) keeps the trigger-expected keys the run needs — `source_url`
+  // (bound to the attachment below), `organization_id`, `assignee`,
+  // `correlation_id` — present even when the caller only passes a partial input.
+  const runInput = placeRunInput(resolvedInputExample, input);
 
   // Bind an uploaded file (attached in the Command Center, already in storage)
   // as the run's `source_url` — but only when the trigger actually expects one

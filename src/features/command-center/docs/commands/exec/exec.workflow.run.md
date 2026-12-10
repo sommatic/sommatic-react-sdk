@@ -29,7 +29,7 @@ No pre-defined Trigger artifact is required. The run is attributed through an `e
 | `workflow_name` | `string` | No | Name the user referenced. Used only when no id is given and no runnable workflow is open on screen. |
 | `flow_definition_id` | `string` | No | Definition (draft) to run in test mode. |
 | `flow_version_id` | `string` | No | Compiled version to run in production mode. Takes priority over `flow_definition_id`. |
-| `input` | `object` | No | Input payload. Merged field by field over the trigger's example payload. |
+| `input` | `object` | No | Input payload: only the values to change. Each one is put where the trigger's example keeps it (see Input Binding). |
 
 At least one of the three resolution paths must succeed (see below); otherwise the command returns `MISSING_FLOW_ID`.
 
@@ -47,7 +47,18 @@ Explicit arguments always win:
 
 ## Input Binding
 
-The run input is `{ ...inputExample, ...args.input }`. Then, only for keys the trigger payload already declares:
+The run input is `placeRunInput(inputExample, args.input)` (`exec/runInput.utils.js`): each caller value is put where
+the example keeps it.
+
+| Caller key | Example `{ refund: { amount: 45, days_since_delivery: 12 } }` | Result |
+| --- | --- | --- |
+| Same name at the top level | `{ refund: { amount: 150 } }` | Objects merge field by field: `refund.days_since_delivery` stays 12 |
+| A nested field's last name, when only one nested field has it | `{ amount: 150 }` | `refund.amount` is 150 |
+| A nested field's path, in any spelling | `{ refund_amount: 150 }`, `{ refundAmount: 150 }`, `{ 'refund.amount': 150 }` | `refund.amount` is 150 |
+| No match, or more than one | `{ note: 'rush' }` | Added at the top level |
+
+A top-level field wins over a nested one of the same name, and arrays and values replace the field. Then, only for
+keys the trigger payload already declares:
 
 | Key | Bound to, when empty |
 |-----|----------------------|
