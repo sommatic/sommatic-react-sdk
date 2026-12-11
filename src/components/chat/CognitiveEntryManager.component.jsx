@@ -986,6 +986,7 @@ const CognitiveEntryManagerComponent = ({
       ...prevRecords,
       { role: 'user', content: messageContent, attachments, created: { timestamp: String(Date.now()) } },
     ]);
+    thinkingStartTimeRef.current = Date.now();
     setIsThinking(true);
     setCanSendMessage(false);
 
@@ -1706,6 +1707,7 @@ const CognitiveEntryManagerComponent = ({
   const handleInferenceLifecycle = (action, entity) => {
     switch (action) {
       case 'cognitive-entry::on-inference-start':
+        thinkingStartTimeRef.current = Date.now();
         setIsThinking(true);
         setCanSendMessage(false);
         break;
