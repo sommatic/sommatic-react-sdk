@@ -47,6 +47,18 @@ const SidebarSection = styled.section`
 // (--ct-body-bg) instead of cutting it off with a hard edge. Ported verbatim
 // from the original ConversationManagementEdit StickyFooter so the page keeps
 // the same soft-fade look it had before this view was unified into the SDK.
+// A finished app embed stays on screen as a record of what it showed, but it can no longer be used: an app
+// may change data, so nothing inside it receives clicks, focus or keys.
+const AppEmbedFrame = styled.div`
+  ${({ $readOnly }) => ($readOnly ? 'pointer-events: none; user-select: none;' : '')}
+`;
+
+const AppEmbedReadOnlyNote = styled.p`
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  color: var(--ct-secondary-color, #6c757d);
+`;
+
 const PageComposerFooter = styled.section`
   position: sticky;
   bottom: 0;
@@ -478,6 +490,10 @@ const CognitiveEntryManagerComponent = ({
   const copy = chatCopy.cognitiveEntryManager;
   const [canSendMessage, setCanSendMessage] = useState(false);
   const [records, setRecords] = useState([]);
+  const finishedEmbedIdsRef = useRef(new Set());
+  // Embeds that ran live in this mount. Only these stay on screen once finished: mounting a finished app again
+  // (after the panel reopens) would start it again, and an app may change data.
+  const liveEmbedIdsRef = useRef(new Set());
   const [isThinking, setIsThinking] = useState(false);
   const [conversation, setConversation] = useState(null);
   const initialMessageSentRef = useRef(false);
@@ -607,6 +623,8 @@ const CognitiveEntryManagerComponent = ({
     const handleAppOutput = async (event) => {
       const { recordId, appSlug, outputPayload } = event.detail || {};
       if (!outputPayload) return;
+      if (recordId && finishedEmbedIdsRef.current.has(recordId)) return;
+      if (recordId) finishedEmbedIdsRef.current.add(recordId);
 
       const outputRecordId = `app-output_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
       setRecords((prev) => [
@@ -1794,7 +1812,20 @@ const CognitiveEntryManagerComponent = ({
               Adding a control type? See docs/command-center/record-rendering.en.md § "render switch". */}
           {validRecords.map((record, idx) => {
             if (record.type === 'app-embed') {
-              if (record.status === 'completed') {
+              const isFinishedEmbed = record.status === 'completed';
+              if (isFinishedEmbed && record.record_id) finishedEmbedIdsRef.current.add(record.record_id);
+              if (!isFinishedEmbed && record.record_id) liveEmbedIdsRef.current.add(record.record_id);
+              if (isFinishedEmbed && renderAppEmbed && liveEmbedIdsRef.current.has(record.record_id)) {
+                return (
+                  <article key={record.record_id ?? idx} className="mb-3">
+                    <AppEmbedFrame $readOnly inert="" aria-disabled="true">
+                      {renderAppEmbed(record)}
+                    </AppEmbedFrame>
+                    <AppEmbedReadOnlyNote>{chatCopy.appOutputCard.readOnly}</AppEmbedReadOnlyNote>
+                  </article>
+                );
+              }
+              if (isFinishedEmbed) {
                 return (
                   <article key={record.record_id ?? idx} className="mb-3">
                     <AppOutputCard appSlug={record.app_slug} isEmbed={true} />
@@ -1815,7 +1846,7 @@ const CognitiveEntryManagerComponent = ({
               if (renderAppEmbed) {
                 return (
                   <article key={record.record_id ?? idx} className="mb-3">
-                    {renderAppEmbed(record)}
+                    <AppEmbedFrame>{renderAppEmbed(record)}</AppEmbedFrame>
                   </article>
                 );
               }

@@ -6,6 +6,7 @@ export const chatLabels = {
       completed: 'Completed',
       appLabel: 'App:',
       unknownApp: 'unknown',
+      readOnly: 'Finished. This view is read-only.',
     },
     chatBubble: {
       attachmentAlt: 'attachment',
@@ -94,6 +95,7 @@ export const chatLabels = {
       completed: 'Completado',
       appLabel: 'Aplicación:',
       unknownApp: 'desconocida',
+      readOnly: 'Terminada. Esta vista es de solo lectura.',
     },
     chatBubble: {
       attachmentAlt: 'adjunto',
@@ -183,6 +185,7 @@ export const chatLabels = {
       completed: '已完成',
       appLabel: '应用：',
       unknownApp: '未知',
+      readOnly: '已结束。此视图为只读。',
     },
     chatBubble: {
       attachmentAlt: '附件',
