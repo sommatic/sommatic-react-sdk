@@ -109,7 +109,7 @@ export default class BaseApi {
       return result.data;
     } catch (error) {
       console.error(error);
-      return error?.body;
+      return error?.response?.data || error?.body;
     }
   }
 
@@ -165,7 +165,7 @@ export default class BaseApi {
           code: error.code || 'ECONNABORTED',
         };
       }
-      return error?.body;
+      return error?.response?.data || error?.body;
     }
   }
 
@@ -195,7 +195,7 @@ export default class BaseApi {
           code: error.code || 'ECONNABORTED',
         };
       }
-      return error?.body;
+      return error?.response?.data || error?.body;
     }
   }
 
@@ -314,7 +314,7 @@ export default class BaseApi {
       return result.data;
     } catch (error) {
       console.error(error);
-      return error?.body;
+      return error?.response?.data || error?.body;
     }
   }
 }
