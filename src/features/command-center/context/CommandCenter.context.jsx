@@ -774,6 +774,49 @@ export const CommandCenterProvider = ({
   );
 
   /**
+   * Builds the live page context sent to the agent: route, surfaces, targets,
+   * attachments and navigation catalogs. Also used by the context estimate.
+   * @param {Array} normalizedAttachments
+   * @returns {Object}
+   */
+  const buildClientContext = useCallback(
+    (normalizedAttachments = []) => {
+      const surfaces = registry.getSurfaces?.() || [];
+      const targetsBySurface = {};
+      for (const surface of surfaces) {
+        const sid = surface?.id;
+        if (!sid) continue;
+        const rawTargets = registry.getTargets?.(sid) || [];
+        targetsBySurface[sid] = rawTargets.map((t) => {
+          const ref = t.ref || t.id || '';
+          const label = t.label || deriveLabelFromId(ref);
+          return {
+            target_ref: `${sid}::${ref}`,
+            id: ref,
+            label,
+            type: t.type || 'unknown',
+          };
+        });
+      }
+
+      return {
+        route: window.location.pathname,
+        sources: {},
+        surfaces,
+        targets_by_surface: targetsBySurface,
+        attachments: normalizedAttachments,
+        navigation: {
+          available_pages: registry.pageCatalog || [],
+          available_apps: Array.isArray(registry.appCatalog)
+            ? registry.appCatalog
+            : Object.values(registry.appCatalog || {}),
+        },
+      };
+    },
+    [registry],
+  );
+
+  /**
    * Main entry point for user queries (e.g. from Chat).
    * 1. Classifies intent.
    * 2. Executes the plan.
@@ -796,37 +839,7 @@ export const CommandCenterProvider = ({
         }));
       activeAttachmentsRef.current = normalizedAttachments;
 
-      const surfaces = registry.getSurfaces?.() || [];
-      const targetsBySurface = {};
-      for (const surface of surfaces) {
-        const sid = surface?.id;
-        if (!sid) continue;
-        const rawTargets = registry.getTargets?.(sid) || [];
-        targetsBySurface[sid] = rawTargets.map((t) => {
-          const ref = t.ref || t.id || '';
-          const label = t.label || deriveLabelFromId(ref);
-          return {
-            target_ref: `${sid}::${ref}`,
-            id: ref,
-            label,
-            type: t.type || 'unknown',
-          };
-        });
-      }
-
-      const clientContext = {
-        route: window.location.pathname,
-        sources: {},
-        surfaces,
-        targets_by_surface: targetsBySurface,
-        attachments: normalizedAttachments,
-        navigation: {
-          available_pages: registry.pageCatalog || [],
-          available_apps: Array.isArray(registry.appCatalog)
-            ? registry.appCatalog
-            : Object.values(registry.appCatalog || {}),
-        },
-      };
+      const clientContext = buildClientContext(normalizedAttachments);
 
       if (!inferenceProviderId) {
         console.error('[CommandCenter] No inference provider configured.');
@@ -879,7 +892,7 @@ export const CommandCenterProvider = ({
       }
       return null;
     },
-    [classifyIntent, executePlan, inferenceProviderId, contextSources, registry],
+    [classifyIntent, executePlan, inferenceProviderId, contextSources, registry, buildClientContext],
   );
 
   const value = useMemo(
@@ -893,6 +906,7 @@ export const CommandCenterProvider = ({
       registerCommands,
       getContext,
       executeIntent,
+      buildClientContext,
       defaultProviderId,
       registry,
       registerSurface,
@@ -910,6 +924,7 @@ export const CommandCenterProvider = ({
       registerCommands,
       getContext,
       executeIntent,
+      buildClientContext,
       executionService,
       conversationManagementService,
       defaultProviderId,

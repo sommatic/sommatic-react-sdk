@@ -48,6 +48,7 @@ export default class ConversationExecutionService extends BaseApi {
       execute: '/chat/conversation/execute',
       executeStream: '/chat/conversation/execute/stream',
       executeEphemeralStream: '/chat/conversation/execute/stream-ephemeral',
+      estimateContext: '/chat/conversation/context-estimate',
     };
     this.settings = args?.settings || {};
   }
@@ -55,6 +56,14 @@ export default class ConversationExecutionService extends BaseApi {
   async execute(data, signal) {
     return super.post(data, {
       endpoint: this.serviceEndpoints.execute,
+      signal: signal,
+      ...this.settings,
+    });
+  }
+
+  async estimateContext(data, signal) {
+    return super.post(data, {
+      endpoint: this.serviceEndpoints.estimateContext,
       signal: signal,
       ...this.settings,
     });

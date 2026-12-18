@@ -1,5 +1,20 @@
 import { useState, useCallback } from 'react';
 
+// Serializes registered commands into the tool definitions the backend agent
+// prompt receives. Shared with the context estimate so both count the same text.
+export const toToolDefinitions = (commands = []) =>
+  commands.map((cmd) => {
+    const { id, label, description, app, schema } = cmd;
+    return {
+      id: String(id),
+      label: String(label),
+      description: String(description),
+      app: app ? String(app) : undefined,
+      schema: schema ? JSON.parse(JSON.stringify(schema)) : undefined,
+      skills: cmd.skills ? JSON.parse(JSON.stringify(cmd.skills)) : {},
+    };
+  });
+
 /**
  * Hook to manage Command Center Agent interactions.
  *
@@ -52,17 +67,7 @@ export const useCommandCenterAgent = ({
             user_prompt: userQuery,
             llm_provider_id: llmProviderId,
             conversation_id: conversationId,
-            tool_definitions: availableCommands.map((cmd) => {
-              const { id, label, description, app, schema } = cmd;
-              return {
-                id: String(id),
-                label: String(label),
-                description: String(description),
-                app: app ? String(app) : undefined,
-                schema: schema ? JSON.parse(JSON.stringify(schema)) : undefined,
-                skills: cmd.skills ? JSON.parse(JSON.stringify(cmd.skills)) : {},
-              };
-            }),
+            tool_definitions: toToolDefinitions(availableCommands),
             attachments: [],
           },
         };

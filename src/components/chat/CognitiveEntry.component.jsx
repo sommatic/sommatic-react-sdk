@@ -7,19 +7,14 @@ import {
   TextField,
   Fab,
   IconButton,
-  Button,
   Menu,
   MenuItem,
-  Switch,
-  FormControlLabel,
-  Divider,
   CircularProgress,
 } from '@mui/material';
 import { TextEditor, serializeToMarkdown } from '@link-loom/react-sdk';
 import SlashCommandMenu from './slash-commands/SlashCommandMenu';
 import { ArrowUpward as ArrowUpwardIcon } from '@mui/icons-material';
 import { Add as AddIcon } from '@mui/icons-material';
-import { KeyboardArrowDown as KeyboardArrowDownIcon } from '@mui/icons-material';
 import { Stop as StopIcon } from '@mui/icons-material';
 import { AttachFileRounded as AttachFileRoundedIcon } from '@mui/icons-material';
 import { Close as CloseIcon } from '@mui/icons-material';
@@ -35,6 +30,10 @@ import {
 
 import { fetchMultipleEntities, updateEntityRecord } from '@services/utils/entityServiceAdapter';
 import { useSommaticLabels } from '../../i18n/SommaticLocale.context.jsx';
+import { useCommandCenterContextOptional } from '../../features/command-center/context/CommandCenter.context.jsx';
+import ModelSelectorComponent from './model-selector/ModelSelector.component';
+import ContextUsageComponent from './context-usage/ContextUsage.component';
+import { useContextUsage } from './context-usage/useContextUsage.hook';
 
 import './styles.css';
 
@@ -110,8 +109,16 @@ const SlashGlyph = styled.span`
 `;
 
 const StyledFab = styled(Fab)`
+  width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
   background-color: #3a2e4f !important;
   color: white !important;
+  box-shadow: none !important;
+
+  & .MuiSvgIcon-root {
+    font-size: 17px;
+  }
 
   &:hover {
     background-color: #5d4a7dff !important;
@@ -124,29 +131,46 @@ const StyledFab = styled(Fab)`
   }
 `;
 
-const StyledCopyIconButton = styled(IconButton)`
-  margin-left: 8px;
-`;
+const StyledEntryIconButton = styled(IconButton)`
+  padding: 4px !important;
 
-const StyledAutoSelectFormControlLabel = styled(FormControlLabel)`
-  margin-right: 8px;
-  margin-left: 0;
-  ${({ $muted }) => ($muted ? 'color: var(--sommatic-text-secondary, rgba(0, 0, 0, 0.5)) !important;' : '')}
-
-  & .MuiFormControlLabel-label {
-    font-size: 0.8rem;
+  & .MuiSvgIcon-root {
+    font-size: 18px;
   }
 `;
 
-const StyledModelButton = styled(Button)`
-  text-transform: none;
-  font-size: 0.8rem;
-  color: var(--sommatic-text-secondary, rgba(0, 0, 0, 0.5)) !important;
+const StyledCopyIconButton = styled(StyledEntryIconButton)`
+  margin-left: 2px;
+
+  & .MuiSvgIcon-root {
+    font-size: 15px;
+  }
 `;
 
-const StyledMenuDivider = styled(Divider)`
-  margin-top: 4px;
-  margin-bottom: 4px;
+const StyledEditorSection = styled.section`
+  & .tiptap-toolbar[data-variant='fixed'] {
+    --tt-toolbar-height: 30px;
+    min-height: 30px;
+    height: 30px;
+  }
+
+  & .tiptap-toolbar .tiptap-button {
+    height: 22px;
+    min-width: 22px;
+    padding: 3px;
+    gap: 1px;
+    border-radius: 6px;
+  }
+
+  & .tiptap-toolbar .tiptap-button .tiptap-button-icon {
+    width: 13px;
+    height: 13px;
+  }
+
+  & .tiptap-toolbar .tiptap-button .tiptap-button-dropdown-small {
+    width: 9px;
+    height: 9px;
+  }
 `;
 
 const StyledCopyMenu = styled(Menu)`
@@ -156,15 +180,6 @@ const StyledCopyMenu = styled(Menu)`
     border-radius: 12px;
     margin-top: 8px;
     min-width: 180px;
-  }
-`;
-
-const StyledModelMenu = styled(Menu)`
-  z-index: 1500 !important;
-
-  & .MuiPaper-root {
-    border-radius: 12px;
-    margin-top: 8px;
   }
 `;
 
@@ -267,6 +282,16 @@ const AttachmentCard = styled.figure`
   }
 `;
 
+const isDefaultProvider = (provider) =>
+  provider.is_default === true ||
+  String(provider.is_default).toLowerCase() === 'true' ||
+  provider.is_default === 1 ||
+  String(provider.is_default) === '1';
+
+const RETIRED_PROVIDER_STATUSES = ['deleted', 'archived'];
+
+const findDefaultProvider = (providers) => providers.find(isDefaultProvider) || providers[0];
+
 function CognitiveEntryComponent({
   entitySelected,
   itemOnAction,
@@ -287,6 +312,7 @@ function CognitiveEntryComponent({
   const { user: authUser } = useAuth();
   const { labels, format } = useSommaticLabels('chat');
   const copy = labels.cognitiveEntry;
+  const commandCenter = useCommandCenterContextOptional();
 
   // Models
   const [query, setQuery] = useState('');
@@ -295,7 +321,6 @@ function CognitiveEntryComponent({
 
   // UI states
   const [loading, setLoading] = useState(true);
-  const [anchorMenu, setAnchorMenu] = React.useState(null);
   const [anchorAddMenu, setAnchorAddMenu] = React.useState(null);
   const [modelSelected, setModelSelected] = useState(null);
   const [isAuto, setIsAuto] = useState(true);
@@ -319,7 +344,6 @@ function CognitiveEntryComponent({
 
   const [slashMenuOpen, setSlashMenuOpen] = useState(false);
   const [slashSearchTerm, setSlashSearchTerm] = useState('');
-  const isOpenMenu = Boolean(anchorMenu);
   const isOpenAddMenu = Boolean(anchorAddMenu);
 
   const slashCommandsEnabled = Boolean(manualInference && commandCenterCommands?.length);
@@ -562,11 +586,35 @@ function CognitiveEntryComponent({
     attachInputRef.current?.click();
   };
 
-  const handleModelMenuClick = (event) => {
-    setAnchorMenu(event.currentTarget);
+  const persistModelPreference = (providerId) => {
+    if (!entitySelected?.id) {
+      return;
+    }
+
+    updateEntityRecord({
+      service: ConversationManagementService,
+      payload: {
+        id: entitySelected.id,
+        primary_llm_provider_id: providerId,
+      },
+    }).catch((err) => console.error('Failed to update model preference', err));
   };
-  const handleModelCloseMenuClick = () => {
-    setAnchorMenu(null);
+
+  const handleSelectAutoModel = () => {
+    setIsAuto(true);
+
+    const defaultProvider = findDefaultProvider(providers);
+    if (defaultProvider) {
+      setModelSelected(defaultProvider);
+    }
+
+    persistModelPreference(null);
+  };
+
+  const handleSelectModel = (provider) => {
+    setIsAuto(false);
+    setModelSelected(provider);
+    persistModelPreference(provider.id);
   };
 
   const handleCopyMenuClick = (event) => {
@@ -652,14 +700,7 @@ function CognitiveEntryComponent({
     };
 
     if (isAuto) {
-      const defaultProvider =
-        providers.find(
-          (provider) =>
-            provider.is_default === true ||
-            String(provider.is_default).toLowerCase() === 'true' ||
-            provider.is_default === 1 ||
-            String(provider.is_default) === '1',
-        ) || providers[0];
+      const defaultProvider = findDefaultProvider(providers);
       if (defaultProvider) {
         payload.llm_provider_id = defaultProvider.id;
       }
@@ -732,14 +773,7 @@ function CognitiveEntryComponent({
     };
 
     if (isAuto) {
-      const defaultProvider =
-        providers.find(
-          (provider) =>
-            provider.is_default === true ||
-            String(provider.is_default).toLowerCase() === 'true' ||
-            provider.is_default === 1 ||
-            String(provider.is_default) === '1',
-        ) || providers[0];
+      const defaultProvider = findDefaultProvider(providers);
       if (defaultProvider) {
         payload.llm_provider_id = defaultProvider.id;
       }
@@ -776,6 +810,18 @@ function CognitiveEntryComponent({
     });
   };
 
+  const contextUsage = useContextUsage({
+    organizationId: authUser?.payload?.organization_id || '',
+    provider: modelSelected,
+    conversationId: entitySelected?.id,
+    draftText: query,
+    attachments,
+    manualInference,
+    commands: commandCenterCommands,
+    buildClientContext: commandCenter?.buildClientContext,
+    refreshKey: `${canSendMessage}-${entitySelected?.conversation_records?.length || 0}`,
+  });
+
   const initializeComponent = async () => {
     const organizationId = authUser?.payload?.organization_id || '';
 
@@ -793,7 +839,13 @@ function CognitiveEntryComponent({
     ]);
     setLoading(false);
 
-    if (!providers?.success || !providers?.result?.items?.length) {
+    // The backend does not apply exclude_status, so retired providers are
+    // dropped here, as the node provider picker does.
+    const items = (providers?.result?.items || []).filter(
+      (provider) => !RETIRED_PROVIDER_STATUSES.includes(provider.status?.name || provider.status),
+    );
+
+    if (!providers?.success || !items.length) {
       setIsEmptyEntities(true);
       setLoading(false);
 
@@ -803,7 +855,6 @@ function CognitiveEntryComponent({
       return;
     }
 
-    const items = providers?.result?.items || [];
     setProviders(items);
 
     if (setCanSendMessage) {
@@ -832,14 +883,7 @@ function CognitiveEntryComponent({
       }
 
       setIsAuto(true);
-      const defaultProvider =
-        providers.find(
-          (provider) =>
-            provider.is_default === true ||
-            String(provider.is_default).toLowerCase() === 'true' ||
-            provider.is_default === 1 ||
-            String(provider.is_default) === '1',
-        ) || providers[0];
+      const defaultProvider = findDefaultProvider(providers);
 
       if (defaultProvider && modelSelected?.id !== defaultProvider.id) {
         setModelSelected(defaultProvider);
@@ -972,7 +1016,7 @@ function CognitiveEntryComponent({
           </AttachmentPreviewContainer>
         )}
 
-        <section className="search-input" ref={slashMenuAnchorRef}>
+        <StyledEditorSection className="search-input" ref={slashMenuAnchorRef}>
           <div className="w-100 mw-100 overflow-hidden">
             <TextEditor
               id="chat-query-input"
@@ -992,7 +1036,7 @@ function CognitiveEntryComponent({
               placeholder={copy.inputLabel}
             />
           </div>
-        </section>
+        </StyledEditorSection>
 
         {slashCommandsEnabled && (
           <SlashCommandMenu
@@ -1007,11 +1051,11 @@ function CognitiveEntryComponent({
 
         <section className="d-flex grow justify-content-between px-2 pb-2">
           <article>
-            <IconButton aria-label={copy.addFiles} onClick={handleAddMenuClick}>
+            <StyledEntryIconButton aria-label={copy.addFiles} onClick={handleAddMenuClick} size="small">
               <AddIcon />
-            </IconButton>
+            </StyledEntryIconButton>
             <StyledCopyIconButton aria-label={copy.copyContent} onClick={handleCopyMenuClick} size="small">
-              <ContentCopyIcon fontSize="small" />
+              <ContentCopyIcon />
             </StyledCopyIconButton>
 
             <StyledCopyMenu
@@ -1059,141 +1103,18 @@ function CognitiveEntryComponent({
           </article>
           <article className="d-flex gap-2">
             <section className="d-flex align-items-center">
-              {isAuto ? (
-                <StyledAutoSelectFormControlLabel
-                  control={
-                    <Switch
-                      checked={isAuto}
-                      onChange={(event) => {
-                        setIsAuto(event.target.checked);
-
-                        if (event.target.checked) {
-                          return;
-                        }
-
-                        const defaultProvider =
-                          providers.find(
-                            (provider) =>
-                              provider.is_default === true ||
-                              String(provider.is_default).toLowerCase() === 'true' ||
-                              provider.is_default === 1 ||
-                              String(provider.is_default) === '1',
-                          ) || providers[0];
-
-                        if (defaultProvider) {
-                          setModelSelected(defaultProvider);
-                        }
-                      }}
-                      size="small"
-                    />
-                  }
-                  label={copy.autoSelect}
-                  labelPlacement="start"
-                  className="my-auto"
-                  $muted
-                />
-              ) : (
-                <>
-                  <StyledModelButton
-                    id="demo-customized-button"
-                    aria-haspopup="true"
-                    variant="text"
-                    disableElevation
-                    size="small"
-                    onClick={handleModelMenuClick}
-                    endIcon={<KeyboardArrowDownIcon />}
-                    className="my-auto"
-                  >
-                    {modelSelected?.name || modelSelected?.model_identifier || ''}
-                  </StyledModelButton>
-                  <StyledModelMenu
-                    id="basic-menu"
-                    anchorEl={anchorMenu}
-                    open={isOpenMenu}
-                    onClose={handleModelCloseMenuClick}
-                    slotProps={{
-                      list: {
-                        'aria-labelledby': 'basic-button',
-                        dense: true,
-                        style: { minWidth: '200px' },
-                      },
-                    }}
-                    disableScrollLock={true}
-                  >
-                    <MenuItem disableRipple onKeyDown={(e) => e.stopPropagation()}>
-                      <StyledAutoSelectFormControlLabel
-                        control={
-                          <Switch
-                            checked={isAuto}
-                            onChange={(event) => {
-                              setIsAuto(event.target.checked);
-
-                              if (!event.target.checked) {
-                                return;
-                              }
-
-                              const defaultProvider =
-                                providers.find(
-                                  (provider) =>
-                                    provider.is_default === true ||
-                                    String(provider.is_default).toLowerCase() === 'true' ||
-                                    provider.is_default === 1 ||
-                                    String(provider.is_default) === '1',
-                                ) || providers[0];
-                              if (defaultProvider) {
-                                setModelSelected(defaultProvider);
-                              }
-
-                              handleModelCloseMenuClick();
-
-                              if (!entitySelected?.id) {
-                                return;
-                              }
-
-                              updateEntityRecord({
-                                service: ConversationManagementService,
-                                payload: {
-                                  id: entitySelected.id,
-                                  primary_llm_provider_id: null,
-                                },
-                              }).catch((err) => console.error('Failed to clear model preference', err));
-                            }}
-                            size="small"
-                          />
-                        }
-                        label={copy.autoSelect}
-                        labelPlacement="start"
-                        className="m-0 w-100 d-flex justify-content-between"
-                      />
-                    </MenuItem>
-
-                    <StyledMenuDivider />
-
-                    {providers.map((provider) => (
-                      <MenuItem
-                        key={provider.id}
-                        selected={provider.id === modelSelected?.id}
-                        onClick={() => {
-                          setModelSelected(provider);
-                          handleModelCloseMenuClick();
-
-                          if (entitySelected?.id) {
-                            updateEntityRecord({
-                              service: ConversationManagementService,
-                              payload: {
-                                id: entitySelected.id,
-                                primary_llm_provider_id: provider.id,
-                              },
-                            }).catch((err) => console.error('Failed to update model preference', err));
-                          }
-                        }}
-                      >
-                        {provider.name || provider.model_identifier || copy.providerFallback}
-                      </MenuItem>
-                    ))}
-                  </StyledModelMenu>
-                </>
-              )}
+              <ModelSelectorComponent
+                providers={providers}
+                modelSelected={modelSelected}
+                defaultProvider={findDefaultProvider(providers)}
+                isAuto={isAuto}
+                onSelectAuto={handleSelectAutoModel}
+                onSelectModel={handleSelectModel}
+              />
+              <ContextUsageComponent
+                usage={contextUsage}
+                modelName={modelSelected?.name || modelSelected?.model_identifier}
+              />
             </section>
             <section>
               <StyledFab
