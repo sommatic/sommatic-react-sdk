@@ -6,28 +6,12 @@ import { DeleteOutlineOutlined as DeleteIcon } from '@mui/icons-material';
 
 import { useSommaticLabels } from '../../../../../i18n/SommaticLocale.context.jsx';
 import { DragHandle } from '../../../../shared/sortable/index.js';
+import { withReadablePersonMenu } from '../../../cognitiveResource.utils.js';
 import { BOXED_INPUT_SX, CompactText, ICON_BUTTON_SX, PERSON_FIELD_SX, StepNumber, StepRow } from './ManualEditor.styles.js';
 
 // One numbered step of a procedure: what to do, who does it (a person of the organization, picked from the directory
 // the host injects) and what it should produce. The step keeps the person's name, so the manual reads the same to
 // someone who cannot look people up, and their identity. An older step whose responsible was typed still shows it.
-// The person picker opens its list as wide as the field, which in the step's column cuts the names. PersonField does
-// not take popper props, so the theme around it gives every autocomplete list inside a readable minimum width.
-const PERSON_MENU_MIN_WIDTH = 260;
-const withReadablePersonMenu = (outerTheme) => ({
-  ...outerTheme,
-  components: {
-    ...outerTheme.components,
-    MuiAutocomplete: {
-      ...outerTheme.components?.MuiAutocomplete,
-      defaultProps: {
-        ...outerTheme.components?.MuiAutocomplete?.defaultProps,
-        slotProps: { popper: { placement: 'bottom-start', sx: { minWidth: PERSON_MENU_MIN_WIDTH } } },
-      },
-    },
-  },
-});
-
 function ManualStep({
   step,
   number,

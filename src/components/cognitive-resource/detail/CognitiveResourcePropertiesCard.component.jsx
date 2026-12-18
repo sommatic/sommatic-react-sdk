@@ -8,7 +8,8 @@ import {
   Popover,
   Button,
 } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { styled, ThemeProvider } from '@mui/material/styles';
+import { PersonField } from '@link-loom/react-sdk';
 import {
   CheckCircle as CheckCircleIcon,
   PauseCircle as PauseCircleIcon,
@@ -21,7 +22,7 @@ import * as MuiIcons from '@mui/icons-material';
 
 import KnowledgeResourceTypeBadge from '../KnowledgeResourceTypeBadge.component.jsx';
 import { useSommaticLabels } from '../../../i18n/SommaticLocale.context.jsx';
-import { STATUS_TONES, ownerNameOf, statusNameOf, textOf } from '../cognitiveResource.utils.js';
+import { STATUS_TONES, ownerNameOf, statusNameOf, textOf, withReadablePersonMenu } from '../cognitiveResource.utils.js';
 
 const StyledCard = styled(Card)(() => ({
   borderRadius: '12px',
@@ -94,7 +95,7 @@ function getStatusChipProps(status, statusLabels = {}) {
 }
 
 function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
-  const { intlLocale, labels } = useSommaticLabels('cognitiveResource');
+  const { intlLocale, locale, labels } = useSommaticLabels('cognitiveResource');
   const copy = labels.propertiesCard || {};
 
   const [newTag, setNewTag] = useState('');
@@ -136,6 +137,22 @@ function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
     handleTagClose();
   };
 
+  const directory = ui.directory || null;
+  const ownerId = textOf(resource.governance?.owner_user_id) || null;
+  const ownerSnapshot = resource.created?.user?.identity === ownerId ? resource.created.user : null;
+
+  const handleOwnerChange = (identity) => {
+    if (!onEvent || (identity || null) === ownerId) {
+      return;
+    }
+
+    onEvent({
+      action: 'cognitive-resource-detail::owner-changed',
+      namespace: 'sommatic',
+      payload: { owner_user_id: identity || null },
+    });
+  };
+
   const handleRemoveTag = (tagToRemove) => {
     if (!onEvent) {
       return;
@@ -152,7 +169,7 @@ function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
     <StyledCard>
       <CardContent>
         <h5 className="fw-bold mb-3">{ui?.propertiesTitle || copy.title}</h5>
-        <section className="row g-3 align-items-center">
+        <section className="row g-3 align-items-start">
           <article className="col-md-2 col-sm-6 mt-0">
             <h6 className="text-muted small mb-1">{copy.status}</h6>
             <Chip
@@ -173,11 +190,28 @@ function CognitiveResourcePropertiesCard({ resource = {}, onEvent, ui = {} }) {
             <time className="small fw-medium text-body d-block">{updatedAt}</time>
           </article>
 
-          <article className="col-md-2 col-sm-6 mt-0">
+          <article className="col-md-3 col-sm-6 mt-0">
             <h6 className="text-muted small mb-1">{copy.owner}</h6>
-            <p className="small fw-medium text-body m-0">
-              {ownerNameOf(resource) || copy.ownerFallback}
-            </p>
+            {directory ? (
+              <ThemeProvider theme={withReadablePersonMenu}>
+                <PersonField
+                  quiet
+                  label={copy.owner}
+                  placeholder={copy.ownerFallback}
+                  value={ownerId}
+                  valueSnapshot={ownerSnapshot}
+                  people={directory.people || []}
+                  me={directory.me || null}
+                  loading={Boolean(directory.loading)}
+                  locale={locale}
+                  disabled={!onEvent}
+                  labels={{ me: copy.makeMeOwner }}
+                  onChange={handleOwnerChange}
+                />
+              </ThemeProvider>
+            ) : (
+              <p className="small fw-medium text-body m-0">{ownerNameOf(resource) || copy.ownerFallback}</p>
+            )}
           </article>
 
           <article className="col-md-2 col-sm-6 mt-0">

@@ -69,3 +69,20 @@ export const scrollToBlock = (id) => {
   const element = typeof document !== 'undefined' ? document.getElementById(blockAnchor(id)) : null;
   element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
+
+// The person picker opens its list as wide as the field, which in a narrow column cuts the names. PersonField does not
+// take popper props, so a ThemeProvider with this theme gives every autocomplete list inside a readable minimum width.
+const PERSON_MENU_MIN_WIDTH = 260;
+export const withReadablePersonMenu = (outerTheme) => ({
+  ...outerTheme,
+  components: {
+    ...outerTheme.components,
+    MuiAutocomplete: {
+      ...outerTheme.components?.MuiAutocomplete,
+      defaultProps: {
+        ...outerTheme.components?.MuiAutocomplete?.defaultProps,
+        slotProps: { popper: { placement: 'bottom-start', sx: { minWidth: PERSON_MENU_MIN_WIDTH } } },
+      },
+    },
+  },
+});
