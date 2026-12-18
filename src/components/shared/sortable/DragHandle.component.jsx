@@ -43,13 +43,14 @@ const Grip = styled.button`
   }
 `;
 
-function DragHandle({ label, handleProps = {}, alwaysVisible = false }) {
+function DragHandle({ label, handleProps = {}, alwaysVisible = false, className }) {
   const { attributes = {}, listeners = {}, setActivatorNodeRef } = handleProps;
 
   return (
     <Grip
       type="button"
       ref={setActivatorNodeRef}
+      className={className}
       aria-label={label}
       title={label}
       $alwaysVisible={alwaysVisible}

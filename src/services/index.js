@@ -31,6 +31,10 @@ import CognitiveInfrastructureKnowledgeResourceService from './cognitive-infrast
 import CognitiveInfrastructureKnowledgeResourceBindingService from './cognitive-infrastructure/cognitive-assets/knowledge-resource-binding/knowledge-resource-binding.service';
 import CognitiveInfrastructureDatasourceService from './cognitive-infrastructure/connectors/external-datasource/external-datasource.service';
 import CognitiveInfrastructureMemoryStoreService from './cognitive-infrastructure/connectors/memory-store/memory-store.service';
+import CognitiveInfrastructureMemoryEntryService from './cognitive-infrastructure/connectors/memory-store/sub-entities/memory-entry/memory-entry.service';
+import CognitiveInfrastructureMemorySourceService from './cognitive-infrastructure/connectors/memory-store/sub-entities/memory-source/memory-source.service';
+import CognitiveInfrastructureMemoryOperationService from './cognitive-infrastructure/connectors/memory-store/sub-entities/memory-operation/memory-operation.service';
+import CognitiveInfrastructureMemoryStoreProjectLinkService from './cognitive-infrastructure/connectors/memory-store/relationships/memory-store-project-link/memory-store-project-link.service';
 
 /* Communication */
 import NotificationManagementService from './communication/notification/notification-management/notification-management.service';
@@ -126,6 +130,10 @@ export const services = {
   CognitiveInfrastructureKnowledgeResourceBindingService,
   CognitiveInfrastructureDatasourceService,
   CognitiveInfrastructureMemoryStoreService,
+  CognitiveInfrastructureMemoryEntryService,
+  CognitiveInfrastructureMemorySourceService,
+  CognitiveInfrastructureMemoryOperationService,
+  CognitiveInfrastructureMemoryStoreProjectLinkService,
 
   /* Communication */
   NotificationManagementService,
@@ -216,6 +224,10 @@ export {
   CognitiveInfrastructureKnowledgeResourceBindingService,
   CognitiveInfrastructureDatasourceService,
   CognitiveInfrastructureMemoryStoreService,
+  CognitiveInfrastructureMemoryEntryService,
+  CognitiveInfrastructureMemorySourceService,
+  CognitiveInfrastructureMemoryOperationService,
+  CognitiveInfrastructureMemoryStoreProjectLinkService,
   NotificationManagementService,
   CommunicationUploadService,
   MessagingEnvelopeService,

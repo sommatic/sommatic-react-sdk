@@ -29,4 +29,16 @@ export default class CognitiveInfrastructureMemoryStoreService extends BaseApi {
   async delete(data) {
     return super.delete(data);
   }
+
+  async recall(payload) {
+    return this.post(payload, { endpoint: '/cognitive-infrastructure/connectors/memory-store/recall' });
+  }
+
+  async reflect(payload) {
+    return this.post(payload, { endpoint: '/cognitive-infrastructure/connectors/memory-store/reflect' });
+  }
+
+  async consolidate(payload) {
+    return this.post(payload, { endpoint: '/cognitive-infrastructure/connectors/memory-store/consolidate' });
+  }
 }

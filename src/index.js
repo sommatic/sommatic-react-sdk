@@ -23,6 +23,10 @@ export {
   CognitiveInfrastructureKnowledgeResourceBindingService,
   CognitiveInfrastructureDatasourceService,
   CognitiveInfrastructureMemoryStoreService,
+  CognitiveInfrastructureMemoryEntryService,
+  CognitiveInfrastructureMemorySourceService,
+  CognitiveInfrastructureMemoryOperationService,
+  CognitiveInfrastructureMemoryStoreProjectLinkService,
   NotificationManagementService,
   CommunicationUploadService,
   MessagingEnvelopeService,
@@ -69,6 +73,13 @@ export {
 } from './services/index';
 
 export { useLocalStorage as useLocalStorage } from './hooks/useLocalStorage.hook.js';
+export {
+  NestableTree,
+  NestableItem,
+  NestableDropZone,
+  NESTABLE_ROOT,
+  DragHandle,
+} from './components/shared/sortable/index.js';
 
 import { withSommaticLocale } from './i18n/SommaticLocale.context.jsx';
 
