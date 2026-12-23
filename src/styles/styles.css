@@ -4,18 +4,23 @@
   box-sizing: border-box;
 }
 
+/*
+ * Sommatic's type: inside `.sommatic` and, for the hosts built on it, on the bare elements of the whole page. A host
+ * with a type of its own puts data-sommatic-fonts="host" on <html> and keeps it outside `.sommatic`. :where() leaves
+ * every selector as strong as it was.
+ */
 .sommatic p,
-h6,
-h5,
-h4,
-h3,
-h2,
-h1,
-span,
-strong,
-button,
-.btn,
-a {
+:where(.sommatic, html:not([data-sommatic-fonts='host'])) h6,
+:where(.sommatic, html:not([data-sommatic-fonts='host'])) h5,
+:where(.sommatic, html:not([data-sommatic-fonts='host'])) h4,
+:where(.sommatic, html:not([data-sommatic-fonts='host'])) h3,
+:where(.sommatic, html:not([data-sommatic-fonts='host'])) h2,
+:where(.sommatic, html:not([data-sommatic-fonts='host'])) h1,
+:where(.sommatic, html:not([data-sommatic-fonts='host'])) span,
+:where(.sommatic, html:not([data-sommatic-fonts='host'])) strong,
+:where(.sommatic, html:not([data-sommatic-fonts='host'])) button,
+:where(.sommatic, html:not([data-sommatic-fonts='host'])) .btn,
+:where(.sommatic, html:not([data-sommatic-fonts='host'])) a {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans',
     'Droid Sans', 'Helvetica Neue', sans-serif !important;
   -webkit-font-smoothing: antialiased;
